@@ -14,7 +14,8 @@ function harness(){
   EVENT_NAME:{
    PAUSE_STATE_CHANGED:'pause',
    AUDIO_STATE_CHANGED:'audio',
-   REWARDED_STATE_CHANGED:'rewarded'
+   REWARDED_STATE_CHANGED:'rewarded',
+   INTERSTITIAL_STATE_CHANGED:'interstitial'
   },
   platform:{
    language:'ru',isAudioEnabled:true,isPaused:false,
@@ -193,4 +194,37 @@ test('incomplete storage response blocks launch instead of manufacturing default
  const sdk={initialize:async()=>{},storage:{get:async()=>[]}};
  const window={bridge:sdk};vm.runInNewContext(read('src/platform/playgama-bootstrap.js'),{window,bridge:sdk,Promise,Error},{timeout:3000});
  await assert.rejects(window.RelicPlaygamaBoot,/incomplete/);
+});
+
+test('rejected rewarded request during an interstitial does not poison future rerolls',()=>{
+ const h=harness();let awarded=0;
+ assert.equal(h.api.showInterstitial(),true);
+ assert.equal(h.api.showRewarded(()=>awarded++),false);
+ h.listeners.interstitial('closed');
+ assert.equal(h.api.showRewarded(()=>awarded++),true);
+ h.listeners.rewarded('rewarded');
+ h.listeners.rewarded('closed');
+ assert.equal(awarded,1);
+});
+test('transient progress write errors retry; permanent errors preserve last stored value',async()=>{
+ for(const failures of [2,3]){
+  const h=harness();let attempts=0,stored='{"runs":2}';
+  h.window.RelicPlaygamaProgress.write=async value=>{
+   attempts++;
+   if(attempts<=failures)throw Error('offline');
+   stored=value;h.window.RelicPlaygamaProgress.status='saved';
+  };
+  h.api.writeStored('relictSwarm_v01_save','{"runs":3}');
+  const deadline=Date.now()+2500;
+  while(!['saved','error'].includes(h.api.saveStatus)&&Date.now()<deadline)await new Promise(r=>setTimeout(r,20));
+  assert.equal(attempts,3);
+  assert.equal(h.api.saveStatus,failures===2?'saved':'error');
+  assert.equal(stored,failures===2?'{"runs":3}':'{"runs":2}');
+ }
+});
+test('sequential sessions using the same store load the acknowledged progress',async()=>{
+ const h=storedHarness({[primary]:'{"runs":2}'});await h.boot;
+ await h.window.RelicPlaygamaProgress.write('{"runs":3}');
+ const second=storedHarness(Object.fromEntries(h.data));await second.boot;
+ assert.equal(second.window.RelicPlaygamaData[primary],'{"runs":3}');
 });

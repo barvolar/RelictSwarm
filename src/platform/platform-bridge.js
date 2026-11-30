@@ -128,7 +128,7 @@
    return displayAd('interstitial',()=>sdk.advertisement.showInterstitial('run_end'));
   },
   showRewarded(callback){
-   if(provider!=='playgama'||!sdk?.advertisement?.isRewardedSupported||rewardedCallback||typeof callback!=='function')return false;
+   if(provider!=='playgama'||!sdk?.advertisement?.isRewardedSupported||activeAd||rewardedCallback||typeof callback!=='function')return false;
    rewardedCallback=callback;
    return displayAd('rewarded',()=>sdk.advertisement.showRewarded('upgrade_reroll'));
   },
