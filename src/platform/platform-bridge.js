@@ -56,7 +56,24 @@
    storageFlushScheduled=false;
    const entries=[...pendingStorage];pendingStorage.clear();
    const keys=entries.map(([key])=>key),values=entries.map(([,value])=>value);
-   storageQueue=storageQueue.catch(()=>{}).then(()=>sdk.storage.set(keys,values)).catch(error=>console.error('[Playgama] Save failed',error));
+   storageQueue=storageQueue.catch(()=>{}).then(async()=>{
+    const primary='relictSwarm_v01_save';
+    const index=keys.indexOf(primary);
+    const settings=keys.map((key,i)=>[key,values[i]]).filter(([key])=>key!==primary);
+    if(index!==-1){
+     const progress=window.RelicPlaygamaProgress;
+     if(!progress)throw Error('Progress storage was not initialized');
+     // Preserve ordering across multiple queued writes; retry transient failures.
+     for(let attempt=0;attempt<3;attempt++){
+      try{progress.status='saving';await progress.write(values[index]);break}
+      catch(error){
+       if(error.relictConflict||attempt===2){if(!error.relictConflict)progress.status='error';console.error('[Playgama] Progress save failed',error);break}
+       await new Promise(resolve=>setTimeout(resolve,250*(attempt+1)));
+      }
+     }
+    }
+    if(settings.length)await sdk.storage.set(settings.map(([key])=>key),settings.map(([,value])=>value));
+   }).catch(error=>console.error('[Playgama] Save failed',error));
   });
  }
  function syncGameplay(playing){
@@ -104,13 +121,14 @@
   isPaused:()=>sdkPaused,
   isAudioEnabled:()=>audioEnabled,
   readStored,writeStored,
+  get saveStatus(){return window.RelicPlaygamaProgress?.status||'unavailable'},
   canReward:()=>provider==='playgama'&&!!sdk?.advertisement?.isRewardedSupported,
   showInterstitial(){
    if(provider!=='playgama'||!sdk?.advertisement?.isInterstitialSupported)return false;
    return displayAd('interstitial',()=>sdk.advertisement.showInterstitial('run_end'));
   },
   showRewarded(callback){
-   if(provider!=='playgama'||!sdk?.advertisement?.isRewardedSupported||rewardedCallback||typeof callback!=='function')return false;
+   if(provider!=='playgama'||!sdk?.advertisement?.isRewardedSupported||activeAd||rewardedCallback||typeof callback!=='function')return false;
    rewardedCallback=callback;
    return displayAd('rewarded',()=>sdk.advertisement.showRewarded('upgrade_reroll'));
   },

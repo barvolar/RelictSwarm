@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - playgama-integration
+      - fix/playgama-save-resilience-20261130
   workflow_dispatch:
 jobs:
   playgama:

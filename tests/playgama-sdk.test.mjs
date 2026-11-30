@@ -6,7 +6,7 @@ import vm from 'node:vm';
 const root=new URL('../',import.meta.url);
 const read=path=>fs.readFileSync(new URL(path,root),'utf8');
 const adapter=read('src/platform/platform-bridge.js');
-const flush=async()=>{for(let i=0;i<9;i++)await Promise.resolve()};
+const flush=async()=>{await new Promise(resolve=>setImmediate(resolve))};
 
 function harness(){
  const calls=[],listeners={},events={};
@@ -14,7 +14,8 @@ function harness(){
   EVENT_NAME:{
    PAUSE_STATE_CHANGED:'pause',
    AUDIO_STATE_CHANGED:'audio',
-   REWARDED_STATE_CHANGED:'rewarded'
+   REWARDED_STATE_CHANGED:'rewarded',
+   INTERSTITIAL_STATE_CHANGED:'interstitial'
   },
   platform:{
    language:'ru',isAudioEnabled:true,isPaused:false,
@@ -31,18 +32,18 @@ function harness(){
    set(keys,values){calls.push(['storage',keys,values]);return Promise.resolve()}
   }
  };
- const window={RELICT_PLATFORM:'playgama',RelicPlaygamaData:{relictSwarm_v01_save:'{"runs":2}'},bridge:sdk};
+ const window={RELICT_PLATFORM:'playgama',RelicPlaygamaData:{relictSwarm_v01_save:'{"runs":2}'},bridge:sdk,RelicPlaygamaProgress:{status:'loaded',write:async value=>sdk.storage.set(['relictSwarm_v01_save'],[value])}};
  const document={hidden:false,addEventListener(type,handler){events[type]=handler}};
  const localStorage={getItem(){throw Error('No browser storage allowed')},setItem(){throw Error('No browser storage allowed')}};
- vm.runInNewContext(adapter,{window,document,localStorage,Promise,console},{timeout:3000});
+ vm.runInNewContext(adapter,{window,document,localStorage,Promise,console,setTimeout},{timeout:3000});
  return {sdk,window,document,calls,listeners,api:window.RelicPlatform};
 }
 
 test('bootstrap initializes and loads all persistent keys before the game can run',async()=>{
  const calls=[];
- const keys=['relictSwarm_v01_save','relictSwarm_audio_v1','relictswarm_render_quality','relictswarm_orientation_v1','relictswarm_ui_locale_v1','relictswarm_mobile_scale_v1'];
+ const keys=['relictSwarm_v01_save','relictSwarm_audio_v1','relictswarm_render_quality','relictswarm_orientation_v1','relictswarm_ui_locale_v1','relictswarm_mobile_scale_v1','relictSwarm_v01_save_backup','relictSwarm_v01_save_previous'];
  const sdk={initialize:async()=>{calls.push('initialize')},storage:{get:async(items,tryParseJson=true)=>{
-  calls.push('get');assert.equal(tryParseJson,false,'JSON saves must be read without implicit SDK parsing');assert.deepEqual(Array.from(items),keys);return ['{"runs":3}',null,'minimal','portrait','ru','{"landscape":{"world":35,"hud":80}}'];
+  calls.push('get');assert.equal(tryParseJson,false,'JSON saves must be read without implicit SDK parsing');assert.deepEqual(Array.from(items),keys);return ['{"runs":3}',null,'minimal','portrait','ru','{"landscape":{"world":35,"hud":80}}',null,null];
  }}};
  const window={bridge:sdk};
  vm.runInNewContext(read('src/platform/playgama-bootstrap.js'),{window,bridge:sdk,Promise,Error},{timeout:3000});
@@ -68,8 +69,9 @@ test('Playgama adapter uses Bridge Storage, batches writes and sends game_ready 
  await flush();
  const write=h.calls.find(e=>e[0]==='storage');
  assert.ok(write);
- assert.deepEqual(Array.from(write[1]),['relictSwarm_v01_save','relictswarm_render_quality']);
- assert.deepEqual(Array.from(write[2]),['{"runs":4}','low']);
+ assert.deepEqual(Array.from(write[1]),['relictSwarm_v01_save']);
+ assert.deepEqual(Array.from(write[2]),['{"runs":4}']);
+ assert.ok(h.calls.some(e=>e[0]==='storage'&&e[1][0]==='relictswarm_render_quality'&&e[2][0]==='low'));
  assert.equal(h.window.RelicPlaygamaData.relictSwarm_v01_save,'{"runs":4}');
  h.api.ready();h.api.ready();
  assert.equal(h.calls.filter(e=>e[0]==='message'&&e[1]==='game_ready').length,1);
@@ -144,4 +146,85 @@ test('stored crystals and high score survive both Bridge JSON return formats',()
   assert.equal(save.runs,4,'completed runs restored');
   assert.equal(save.meta.hull,2,'purchased upgrades restored');
  }
+});
+
+const primary='relictSwarm_v01_save',backup=primary+'_backup',previous=primary+'_previous';
+function storedHarness(initial={}){
+ const data=new Map(Object.entries(initial)),writes=[];
+ const sdk={initialize:async()=>{},storage:{
+  get:async keys=>keys.map(k=>data.get(k)??null),
+  set:async(keys,values)=>{writes.push(Array.from(keys));keys.forEach((k,i)=>data.set(k,values[i]))}
+ }};
+ const window={bridge:sdk};
+ vm.runInNewContext(read('src/platform/playgama-bootstrap.js'),{window,bridge:sdk,Promise,Error},{timeout:3000});
+ return {data,writes,window,sdk,boot:window.RelicPlaygamaBoot};
+}
+test('legacy save is preserved and subsequent writes mirror progress and retain previous version',async()=>{
+ const old='{"shards":50,"runs":2}',next='{"shards":30,"runs":3}',last='{"shards":80,"runs":4}';
+ const h=storedHarness({[primary]:old});await h.boot;
+ assert.equal(h.window.RelicPlaygamaData[primary],old);
+ await h.window.RelicPlaygamaProgress.write(next);
+ assert.equal(h.data.get(primary),next);assert.equal(h.data.get(backup),next);assert.equal(h.data.get(previous),old);
+ await h.window.RelicPlaygamaProgress.write(last);
+ assert.equal(h.data.get(primary),last);assert.equal(h.data.get(backup),last);assert.equal(h.data.get(previous),next);
+});
+test('missing or corrupt primary automatically restores mirror without writing during load',async()=>{
+ for(const bad of [null,'{broken','{}']){
+  const good='{"shards":50,"runs":2}';
+  const h=storedHarness({[primary]:bad,[backup]:good});await h.boot;
+  assert.equal(h.window.RelicPlaygamaData[primary],good);
+  assert.equal(h.window.RelicPlaygamaProgress.recovered,true);assert.equal(h.writes.length,0);
+  await h.window.RelicPlaygamaProgress.write('{"shards":55,"runs":3}');
+  assert.equal(h.data.get(previous),good);
+ }
+});
+test('corrupt progress without recovery is blocked, but truly absent keys are a new profile',async()=>{
+ const bad=storedHarness({[primary]:'{}'});await assert.rejects(bad.boot,/corrupt/);assert.equal(bad.writes.length,0);
+ const fresh=storedHarness();await fresh.boot;assert.equal(fresh.window.RelicPlaygamaProgress.status,'new');
+ await fresh.window.RelicPlaygamaProgress.write('{"shards":10,"runs":1}');assert.equal(fresh.data.get(backup),'{"shards":10,"runs":1}');
+});
+test('another session changing the save is detected before overwrite',async()=>{
+ const h=storedHarness({[primary]:'{"runs":2}'});await h.boot;
+ h.data.set(primary,'{"runs":5}');
+ await assert.rejects(h.window.RelicPlaygamaProgress.write('{"runs":3}'),/another session/);
+ assert.equal(h.data.get(primary),'{"runs":5}');assert.equal(h.writes.length,0);
+ assert.equal(h.window.RelicPlaygamaProgress.status,'conflict');
+});
+test('incomplete storage response blocks launch instead of manufacturing defaults',async()=>{
+ const sdk={initialize:async()=>{},storage:{get:async()=>[]}};
+ const window={bridge:sdk};vm.runInNewContext(read('src/platform/playgama-bootstrap.js'),{window,bridge:sdk,Promise,Error},{timeout:3000});
+ await assert.rejects(window.RelicPlaygamaBoot,/incomplete/);
+});
+
+test('rejected rewarded request during an interstitial does not poison future rerolls',()=>{
+ const h=harness();let awarded=0;
+ assert.equal(h.api.showInterstitial(),true);
+ assert.equal(h.api.showRewarded(()=>awarded++),false);
+ h.listeners.interstitial('closed');
+ assert.equal(h.api.showRewarded(()=>awarded++),true);
+ h.listeners.rewarded('rewarded');
+ h.listeners.rewarded('closed');
+ assert.equal(awarded,1);
+});
+test('transient progress write errors retry; permanent errors preserve last stored value',async()=>{
+ for(const failures of [2,3]){
+  const h=harness();let attempts=0,stored='{"runs":2}';
+  h.window.RelicPlaygamaProgress.write=async value=>{
+   attempts++;
+   if(attempts<=failures)throw Error('offline');
+   stored=value;h.window.RelicPlaygamaProgress.status='saved';
+  };
+  h.api.writeStored('relictSwarm_v01_save','{"runs":3}');
+  const deadline=Date.now()+2500;
+  while(!['saved','error'].includes(h.api.saveStatus)&&Date.now()<deadline)await new Promise(r=>setTimeout(r,20));
+  assert.equal(attempts,3);
+  assert.equal(h.api.saveStatus,failures===2?'saved':'error');
+  assert.equal(stored,failures===2?'{"runs":3}':'{"runs":2}');
+ }
+});
+test('sequential sessions using the same store load the acknowledged progress',async()=>{
+ const h=storedHarness({[primary]:'{"runs":2}'});await h.boot;
+ await h.window.RelicPlaygamaProgress.write('{"runs":3}');
+ const second=storedHarness(Object.fromEntries(h.data));await second.boot;
+ assert.equal(second.window.RelicPlaygamaData[primary],'{"runs":3}');
 });

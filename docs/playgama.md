@@ -13,7 +13,7 @@ The **Playgama** build is separate from the GitHub Pages, Yandex and CrazyGames 
 ## Integration behavior
 
 - Loads Playgama Bridge JS Core synchronously as the first script in `<head>`, waits for `bridge.initialize()` and restores progress from Bridge Storage before the game bundle starts.
-- Saves permanent progress, currency, skins, settings, graphics quality and orientation in Bridge Storage. Errors during startup do **not** silently reset existing cloud saves.
+- Saves permanent progress, currency, skins, settings, graphics quality and orientation in Bridge v2 Storage. The SDK automatically selects its available backing store. Existing `relictSwarm_v01_save` remains the primary key; `relictSwarm_v01_save_backup` mirrors the latest write and `relictSwarm_v01_save_previous` keeps the last distinct acknowledged version. Missing/corrupt primary progress can be recovered from these copies. An incomplete read or unrecoverable corrupt save blocks startup rather than manufacturing defaults. Transient progress write errors are retried up to three attempts; a best-effort stale-session check prevents known conflicts. No atomic compare-and-swap is exposed by Bridge, and copies in the same store do not protect against loss of the entire storage namespace.
 - Supports Russian and English localization according to `bridge.platform.language`; unsupported locales fall back to English.
 - Sends `game_ready` after the main menu becomes interactive.
 - Reacts to platform pause and audio state changes; gameplay and sound stop during ads and when backgrounded.
@@ -53,7 +53,7 @@ The **Playgama** build is separate from the GitHub Pages, Yandex and CrazyGames 
 3. Test fresh launch, menu, a full 15-minute run and several short deaths/abandonments, pause/resume, background/foreground and rotate.
 4. Confirm storage survives browser reload, orientation change, ad completion and returning to the game. Check English and Russian language from the host.
 5. Confirm interstitial requests are restricted to the end of a run, gameplay/music freeze during ads, and rewarded reroll is only granted for `rewarded` (not `closed` or `failed`).
-6. Test at least Chrome desktop, Firefox desktop, Chrome Android, and Safari iOS, including square/portrait/landscape game viewports. Device-specific fullscreen behavior requires real device testing.
+6. Test account sync on two real devices with the same authorized Playgama account (close the first game, then open the second). Confirm crystals, skins, permanent upgrades and records match. Also test a guest, different accounts, and an intentionally stale second session; SDK mocks do not prove cloud sync. Test at least Chrome desktop, Firefox desktop, Chrome Android, and Safari iOS, including square/portrait/landscape game viewports. Device-specific fullscreen behavior requires real device testing.
 7. Attach appropriate media and confirm all third-party audio/asset package use satisfies its original license terms.
 
 ## Known validation boundaries
