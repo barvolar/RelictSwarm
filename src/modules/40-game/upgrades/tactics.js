@@ -52,7 +52,7 @@ function tacticPulse(x,y,r,damage,stun=0,chill=0){
  if(!S)return;
  S.tacticSuppress=true;
  try{for(const e of S.enemy){if(e.hp<=0)continue;const dist=Math.hypot(e.x-x,e.y-y);if(dist>r+e.r)continue;
-   if(chill)applyChill(e,chill);
+   if(chill)applyChill(e,chill,'tactic');
    hurtEnemy(e,damage,{tacticalProc:true,stun:e.elite?Math.min(.1,stun):stun});
  }}finally{S.tacticSuppress=false;}
  if(S.fx.length<160)S.fx.push({type:'ring',x,y,r,life:.35,max:.35,col:chill?'#8fe9ff':TEAL});
@@ -70,7 +70,7 @@ function tacticWeaponFired(d,pos,target,damage){
  S.tacticFiredCount=(S.tacticFiredCount||0)+1;
  if(S.tacticFiredCount%6!==0||S.bullets.length>185)return;
  const next=tacticLv('resonance')>1?closest(target.x,target.y,280,target):null;
- launchBullet(pos.x,pos.y,next||target,Math.max(8,damage*17),'pulse',0);
+ launchBullet(pos.x,pos.y,next||target,Math.max(8,damage*17),'pulse',0,'tactic');
 }
 function tacticModifyDamage(e,n,opts){
  if(!trainingMode&&n>0&&S&&e.tacticMarkedUntil>S.t)return n*1.12;
