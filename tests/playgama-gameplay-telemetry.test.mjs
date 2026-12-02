@@ -37,7 +37,7 @@ test('damage hook credits only HP actually removed after boss limits and overkil
  const damage=fs.readFileSync(new URL('../src/modules/40-game/entities/damage-status.js',import.meta.url),'utf8');
  Object.assign(h.context,{calculateBossDamage:(e,n)=>({damage:Math.min(n,6),damageSecondAt:0,damageSecond:0,
   blockedByHitCap:0,blockedByShield:0,blockedByDpsCap:0,blockedTotal:0}),
-  tacticModifyDamage:(e,n)=>n,tacticOnEnemyHit:()=>{},sfx:()=>{},floatNum:()=>{},killEnemy:()=>{},burst:()=>{}});
+  tacticModifyDamage:(e,n)=>n,tacticOnEnemyHit:()=>{},sfx:()=>{},floatNum:()=>{},killEnemy:()=>{},burst:()=>{},rand:()=>0});
  h.run("bal.totals={damageToBoss:0,damageToOthers:0,bossDamageBlocked:0};bal.bosses=[];S.critChance=0;S.critMultiplier=1.5;S.playerDmg=1");
  vm.runInContext(events,h.context);
  vm.runInContext(damage,h.context);
