@@ -35,7 +35,7 @@ function fireFusionSpecial(d,pos,target,base,rank){
    const old=S.gravityWells.indexOf(active[0]);
    if(old>=0)S.gravityWells.splice(old,1);
   }
-  S.gravityWells.push({x:target.x,y:target.y,r,force:160,damage:damage*.15,
+  S.gravityWells.push({source:d.id,x:target.x,y:target.y,r,force:160,damage:damage*.15,
    life:2.8,clock:.05,col,prism:true,prismClock:.08,
    prismDamage:damage*.48,prismBeams:Math.min(7,3+wm(d,'beams'))});
   // A mild persistent zone preserves the original laser+gravity identity
@@ -57,7 +57,7 @@ function fireFusionSpecial(d,pos,target,base,rank){
   scheduleChain(pos,target,4+wm(d,'jumps'),damage*.8,240,'#d6b5ff',.3);return true;
  }
  if(type==='frostwell'){
-  const r=Math.min(255,125+radius*18);S.gravityWells.push({x:target.x,y:target.y,r,force:170,damage:damage*.16,life:3,clock:.04,col,coldCollapse:damage*.88});
+  const r=Math.min(255,125+radius*18);S.gravityWells.push({source:d.id,x:target.x,y:target.y,r,force:170,damage:damage*.16,life:3,clock:.04,col,coldCollapse:damage*.88});
   damageArea(target.x,target.y,r,damage*.7,{color:col,slow:2.5,stun:.4+wm(d,'freeze')*.13});for(const e of S.enemy)if(e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<r)e.frost=2.5;return true;
  }
  if(type==='thermoshock'){
@@ -79,7 +79,7 @@ function fireFusionSpecial(d,pos,target,base,rank){
   fusionBoomer(pos,target,d,damage*.85,col,2+wm(d,'count'),'mine');return true;
  }
  if(type==='sunheart'){
-  const r=Math.min(260,130+radius*18);S.gravityWells.push({x:target.x,y:target.y,r,force:175+wm(d,'force')*24,damage:damage*.15,life:3,clock:.04,col});fusionField(target.x,target.y,r*.7,damage*.28,2.6,'#ff9450',{fire:true});return true;
+  const r=Math.min(260,130+radius*18);S.gravityWells.push({source:d.id,x:target.x,y:target.y,r,force:175+wm(d,'force')*24,damage:damage*.15,life:3,clock:.04,col});fusionField(target.x,target.y,r*.7,damage*.28,2.6,'#ff9450',{fire:true});return true;
  }
  if(type==='frostmine'){
   for(let k=0;k<Math.min(6,2+wm(d,'count'));k++){const a=S.t*1.7+k*TAU/Math.max(2,2+wm(d,'count'));fusionMine(target.x+Math.cos(a)*(8+(k%2)*10),target.y+Math.sin(a)*(8+(k%2)*10),damage*1.2,col,86+wm(d,'blast')*13,'ice',wm(d,'freeze'));}return true;

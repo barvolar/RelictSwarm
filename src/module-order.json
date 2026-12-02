@@ -33,6 +33,7 @@
   "src/modules/50-ui/pages/shop-and-lab.js",
   "src/modules/50-ui/pages/help.js",
   "src/modules/60-analytics/balance/session.js",
+  "src/modules/60-analytics/playgama-gameplay.js",
   "src/modules/60-analytics/balance/events.js",
   "src/modules/60-analytics/balance/snapshots.js",
   "src/modules/60-analytics/balance/report.js",

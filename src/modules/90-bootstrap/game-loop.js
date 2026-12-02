@@ -12,6 +12,7 @@ function loop(now){
    if(perfPlaying&&mode==='playing')perfTick(now,afterUpdate-cpuStart,afterDraw-afterUpdate,performance.now()-afterDraw);
    else if(mode!=='playing'){perf.lastRaf=0;perf.bucketFrom=0;perfShow();}
  }catch(err){
+  window.RelicGameTelemetry?.runtimeError?.();
   const detail=err?.stack||String(err);console.error('[Relict Swarm] Game-loop error:',detail);
   if(detail===lastRuntimeError&&now-lastRuntimeErrorAt<2000)return;
   lastRuntimeError=detail;lastRuntimeErrorAt=now;

@@ -20,6 +20,7 @@
   if(activeAd)return false;
   const request={kind};activeAd=request;
   const failed=error=>{
+   if(activeAd===request)window.RelicGameTelemetry?.adFailure?.(kind,error?.message==='Fullscreen ad guard unavailable'||error?.message==='Could not leave fullscreen before advertisement'?'fullscreen_guard':'display_exception');
    console.warn('[Playgama] '+kind+' ad',error);
    if(kind==='rewarded')rewardedCallback=null;
    if(activeAd===request){activeAd=null;window.RelicAdFullscreen?.afterAd?.();}
@@ -124,7 +125,7 @@
   get saveStatus(){return window.RelicPlaygamaProgress?.status||'unavailable'},
   canReward:()=>provider==='playgama'&&!!sdk?.advertisement?.isRewardedSupported,
   showInterstitial(){
-   if(provider!=='playgama'||!sdk?.advertisement?.isInterstitialSupported)return false;
+   if(provider!=='playgama'||!sdk?.advertisement?.isInterstitialSupported){if(provider==='playgama')window.RelicGameTelemetry?.adFailure?.('interstitial','unsupported');return false;}
    return displayAd('interstitial',()=>sdk.advertisement.showInterstitial('run_end'));
   },
   showRewarded(callback){
@@ -156,10 +157,12 @@
   sdk.advertisement.on(sdk.EVENT_NAME.REWARDED_STATE_CHANGED,state=>{
    if(state==='rewarded'&&rewardedCallback){const cb=rewardedCallback;rewardedCallback=null;cb()}
    else if(state==='closed'||state==='failed')rewardedCallback=null;
+   if(state==='failed'&&activeAd?.kind==='rewarded')window.RelicGameTelemetry?.adFailure?.('rewarded','sdk_failed');
    if(state==='closed'||state==='failed')finishAd('rewarded');
   });
   if(sdk.EVENT_NAME.INTERSTITIAL_STATE_CHANGED){
    sdk.advertisement.on(sdk.EVENT_NAME.INTERSTITIAL_STATE_CHANGED,state=>{
+    if(state==='failed'&&activeAd?.kind==='interstitial')window.RelicGameTelemetry?.adFailure?.('interstitial','sdk_failed');
     if(state==='closed'||state==='failed')finishAd('interstitial');
    });
   }

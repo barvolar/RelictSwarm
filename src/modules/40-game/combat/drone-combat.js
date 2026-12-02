@@ -1,7 +1,7 @@
 function droneUpdate(dt){
  const haste=(S.haste||1)*(S.rageTimer>0?1.45:1)*(S.tacticHasteUntil>S.t?1.25:1);
  for(let i=0;i<S.drones.length;i++){
-  const d=S.drones[i],meta=DRONES[d.id],rank=d.lvl;
+  const d=S.drones[i],meta=DRONES[d.id],rank=d.lvl;globalThis.activeDamageSource=d.id;
   const pos=getDronePos(d,i),linked=S.hybrids.some(h=>HYBRIDS[h.id].a===d.id||HYBRIDS[h.id].b===d.id);
   d.cd-=dt;d.hitCd-=dt*(S.rageTimer>0?1.45:1);d.flash=Math.max(0,(d.flash||0)-dt);
   const baseDmg=calculateWeaponDamage(S.playerDmg,rank,wm(d,'power'),S.rageTimer>0);
@@ -19,11 +19,11 @@ function droneUpdate(dt){
       }
     }}
     if(tesla&&found){const near=closest(pos.x,pos.y,280);if(near)scheduleChain(pos,near,2+Math.min(8,wm(d,'jumps')),22*baseDmg,235,'#ffe9a1',.20)}
-    if(found){sfx('sawHit',.8);d.hitCd=Math.max(.13,(.36-Math.min(rank,12)*.007)/(speedBoost*(S.haste||1)));if(Math.random()<.15)burst(pos.x,pos.y,thermal?'#ff8a45':AMBER,3,65);}
+    if(found){if(typeof relictUse==='function')relictUse(d.id);sfx('sawHit',.8);d.hitCd=Math.max(.13,(.36-Math.min(rank,12)*.007)/(speedBoost*(S.haste||1)));if(Math.random()<.15)burst(pos.x,pos.y,thermal?'#ff8a45':AMBER,3,65);}
    }
    // THERMOPILA is a *new persistent trail weapon*, not merely a colored ring.
    if(thermal){d.trailTimer=(d.trailTimer||0)-dt;if(d.trailTimer<=0){d.trailTimer=.38;for(const pp of positions){
-    if(S.effects.filter(e=>e.thermalTrail).length<25)S.effects.push({x:pp.x,y:pp.y,r:38+Math.min(rank,12)*.9,life:2.3,clock:0,damage:(rank<=4?115:45)*baseDmg,col:'#ff8d43',fire:true,thermalTrail:true});
+    if(S.effects.filter(e=>e.thermalTrail).length<25)S.effects.push({source:d.id,x:pp.x,y:pp.y,r:38+Math.min(rank,12)*.9,life:2.3,clock:0,damage:(rank<=4?115:45)*baseDmg,col:'#ff8d43',fire:true,thermalTrail:true});
     if(Math.random()<.13)burst(pp.x,pp.y,'#ff9d42',2,60);
    }}}
    // Glacial blades leave compact cold wakes; this gives the fusion a real
@@ -32,7 +32,7 @@ function droneUpdate(dt){
     d.frostWakeTimer=.56;
     for(const pp of positions){
      if(S.effects.filter(e=>e.frostBladeWake).length<18)
-      S.effects.push({x:pp.x,y:pp.y,r:39,life:1.9,clock:0,
+      S.effects.push({source:d.id,x:pp.x,y:pp.y,r:39,life:1.9,clock:0,
        damage:34*baseDmg,col:'#abedff',ice:true,chill:16,frostBladeWake:true});
     }
    }}
@@ -78,7 +78,7 @@ function droneUpdate(dt){
    // Hold the exact fired-at direction until the visible beam fades.
   d.aimX=target.x;d.aimY=target.y;d.aimUntil=S.t+.23;
   d.flash=.18;
-  sfxWeapon(d.id);
+  if(typeof relictUse==='function')relictUse(d.id);sfxWeapon(d.id);
   // Preserve the .19-second firing floor; excess attack speed becomes extra damage.
   const {cooldown,attackOverflow}=calculateWeaponCooldown(meta.base,haste,wm(d,'rate'),rank);
   d.cd=cooldown;
@@ -103,7 +103,7 @@ function droneUpdate(dt){
     for(const e of marks){e.marked=4;S.fx.push({type:'beam',a:weaponMuzzle(pos,e,0,30),b:{x:e.x,y:e.y},life:.28,max:.28,col:RED,width:4});}
    }
    for(let j=0;j<n;j++){const angle=j*TAU/n+S.t;
-    S.bullets.push({type:'rocket',x:pos.x+Math.cos(angle)*14,y:pos.y+Math.sin(angle)*14,vx:Math.cos(angle)*90,vy:Math.sin(angle)*90,target:star?target:marks[j%marks.length],spd:390,life:4,r:7,dmg:(star?39:47)*baseDmg,col:star?BLUE:RED,blast:Math.min(175,74+wm(d,'blast')*19),hybrid:star?'starfall':'predator'});
+    S.bullets.push({source:d.id,type:'rocket',x:pos.x+Math.cos(angle)*14,y:pos.y+Math.sin(angle)*14,vx:Math.cos(angle)*90,vy:Math.sin(angle)*90,target:star?target:marks[j%marks.length],spd:390,life:4,r:7,dmg:(star?39:47)*baseDmg,col:star?BLUE:RED,blast:Math.min(175,74+wm(d,'blast')*19),hybrid:star?'starfall':'predator'});
    }continue;
   }
   // v0.7: each recipe below is a real alternative combat mechanism, not just a renamed drone.
@@ -147,7 +147,7 @@ function droneUpdate(dt){
    const gravityMine=d.id==='fusion_singularity',n=Math.min(4,(gravityMine?2:1)+wm(d,'count'));
    // Mines accumulate strategically but there is a hard cap for mobile performance.
    for(let j=0;j<n;j++){const angle=S.t*1.7+j*TAU/n,offset=j===0?0:48+Math.min(j*22,64);
-    S.mines.push({x:(gravityMine?target.x:S.player.x)+Math.cos(angle)*(gravityMine?Math.min(offset,20):offset),y:(gravityMine?target.y:S.player.y)+Math.sin(angle)*(gravityMine?Math.min(offset,20):offset),r:12,blast:Math.min(200,(gravityMine?86:67)+wm(d,'blast')*17),damage:(gravityMine?140:54)*baseDmg*(1+.12*Math.max(0,wm(d,'count')-3)),life:gravityMine?18:15,arm:.45,col:gravityMine?'#c5a6ff':'#ffc36c',gravityMine,gravRadius:Math.min(280,155+wm(d,'blast')*15),force:Math.min(390,155*Math.pow(1.22,wm(d,'force')))});
+    S.mines.push({source:d.id,x:(gravityMine?target.x:S.player.x)+Math.cos(angle)*(gravityMine?Math.min(offset,20):offset),y:(gravityMine?target.y:S.player.y)+Math.sin(angle)*(gravityMine?Math.min(offset,20):offset),r:12,blast:Math.min(200,(gravityMine?86:67)+wm(d,'blast')*17),damage:(gravityMine?140:54)*baseDmg*(1+.12*Math.max(0,wm(d,'count')-3)),life:gravityMine?18:15,arm:.45,col:gravityMine?'#c5a6ff':'#ffc36c',gravityMine,gravRadius:Math.min(280,155+wm(d,'blast')*15),force:Math.min(390,155*Math.pow(1.22,wm(d,'force')))});
    }
    if(S.mines.length>48)S.mines.splice(0,S.mines.length-48);
    burst(pos.x,pos.y,'#ffc36c',6,70);continue;
@@ -155,14 +155,14 @@ function droneUpdate(dt){
   if(d.id==='boomer'||d.id==='fusion_inferno'){
    const fireDisc=d.id==='fusion_inferno',n=Math.min(5,(fireDisc?2:1)+wm(d,'count')),a=aimGeometry(pos,target),range=Math.min(820,260+wm(d,'range')*35);
    for(let j=0;j<n;j++){const offset=(j-(n-1)/2)*.16,ang=Math.atan2(a.dy,a.dx)+offset,source=weaponMuzzle(pos,target,(j-(n-1)/2)*9,21);
-    S.bullets.push({type:'boomer',x:source.x,y:source.y,vx:Math.cos(ang)*510,vy:Math.sin(ang)*510,spd:510,travel:0,range,returning:false,owner:d,damage:(fireDisc?44:32)*baseDmg*(1+.12*Math.max(0,wm(d,'count')-4)+.03*Math.max(0,wm(d,'range')-16))/(1+.12*(n-1)),life:3.5,col:fireDisc?'#ff9c5b':'#8affb2',r:13,hitIds:new Set(),pierce:999,fireDisc,trailClock:0});
+    S.bullets.push({source:d.id,type:'boomer',x:source.x,y:source.y,vx:Math.cos(ang)*510,vy:Math.sin(ang)*510,spd:510,travel:0,range,returning:false,owner:d,damage:(fireDisc?44:32)*baseDmg*(1+.12*Math.max(0,wm(d,'count')-4)+.03*Math.max(0,wm(d,'range')-16))/(1+.12*(n-1)),life:3.5,col:fireDisc?'#ff9c5b':'#8affb2',r:13,hitIds:new Set(),pierce:999,fireDisc,trailClock:0});
    }continue;
   }
   if(d.id==='gravity'){
    // A physical projectile leaves the turret before opening a gravity well at its destination.
    const a=aimGeometry(pos,target),origin=weaponMuzzle(pos,target,0,20);
    const radius=90+20*Math.sqrt(wm(d,'radius'));
-   S.bullets.push({type:'gravitySeed',x:origin.x,y:origin.y,vx:a.dx*430,vy:a.dy*430,
+   S.bullets.push({source:d.id,type:'gravitySeed',x:origin.x,y:origin.y,vx:a.dx*430,vy:a.dy*430,
     tx:target.x,ty:target.y,life:2.0,r:8,owner:d,spd:430,col:'#be9cff',
     wellRadius:radius,force:115*(1+.22*Math.log1p(wm(d,'force'))),
     wellDamage:(12+Math.sqrt(rank)*4)*baseDmg*attackOverflow,wellLife:2.8+.5*Math.sqrt(wm(d,'duration'))});
@@ -187,15 +187,16 @@ function droneUpdate(dt){
    const count=Math.min(9,1+wm(d,'salvo')+(rank>=8?1:0));
    for(let j=0;j<count;j++){
     const angle=j*TAU/count+S.t,offset=(j-(count-1)/2)*10;
-    S.bullets.push({type:'rocket',x:pos.x+offset,y:pos.y+offset*.3,vx:Math.cos(angle)*60,vy:Math.sin(angle)*60,target,spd:315+rank*10,life:3.3,r:6,dmg:(27+Math.sqrt(rank)*12)*baseDmg*(1+.13*Math.max(0,wm(d,'salvo')-8))/(1+.19*(count-1)),col:RED,blast:54+22*Math.sqrt(wm(d,'blast'))});
+    S.bullets.push({source:d.id,type:'rocket',x:pos.x+offset,y:pos.y+offset*.3,vx:Math.cos(angle)*60,vy:Math.sin(angle)*60,target,spd:315+rank*10,life:3.3,r:6,dmg:(27+Math.sqrt(rank)*12)*baseDmg*(1+.13*Math.max(0,wm(d,'salvo')-8))/(1+.19*(count-1)),col:RED,blast:54+22*Math.sqrt(wm(d,'blast'))});
    }
   }
   if(d.id==='plasma'){
    const radius=Math.min(240,61+Math.min(11,rank)*6+Math.min(9,wm(d,'radius'))*21);
    const duration=Math.min(9,2.1+Math.sqrt(rank)*.25+Math.min(14,wm(d,'duration'))*.65);
-   S.effects.push({x:target.x,y:target.y,r:radius,life:duration,clock:0,damage:(9+Math.sqrt(rank)*4)*baseDmg*(1+.07*Math.max(0,wm(d,'radius')-9)+.06*Math.max(0,wm(d,'duration')-14))/1.8,col:BLUE,fire:true});
+   S.effects.push({source:d.id,x:target.x,y:target.y,r:radius,life:duration,clock:0,damage:(9+Math.sqrt(rank)*4)*baseDmg*(1+.07*Math.max(0,wm(d,'radius')-9)+.06*Math.max(0,wm(d,'duration')-14))/1.8,col:BLUE,fire:true});
    if(rank>=8)damageArea(target.x,target.y,radius*.48,14*baseDmg,{color:BLUE,slow:.45});
    burst(target.x,target.y,BLUE,7,95);
   }
  }
+ globalThis.activeDamageSource=null;
 }

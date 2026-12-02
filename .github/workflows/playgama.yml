@@ -4,6 +4,7 @@ on:
     branches:
       - playgama-integration
       - fix/playgama-save-resilience-20261130
+      - feature/playgama-gameplay-telemetry
   workflow_dispatch:
 jobs:
   playgama:
@@ -21,7 +22,7 @@ jobs:
         run: |
           npm install --no-save --package-lock=false playwright-core@1.56.1
           node scripts/smoke-playgama.mjs
-      - name: Assemble Playgama upload ZIP
+      - name: Assemble Playgama telemetry test ZIP
         shell: bash
         run: |
           set -euo pipefail
@@ -29,12 +30,12 @@ jobs:
           test -s index.html
           test -s playgama-bridge-config.json
           test -s privacy.html
-          zip -9 -q ../../RelictSwarm-Playgama.zip index.html playgama-bridge-config.json privacy.html
+          zip -9 -q ../../RelictSwarm-Playgama-telemetry-test.zip index.html playgama-bridge-config.json privacy.html
           cd ../..
-          unzip -l RelictSwarm-Playgama.zip
-      - name: Upload Playgama release archive
+          unzip -l RelictSwarm-Playgama-telemetry-test.zip
+      - name: Upload Playgama telemetry test archive
         uses: actions/upload-artifact@v7
         with:
-          name: RelictSwarm-Playgama
-          path: RelictSwarm-Playgama.zip
+          name: RelictSwarm-Playgama-telemetry-test
+          path: RelictSwarm-Playgama-telemetry-test.zip
           if-no-files-found: error

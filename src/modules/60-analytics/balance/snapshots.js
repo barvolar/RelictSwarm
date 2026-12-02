@@ -16,6 +16,7 @@ function balSnapshot(){
 }
 function balTick(dt){
  if(!bal||trainingMode||!S||S.dead)return;
+ if(typeof relictRunTick==='function')relictRunTick(dt);
  bal.nearClock+=dt;bal.clock+=dt;bal.saveClock+=dt;
  if(bal.nearClock>=.5){
   const step=bal.nearClock;bal.nearClock=0;bal.totals.peakEnemies=Math.max(bal.totals.peakEnemies,S.enemy.length);
