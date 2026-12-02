@@ -3,7 +3,6 @@ const RELICT_GAME_VERSION='playgama-gameplay-telemetry-v1';
 const RELICT_BALANCE_VERSION='0.10.15-online-test';
 const RELICT_RUN_CHECKPOINTS=[60,180,360,600,900,1800];
 let relictPerfWindow=null;
-let activeDamageSource=null;
 const relictPerfErrors={js:0,rejection:0,asset:0};
 function relictDeviceType(){
  const type=window.bridge?.device?.type;

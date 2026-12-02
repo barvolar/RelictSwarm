@@ -40,8 +40,8 @@ function weaponMuzzle(pos,target,lateral=0,forward=24){
  const a=aimGeometry(pos,target);
  return {x:pos.x+a.dx*forward+a.rx*lateral,y:pos.y+a.dy*forward+a.ry*lateral};
 }
-function launchBullet(x,y,e,d,id,pierce=0,source=activeDamageSource){const m=hypot(e.x-x,e.y-y);S.bullets.push({source,x,y,vx:(e.x-x)/m*590,vy:(e.y-y)/m*590,r:4.5,life:1.2,dmg:d,col:DRONES[id]?.color||TEAL,type:id,hits:0,pierce,hitIds:new Set()})}
-function scheduleChain(from,target,jumps,damage,radius=220,color=PURPLE,stun=.16,falloff=.82,source=activeDamageSource){
+function launchBullet(x,y,e,d,id,pierce=0,source=globalThis.activeDamageSource){const m=hypot(e.x-x,e.y-y);S.bullets.push({source,x,y,vx:(e.x-x)/m*590,vy:(e.y-y)/m*590,r:4.5,life:1.2,dmg:d,col:DRONES[id]?.color||TEAL,type:id,hits:0,pierce,hitIds:new Set()})}
+function scheduleChain(from,target,jumps,damage,radius=220,color=PURPLE,stun=.16,falloff=.82,source=globalThis.activeDamageSource){
  if(!target||S.chains.length>(touching?15:28))return;
  S.chains.push({source,from:{x:from.x,y:from.y},target,remaining:jumps,damage,radius,color,stun,falloff,visited:new Set(),delay:0});
 }

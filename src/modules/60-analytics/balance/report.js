@@ -25,5 +25,5 @@ function balFinalize(won,giveup){
  balSnapshot();bal.result={status:won?'win':giveup?'abandoned':'defeat',
   seconds:balR(S.t),level:S.lvl,kills:S.kills,score:S.score,playerHp:balR(S.player.hp),
   remainingBosses:S.bosses.filter(e=>e.hp>0).map(e=>({id:e.id,hpPct:balR(100*e.hp/e.maxHp)}))};
- bal.events.push({t:balR(S.t),what:'run_end',result:bal.result.status});relictRunFinish(bal.result.status);balStore();window.SwarmTelemetry?.finish?.(balReport(),perf.samples);
+ bal.events.push({t:balR(S.t),what:'run_end',result:bal.result.status});if(typeof relictRunFinish==='function')relictRunFinish(bal.result.status);balStore();window.SwarmTelemetry?.finish?.(balReport(),perf.samples);
 }

@@ -8,7 +8,7 @@ function balInit(){
    peakEnemies:0,peakNear180:0,peakNear300:0,levelUps:0},
   bosses:[],choices:[],fusions:[],timeline:[],events:[],
   clock:0,nearClock:0,saveClock:0,bossSeq:0,damagedThisBucket:0,damagedBossBucket:0,prevTime:0};
- bal.events.push({t:0,what:'run_start',level:S.lvl});window.SwarmTelemetry?.start?.();relictRunStart();
+ bal.events.push({t:0,what:'run_start',level:S.lvl});window.SwarmTelemetry?.start?.();if(typeof relictRunStart==='function')relictRunStart();
 }
 function balSpawn(e){
  if(!bal||trainingMode||!e)return;
@@ -27,7 +27,7 @@ function balSpawn(e){
 }
 function balDamage(e,pre,n,opts={},source=null){
  if(!bal||trainingMode||!(n>0)||!(pre>0))return;
- const actual=Math.min(pre,n);relictHit(e,actual,opts,source);
+ const actual=Math.min(pre,n);if(typeof relictHit==='function')relictHit(e,actual,opts,source);
  if(e.elite){
   bal.totals.damageToBoss+=actual;bal.damagedBossBucket+=actual;
   const b=bal.bosses.find(x=>x.id===e.balId);
@@ -55,13 +55,13 @@ function balChoose(u){
  bal.choices.push({t:balR(S.t),level:S.lvl,kind:u.kind,id:u.id,
   name:describeUpgrade(u).name,
   rarity:u.rarity?.name||null,mods:Array.isArray(u.keys)?[...u.keys]:[]});
- if(u.kind==='new')relictAcquire(u.id,1);
- if(u.kind==='weapon'){const w=relictWeapon(u.id);if(w)w.level=Math.max(w.level,S.drones.find(d=>d.id===u.id)?.lvl||1);relictModSelected(u.id,u.keys)}
- relictSend('upgrade_selected',{choice_kind:u.kind,choice_id:u.id,choice_key:u.kind+':'+u.id,player_level:S.lvl,weapon_level:S.drones.find(d=>d.id===u.id)?.lvl||0});
+ if(u.kind==='new'&&typeof relictAcquire==='function')relictAcquire(u.id,1);
+ if(u.kind==='weapon'&&typeof relictWeapon==='function'){const w=relictWeapon(u.id);if(w)w.level=Math.max(w.level,S.drones.find(d=>d.id===u.id)?.lvl||1);relictModSelected(u.id,u.keys)}
+ if(typeof relictSend==='function')relictSend('upgrade_selected',{choice_kind:u.kind,choice_id:u.id,choice_key:u.kind+':'+u.id,player_level:S.lvl,weapon_level:S.drones.find(d=>d.id===u.id)?.lvl||0});
 }
 function balFusion(id){
  if(!bal||trainingMode)return;
  const h=HYBRIDS[id];bal.fusions.push({t:balR(S.t),id,name:h?.name||id,from:[h.a,h.b]});
- relictRelease(h.a);relictRelease(h.b);relictAcquire('fusion_'+id,S.drones.find(d=>d.id==='fusion_'+id)?.lvl||1);
- relictSend('fusion_selected',{fusion_id:id,source_a:h.a,source_b:h.b,player_level:S.lvl});
+ if(typeof relictRelease==='function'){relictRelease(h.a);relictRelease(h.b);relictAcquire('fusion_'+id,S.drones.find(d=>d.id==='fusion_'+id)?.lvl||1);}
+ if(typeof relictSend==='function')relictSend('fusion_selected',{fusion_id:id,source_a:h.a,source_b:h.b,player_level:S.lvl});
 }

@@ -1,7 +1,7 @@
 function droneUpdate(dt){
  const haste=(S.haste||1)*(S.rageTimer>0?1.45:1)*(S.tacticHasteUntil>S.t?1.25:1);
  for(let i=0;i<S.drones.length;i++){
-  const d=S.drones[i],meta=DRONES[d.id],rank=d.lvl;activeDamageSource=d.id;
+  const d=S.drones[i],meta=DRONES[d.id],rank=d.lvl;globalThis.activeDamageSource=d.id;
   const pos=getDronePos(d,i),linked=S.hybrids.some(h=>HYBRIDS[h.id].a===d.id||HYBRIDS[h.id].b===d.id);
   d.cd-=dt;d.hitCd-=dt*(S.rageTimer>0?1.45:1);d.flash=Math.max(0,(d.flash||0)-dt);
   const baseDmg=calculateWeaponDamage(S.playerDmg,rank,wm(d,'power'),S.rageTimer>0);
@@ -19,7 +19,7 @@ function droneUpdate(dt){
       }
     }}
     if(tesla&&found){const near=closest(pos.x,pos.y,280);if(near)scheduleChain(pos,near,2+Math.min(8,wm(d,'jumps')),22*baseDmg,235,'#ffe9a1',.20)}
-    if(found){relictUse(d.id);sfx('sawHit',.8);d.hitCd=Math.max(.13,(.36-Math.min(rank,12)*.007)/(speedBoost*(S.haste||1)));if(Math.random()<.15)burst(pos.x,pos.y,thermal?'#ff8a45':AMBER,3,65);}
+    if(found){if(typeof relictUse==='function')relictUse(d.id);sfx('sawHit',.8);d.hitCd=Math.max(.13,(.36-Math.min(rank,12)*.007)/(speedBoost*(S.haste||1)));if(Math.random()<.15)burst(pos.x,pos.y,thermal?'#ff8a45':AMBER,3,65);}
    }
    // THERMOPILA is a *new persistent trail weapon*, not merely a colored ring.
    if(thermal){d.trailTimer=(d.trailTimer||0)-dt;if(d.trailTimer<=0){d.trailTimer=.38;for(const pp of positions){
@@ -78,7 +78,7 @@ function droneUpdate(dt){
    // Hold the exact fired-at direction until the visible beam fades.
   d.aimX=target.x;d.aimY=target.y;d.aimUntil=S.t+.23;
   d.flash=.18;
-  relictUse(d.id);sfxWeapon(d.id);
+  if(typeof relictUse==='function')relictUse(d.id);sfxWeapon(d.id);
   // Preserve the .19-second firing floor; excess attack speed becomes extra damage.
   const {cooldown,attackOverflow}=calculateWeaponCooldown(meta.base,haste,wm(d,'rate'),rank);
   d.cd=cooldown;
@@ -198,5 +198,5 @@ function droneUpdate(dt){
    burst(target.x,target.y,BLUE,7,95);
   }
  }
- activeDamageSource=null;
+ globalThis.activeDamageSource=null;
 }
