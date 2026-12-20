@@ -63,7 +63,7 @@ function upgradeCardHtml(u,i){
  const rows=(d.rows||[]).map(r=>`<li class="up-stat-row"><span>${r.label}</span><strong>${r.value}</strong></li>`).join('');
  return `<button type="button" class="upgrade-card upgrade-v2 upgrade-card--${d.type}" data-up="${i}" aria-label="${d.kind}: ${d.name}">
   <span class="up-type-row"><span class="kind">${d.kind}</span>${rarity}</span>
-  <span class="up-heading"><span class="glyph" aria-hidden="true">${d.glyph}</span><strong class="up-name" lang="${currentLocale}">${cardName}</strong></span>
+  <span class="up-heading"><span class="glyph" aria-hidden="true">${typeof iceIcon==='function'?iceIcon(u.id,d.glyph):d.glyph}</span><strong class="up-name" lang="${currentLocale}">${cardName}</strong></span>
   ${d.desc?`<span class="up-description">${d.desc}</span>`:''}
   ${rows?`<ul class="up-stats">${rows}</ul>`:''}
   <span class="number"><span class="up-action">ВЫБРАТЬ</span><span class="up-key">${i+1}</span></span>

@@ -21,8 +21,11 @@ const embeddedRules=pureModules.map(([file,name])=>{
   if(source.split(signature).length!==2 || /^\s*import\s/m.test(source) || (source.match(/\bexport\b/g)||[]).length!==1) throw Error('Unsupported pure ES module: '+file);
   return source.replace(signature,'function '+name+'(');
 }).join('\n');
-const js=order.map((p,i)=>read(p)+(i===0?'\n'+embeddedRules+'\n':'')).join('');
-const template=read('src/index.template.html');
+const sprites=Object.fromEntries(['hero','bugs','base','ice','tech'].map(name=>[
+  name,'data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/arctic',name+'.webp')).toString('base64')
+]));
+const js=order.map((p,i)=>read(p)+(i===0?'\n'+embeddedRules+'\n':'')).join('').replace('/*ARCTIC_ASSETS*/{}',()=>JSON.stringify(sprites));
+const template=read('src/index.template.html').replaceAll('\r\n','\n');
 if ((template.match(/%%RELICT_STYLE%%/g)||[]).length!==1 || (template.match(/%%RELICT_MAIN_SCRIPT%%/g)||[]).length!==1) throw Error('Invalid build template');
 const styles=JSON.parse(read('src/style-order.json')).map(read).join('');
 const platformCode=read('src/platform/platform-bridge.js');
@@ -34,7 +37,7 @@ const yandexHtml=base.replace('%%RELICT_SDK_LOADER%%',
   '<script>window.RELICT_PLATFORM="yandex"</script>\n<script src="/sdk.js"></script>');
 const crazygamesHtml=base.replace('%%RELICT_SDK_LOADER%%',
   '<script>window.RELICT_PLATFORM="crazygames"</script>\n<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>')
-  .replace('[ 10.15: ONLINE TEST ]','[ RELICT SWARM ]')
+
   .replace(' · No external assets','')
   // CrazyGames supplies its own fullscreen control and prohibits in-game buttons.
   .replace('</head>','<style id="crazygames-fullscreen-controls">#fullscreenBtn,#mainFullscreen,#fullscreenSettings,#fullscreenPause,.settings-action:has(#fullscreenSettings),.button-row:has(#fullscreenPause),.orientation-picker{display:none!important}</style>\n</head>');
@@ -43,7 +46,7 @@ const crazygamesHtml=base.replace('%%RELICT_SDK_LOADER%%',
 const playgamaLoader='<script src="https://bridge.playgama.com/v2/stable/playgama-bridge.js"></script>\n'
   +'<script>'+read('src/platform/playgama-bootstrap.js')+'</script>';
 let playgamaHtml=base.replace('%%RELICT_SDK_LOADER%%',playgamaLoader)
-  .replace('[ 10.15: ONLINE TEST ]','[ RELICT SWARM ]')
+
   // Playgama prohibits embedded third-party analytics. Leave all telemetry
   // modules inside the game for balance logic, but never load the remote client.
   .replace('<script src="./telemetry-config.js"></script>\n<script src="./telemetry-client.js"></script>\n','');
