@@ -60,6 +60,35 @@ const stationFrames=[
  [25,31,401,409],[447,53,359,387],[838,75,378,346],[26,541,401,204],
  [430,519,396,252],[841,454,378,362],[65,856,346,354],[448,866,375,345],[835,882,380,315]
 ];
+function iceStation(kind,phase){
+ stamp('base',stationFrames[kind],0,0,218);
+ stamp('base',stationFrames[3],167,0,145);
+ const t=ambient,beat=.5+.5*Math.sin(t*3+phase);
+ if(kind===1){
+  // Rotate just the rotor inside the stationary grille and snowy frame.
+  cx.save();cx.translate(1.5,2.7);
+  cx.beginPath();cx.arc(0,0,58,0,TAU);cx.clip();
+  cx.rotate(t*1.65+phase);
+  stamp('base',[529,151,200,200],0,0,121.45);
+  cx.restore();
+  glow(1.5,2.7,30,'#ff912a',.18+.28*beat);
+ }else if(kind===0){
+  glow(2,7,62,'#00ffeb',.15+.6*beat);
+  for(let k=0;k<4;k++){
+   const a=t*1.6+phase+k*Math.PI/2;
+   cx.beginPath();cx.arc(2,7,26,a,a+.48);
+   cx.strokeStyle='#baffff';cx.lineWidth=2;cx.stroke();
+  }
+ }else{
+  for(let k=-1;k<=1;k++){
+   const heat=.5+.5*Math.sin(t*5+phase-k*1.4);
+   rect(k*16-4,10,8,29,'rgba(118,37,8,'+(.56*(1-heat))+')');
+   glow(k*16,24,29,'#ffb426',.68*heat);
+  }
+ }
+ const u=(t*.82+phase)%1;
+ glow(119+96*u,0,20,'#ffb32a',.72*Math.sin(Math.PI*u));
+}
 function iceGround(x,y,w,h){
  if(!iceReady('ice'))return false;
  // Mirror neighbouring tiles to keep every seam continuous.
@@ -76,8 +105,8 @@ function iceGround(x,y,w,h){
     let u=axis?d*1900:i*337,v=axis?i*337:d*1900;
     if(u<x-200||u>x+w+200||v<y-200||v>y+h+200)continue;
     cx.save();cx.translate(u,v);if(axis)cx.rotate(Math.PI/2);
-    stamp('base',stationFrames[(i+5+axis)%3],0,0,218);
-    stamp('base',stationFrames[3],167,0,145);cx.restore();
+    iceStation((i+5+axis)%3,12-i*.18+axis+d);
+    cx.restore();
    }
   }
   cx.save();cx.globalAlpha=.38;
@@ -161,7 +190,11 @@ function iceGun(d,linked,color){
   if(linked)ring(0,0,23,color,3);
  }else{
   cx.translate(0,kick*kick*5);
-  if(iceWeapons[id]){
+  if(id==='pulse'){
+   // Compress only the barrel, keeping the armoured housing at full size.
+   stamp('tech',[491,407,276,160],0,-13,29,9);
+   stamp('tech',[491,567,276,249],0,4.5,29,26.2);
+  }else if(iceWeapons[id]){
    const w={pulse:29,rail:36,gravity:38,rocket:39}[id];
    stamp('tech',iceWeapons[id],0,id==='gravity'?0:-4,w);
   }else{
@@ -186,7 +219,10 @@ function iceGun(d,linked,color){
    }
    circ(0,0,id==='plasma'?10:7,color,'#09162d',2);circ(-2,-2,3,'#fff');
   }
-  if(kick>.1&&id!=='gravity'&&id!=='mine'){
+  if(kick>.1&&id==='pulse'){
+   glow(0,-18,15,color,kick*.64);
+   line(0,-17,0,-24-kick*kick*5,'#daffff',2.4);
+  }else if(kick>.1&&id!=='gravity'&&id!=='mine'){
    glow(0,-25,23,color,.62*kick);circ(0,-25,4*kick,'white');
    line(0,-25,0,-25-18*kick,color,2);
   }
