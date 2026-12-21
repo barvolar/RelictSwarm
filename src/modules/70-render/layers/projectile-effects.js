@@ -1,4 +1,5 @@
 function drawLightning(fx){
+ if(!renderIsLite()&&!touching)return arcticArsenal.lightning(cx,fx,ambient);
  const from=fx.a,to=fx.b,dx=to.x-from.x,dy=to.y-from.y,length=Math.hypot(dx,dy)||1;
  const nx=-dy/length,ny=dx/length,segments=Math.min(14,Math.max(5,Math.floor(length/22))),fade=clamp(fx.life/fx.max,0,1);
  const pts=[[from.x,from.y]];
@@ -112,23 +113,7 @@ function drawBullets(){
  for(const fx of S.fx){const jet=fx.type==='flame'?flameJetPose(fx):null;if(fx.type==='flame'&&!jet)continue;const pt=jet||fx.a||fx;if(!visible(pt.x,pt.y,Math.max(fx.length||0,fx.r||60,90))&&!(fx.b&&visible(fx.b.x,fx.b.y,80)))continue;cx.save();cx.globalAlpha=clamp(fx.life/fx.max,0,1);if(fx.type==='pulseFlash'||fx.type==='pulseImpact'){drawPulseEffect(fx)}else if(fx.type==='rail'){cx.lineCap='round';line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#8b5e2b',fx.width*3);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffe39b',fx.width);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffffff',Math.max(2,fx.width*.3));glow(fx.a.x,fx.a.y,55,'#ffdb86',.6)}else if(jet){
    drawFireJet(fx,jet,lite);
   }else if(fx.type==='cryo'){
-   const life=clamp(fx.life/fx.max,0,1),v=Math.max(6,Math.round(27*renderEffectDensity()));
-   cx.save();cx.lineCap='round';
-   for(let j=0;j<v;j++){
-    const u=(j*.61803398875+ambient*.70)%1;
-    const transverse=Math.sin(j*78.233+(fx.seed||0))*.90;
-    const emitter=fx;
-    const sweep=emitter.ang+transverse*fx.half*(.4+.6*u);
-    const dist=fx.length*(.09+.90*u),jx=emitter.x+Math.cos(sweep)*dist,jy=emitter.y+Math.sin(sweep)*dist;
-    const flow=8+dist*.075,xx=jx-Math.cos(sweep)*flow,yy=jy-Math.sin(sweep)*flow;
-    const col=j%3?'#9cf1ff':'#e5ffff';
-    cx.globalAlpha=(.27+.63*life)*(1-.26*u);
-    cx.strokeStyle=col;cx.lineWidth=1.6*(1-.52*u)+Math.sin(j*42)*.35;
-    cx.shadowBlur=lite?0:5;cx.shadowColor='#51c3fa';
-    cx.beginPath();cx.moveTo(xx,yy);cx.lineTo(jx,jy);cx.stroke();
-    if(j%4===0){cx.fillStyle=col;cx.beginPath();cx.arc(jx,jy,2*(1-.5*u),0,TAU);cx.fill();}
-   }
-   cx.shadowBlur=0;cx.restore();
+   arcticArsenal.frostWave(cx,fx,ambient,lite);
   }else if(fx.type==='ring'){ring(fx.x,fx.y,fx.r*(1.65-fx.life/fx.max*.65),fx.col,2.8)}else if(fx.type==='lightning'){drawLightning(fx)}else if(fx.type==='beam'){line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,fx.col,fx.width*3.5);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#f2ffff',Math.max(.5,fx.width*.55));glow(fx.b.x,fx.b.y,24,fx.col,.23)}cx.restore()}
  if(lite){
   cx.save();

@@ -170,82 +170,20 @@ function iceRobot(p,skin,menu){
  glow(0,0,13,skin.core,.3+.2*Math.sin(t*5));
  drawSkinDecor(skin,1);cx.restore();return true;
 }
-const iceWeapons={
- pulse:[491,407,276,409],rail:[894,407,290,407],saw:[11,824,426,416],
- gravity:[445,822,383,409],rocket:[836,824,407,407]
-};
-const iceBlades=new Set(['saw','fusion_thermal','fusion_tesla','fusion_frostblade','fusion_magnetblade']);
-function iceWeaponType(id){
- if(iceBlades.has(id))return 'saw';
- const recipe=id.startsWith('fusion_')?HYBRIDS[id.slice(7)]:null;
- return recipe?recipe.a:id;
-}
-function iceGun(d,linked,color){
- if(!iceReady('tech'))return false;
- const id=iceWeaponType(d.id),kick=clamp((d.flash||0)/.18,0,1);
- cx.save();
- if(id==='saw'){
-  cx.rotate(ambient*(7+Math.log1p(wm(d,'spin'))*3));
-  stamp('tech',iceWeapons.saw,0,0,56);
-  if(linked)ring(0,0,23,color,3);
- }else{
-  cx.translate(0,kick*kick*5);
-  if(id==='pulse'){
-   // Compress only the barrel, keeping the armoured housing at full size.
-   stamp('tech',[491,407,276,160],0,-13,29,9);
-   stamp('tech',[491,567,276,249],0,4.5,29,26.2);
-  }else if(iceWeapons[id]){
-   const w={pulse:29,rail:36,gravity:38,rocket:39}[id];
-   stamp('tech',iceWeapons[id],0,id==='gravity'?0:-4,w);
-  }else{
-   // Use a common armoured hub, then fit a distinct emitter to each family.
-   stamp('tech',[489,567,282,245],0,4,36);
-   if(id==='arc'||id==='flame'){
-    for(const dir of [-1,1]){
-     line(dir*9,-4,dir*11,-20,'#081222',8);
-     line(dir*9,-4,dir*11,-20,color,4);
-    }
-    if(id==='arc')poly([[-11,-18],[3,-24],[-1,-17],[11,-20],[0,-12]],'#e1edff');
-    else poly([[-6,-10],[0,-28],[7,-10]],'#ff902a','#ffed95',2);
-   }else{
-    const blades=id==='boomer'?3:id==='cryo'?6:4;
-    cx.rotate(id==='boomer'?ambient*4:Math.PI/4);
-    for(let i=0;i<blades;i++){
-     cx.rotate(TAU/blades);
-     if(id==='boomer')poly([[0,0],[-8,-17],[9,-21],[1,-12]],color,'#123443',2);
-     else if(id==='mine')circ(0,-14,5,color,'#13182a',2);
-     else line(0,0,0,-18,color,4);
-    }
-   }
-   circ(0,0,id==='plasma'?10:7,color,'#09162d',2);circ(-2,-2,3,'#fff');
-  }
-  if(kick>.1&&id==='pulse'){
-   glow(0,-18,15,color,kick*.64);
-   line(0,-17,0,-24-kick*kick*5,'#daffff',2.4);
-  }else if(kick>.1&&id!=='gravity'&&id!=='mine'){
-   glow(0,-25,23,color,.62*kick);circ(0,-25,4*kick,'white');
-   line(0,-25,0,-25-18*kick,color,2);
-  }
- }
- cx.restore();
- if(linked){
-  circ(0,3,10,'#071327',color,2);
-  cx.save();cx.textAlign='center';cx.textBaseline='middle';cx.font='bold 15px sans-serif';
-  cx.fillStyle=color;cx.fillText(DRONES[d.id].glyph,0,3);cx.restore();
- }
+function iceGun(d){
+ if(!Object.hasOwn(arcticArsenal.variants,d.id))return false;
+ arcticArsenal.draw(cx,d.id,ambient,clamp((d.flash||0)/.18,0,1));
  return true;
 }
 const iceIcons=new Map();
 function iceIcon(id,fallback){
- if(!iceReady('tech')||!DRONES[id])return fallback;
+ if(!Object.hasOwn(arcticArsenal.variants,id))return fallback;
  if(!iceIcons.has(id)){
   const icon=document.createElement('canvas');icon.width=icon.height=112;
-  const live=cx;
-  try{
-   cx=icon.getContext('2d');cx.translate(56,60);cx.scale(1.86,1.86);
-   iceGun({id,mods:{},lvl:1},id.startsWith('fusion_'),DRONES[id].color);
-   iceIcons.set(id,icon.toDataURL());
-  }finally{cx=live}
+  const g=icon.getContext('2d');
+  g.translate(56,60);g.scale(1.76,1.76);
+  arcticArsenal.draw(g,id,0);
+  iceIcons.set(id,icon.toDataURL());
  }
  return '<img class="ice-icon" alt="" src="'+iceIcons.get(id)+'">';
 }
