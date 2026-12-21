@@ -9,3 +9,26 @@ const THREAT_MODES=[
  {name:'PROTOCOL V',hint:'Высшая угроза. Проверка сборки, мобильности и выживания.',hp:1.94,speed:1.17,damage:1.6,score:2.5,reward:2.5}
 ];
 let selectedThreat=1;
+
+// First playable mission uses the existing Arctic timeline and protocol rewards.
+const HANGAR_MISSIONS=[{id:'arctic',ru:'Арктический рубеж',en:'Arctic Front',duration:RUN_DURATION}];
+const HANGAR_CLASSES=[
+ {id:'allround',ru:'Универсал',en:'All-rounder',speed:1.10,
+  path:'M3 19 12 3l9 16-9-4z M12 9v6'},
+ {id:'ranged',ru:'Дальний бой',en:'Ranged',min:240,damage:1.2,
+  path:'M12 1v6m0 10v6M1 12h6m10 0h6M12 4a8 8 0 1 1 0 16 8 8 0 1 1 0-16M11 12h2'},
+ {id:'melee',ru:'Ближний бой',en:'Close combat',max:140,damage:1.2,
+  path:'m4 3 3 1 13 15-1 1L4 7zM14 19l5-5M20 3l-3 1-3 4 2 2 4-3zM4 20l5-6 2 2-6 5zM5 14l5 5'}
+];
+function hangarSelection(raw){
+ return {
+  mission:HANGAR_MISSIONS.find(m=>m.id===raw?.mission)||HANGAR_MISSIONS[0],
+  role:HANGAR_CLASSES.find(c=>c.id===raw?.role)||HANGAR_CLASSES[0],
+  weapon:BASE_WEAPONS.includes(raw?.weapon)?raw.weapon:'pulse'
+ };
+}
+function classDamageFactor(role,player,enemy){
+ if(!role?.damage)return 1;
+ const distance=Math.hypot(enemy.x-player.x,enemy.y-player.y);
+ return distance>=(role.min??0)&&distance<=(role.max??Infinity)?role.damage:1;
+}

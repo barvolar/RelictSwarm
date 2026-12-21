@@ -10,7 +10,7 @@ function finish(won=false,giveup=false){
  function reveal(){
   setMode('end');
   $('modalContent').innerHTML=results;
-  $('againBtn').onclick=start;$('hangarBtn').onclick=menu;sfx(won?'win':'lose');window.RelicPlatform?.showInterstitial?.();
+  $('againBtn').onclick=start;$('hangarBtn').onclick=typeof showPlayMenu==='function'?showPlayMenu:menu;sfx(won?'win':'lose');window.RelicPlatform?.showInterstitial?.();
  }
  if(won||giveup){reveal();return}
  for(const id of ['toast','wavebanner'])$(id).classList.add('hidden');

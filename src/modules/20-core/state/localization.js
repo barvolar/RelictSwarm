@@ -2868,6 +2868,20 @@ NATIVE_EN_TO_RU.push(
  ['PORTRAIT','ВЕРТИКАЛЬНО']
 );
 I18N_PAIRS.push(['ЯЗЫК','LANGUAGE']);
+I18N_PAIRS.push(
+ ["+10% к скорости движения", "+10% movement speed"],
+ ["+20% к урону с дистанции от 240 ед.", "+20% damage at 240 units or farther"],
+ ["+20% к урону в радиусе 140 ед.", "+20% damage within 140 units"],
+ ["МЕНЮ", "MENU"],
+ ["Ангар", "Hangar"],
+ ["МИССИЯ", "MISSION"],
+ ["Переживи атаки роя и победи финального босса.", "Survive the swarm and defeat the final boss."],
+ ["УГРОЗА", "THREAT"],
+ ["Основной класс", "Primary class"],
+ ["Стартовое оружие", "Starting weapon"],
+ ["НАЧАТЬ МИССИЮ", "START MISSION"],
+ ["АНГАР", "HANGAR"]
+);
 I18N_PAIRS.sort((a,b)=>b[0].length-a[0].length);
 // Existing web, CrazyGames and Yandex releases remain English-only.
 // Playgama starts in English; the player can explicitly switch to Russian.

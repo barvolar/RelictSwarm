@@ -1,0 +1,101 @@
+#modal:has(.hangar){padding:10px;justify-content:center;touch-action:pan-y}
+#modal:has(.hangar) :is(.menu-head,#menuFoot){display:none}
+#modalContent:has(.hangar){width:min(946px,100%);max-height:calc(100dvh - 20px);padding:0!important;background:linear-gradient(130deg,#142c40,#071220 78%);touch-action:pan-y}
+.hangar{--a:#6df9df;--muted:#a9c5d6;text-align:left;color:#ecf8ff}
+.hangar header,.hg-line{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hangar header{border-bottom:1px solid #335168;padding:14px 24px;background:#07172785}
+.hangar h1,.hangar h2,.hangar p{margin:0}
+.hangar h1{font-size:21px;letter-spacing:3px;text-transform:uppercase}
+.hangar button{color:inherit;border:1px solid #395970;background:#11263a;border-radius:5px;font-weight:700;touch-action:manipulation}
+.hangar button:hover{border-color:var(--a);background:#193850}
+.hangar :focus-visible{outline:2px solid #ffd488;outline-offset:2px}
+.hangar .hg-back,.hg-money{min-width:92px;font-size:12px;letter-spacing:1px}
+.hangar .hg-back{padding:9px;color:#c2dbe9}
+.hg-money{text-align:right;font-size:16px;color:#ffc16b}
+.hg-main{display:grid;grid-template-columns:42% 1fr;gap:26px;padding:24px}
+.hg-left,.hg-right{display:flex;flex-direction:column;min-width:0}
+.hangar .hg-bay{display:block;position:relative;overflow:hidden;padding:0;min-height:196px;flex:1;border:1px solid #47728c;border-radius:6px 6px 0 0}
+.hg-bay canvas{position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
+.hg-craft,#hgEquipped{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);animation:hgFloat 3s ease-in-out infinite}
+.hangar .hg-craft .skin-art{width:176px;height:198px;max-width:none;object-fit:contain}
+#hgEquipped{left:calc(50% + 66px);top:44%;width:43px;height:43px;animation-delay:-.65s;filter:drop-shadow(0 3px 4px #010619)}
+@keyframes hgFloat{50%{transform:translate(-50%,calc(-50% - 5px))}}
+.hg-serial,.hg-bay>b{position:absolute;font-size:10px;letter-spacing:1.6px;background:#06121ed9;padding:6px 10px}
+.hg-serial{top:0;left:0;color:var(--a)}
+.hg-bay>b{bottom:0;right:0;color:#ffcc84}
+.hg-contract{padding:16px;background:#0a1a2c;border:1px solid #33536b;border-top:none;border-radius:0 0 6px 6px}
+.hg-line{font-size:11px;letter-spacing:1.2px;font-weight:800;color:var(--a)}
+.hg-line span{color:#ffcb83;font-size:13px}
+.hangar select{min-width:0;max-width:100%;font:inherit;border:1px solid #375870;background:#10273a;color:#ecf8ff;border-radius:4px;padding:7px;cursor:pointer}
+.hangar #hgMission{width:100%;margin-top:7px;font-size:17px;font-weight:800}
+.hg-contract p,.hg-detail p,.hg-bonus{font-size:13px;line-height:1.4;color:var(--muted)}
+.hg-contract p{margin:7px 0 14px}
+.hg-contract small{display:block;color:#9eb9cd;font-size:11px;line-height:1.4;margin-top:8px;min-height:31px}
+.hangar h2{font-size:15px;letter-spacing:1.1px;text-transform:uppercase;margin-bottom:12px}
+.hg-roles,.hg-weapons{display:grid;gap:8px;grid-template-columns:repeat(3,1fr)}
+.hg-roles button{display:grid;justify-items:center;gap:7px;padding:13px 2px;font-size:12px}
+.hg-roles svg{color:#92b7cd}
+.hangar button[aria-pressed=true]{color:var(--a);border-color:var(--a);background:linear-gradient(145deg,#164352,#103337);box-shadow:inset 0 0 15px #35efdc12}
+.hangar button[aria-pressed=true] svg{color:var(--a)}
+.hangar .hg-bonus{margin:10px 0 20px;color:var(--a);min-height:19px}
+.hg-weapons{grid-template-columns:repeat(6,1fr)}
+.hg-weapons button{position:relative;aspect-ratio:1;min-width:0;padding:5px;display:grid;place-items:center}
+.hg-weapons .ice-icon{position:absolute;inset:8%;width:84%;height:84%}
+.hg-weapons button[aria-pressed=true]:after{content:'✓';position:absolute;bottom:0;right:0;background:var(--a);color:#082032;font-size:11px;width:15px;border-radius:4px 0}
+.hg-detail{padding:13px 0;min-height:93px}
+.hg-detail strong{font-size:14px;letter-spacing:1px}
+.hg-detail p{margin-top:5px}
+.hangar #startBtn{width:100%;margin-top:auto;min-height:49px;color:#03262a;background:linear-gradient(110deg,#3bdfdf,#8afdc9);border-color:#a1fff1;font-size:14px}
+.hangar #startBtn:hover{filter:brightness(1.1)}
+@media(max-width:720px){
+ .hg-main{gap:14px;padding:14px;grid-template-columns:1fr}
+ .hg-left{display:grid;grid-template-columns:35% 1fr}
+ .hangar .hg-bay{min-height:145px;border-radius:5px 0 0 5px}
+ .hg-contract{border:1px solid #33536b;padding:9px}
+ .hg-contract small{min-height:0;font-size:10px}
+ .hg-contract p{font-size:11px;margin:5px 0 8px}
+ .hangar .hg-craft .skin-art{width:98px;height:110px}
+ #hgEquipped{left:calc(50% + 32px);width:25px;height:25px}
+ .hg-bay>b{font-size:8px;letter-spacing:0}
+ .hangar header{padding:9px 14px}
+ .hangar h1{font-size:16px}
+ .hg-roles button{font-size:11px;padding:7px 2px}
+ .hg-roles svg{width:22px;height:22px}
+ .hg-roles,.hg-weapons{gap:5px}
+ .hangar .hg-bonus{margin:6px 0 12px}
+ .hangar h2{font-size:13px;margin-bottom:7px}
+ .hangar #hgMission{font-size:13px}
+ .hg-detail{min-height:76px;padding:9px 0}
+ .hg-detail p{font-size:12px}
+ .hg-line{letter-spacing:.3px;font-size:10px}
+ .hg-line span{font-size:11px}
+ .hg-left>*{min-width:0}
+ .hangar .hg-back,.hg-money{min-width:68px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.hg-craft,#hgEquipped{animation:none}}
+
+@media(min-width:640px) and (max-height:570px){
+ #modal:has(.hangar){padding:4px}
+ #modalContent:has(.hangar){max-height:calc(100dvh - 8px);width:min(820px,100%)}
+ .hangar header{padding:5px 12px}
+ .hangar h1{font-size:15px}
+ .hangar .hg-back{padding:5px}
+ .hg-main{grid-template-columns:39% 1fr;padding:9px 14px;gap:16px}
+ .hg-left{display:flex}
+ .hangar .hg-bay{min-height:110px;border-radius:4px}
+ .hg-bay canvas{object-fit:cover}
+ .hangar .hg-craft .skin-art{width:93px;height:104px}
+ #hgEquipped{left:calc(50% + 37px);width:29px;height:29px}
+ .hg-contract{padding:7px 10px}
+ .hg-contract p,.hg-contract small{font-size:11px;min-height:0;margin:4px 0}
+ .hangar #hgMission,.hangar #threatMode{font-size:12px;padding:3px;margin:2px 0}
+ .hangar h2{font-size:11px;margin-bottom:5px}
+ .hg-roles,.hg-weapons{gap:4px}
+ .hg-roles button{display:flex;align-items:center;justify-content:center;gap:4px;font-size:10px;padding:6px 1px}
+ .hg-roles svg{width:18px;height:18px}
+ .hangar .hg-bonus{margin:5px 0 7px;font-size:11px;min-height:0}
+ .hg-weapons button{aspect-ratio:auto;height:clamp(39px,12vh,56px)}
+ .hg-detail{padding:5px 0;min-height:46px}
+ .hg-detail strong,.hg-detail p{font-size:11px;margin:1px 0}
+ .hangar #startBtn{min-height:33px;padding:7px;font-size:12px}
+}

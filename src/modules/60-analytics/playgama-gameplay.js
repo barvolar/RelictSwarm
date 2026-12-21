@@ -67,7 +67,7 @@ function relictFreezeEnd(e){
 }
 function relictRunStart(){
  if(!bal||trainingMode)return;
- relictAcquire('pulse',1);
+ relictAcquire(S.drones?.[0]?.id||'pulse',1);
  bal.nextTelemetryCheckpoint=0;
  relictSend('progression_started',{step_id:'run',step_index:1,player_level:1,threat:S.threat});
 }

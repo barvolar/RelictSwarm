@@ -12,6 +12,7 @@ function applyChill(e,amount,source=globalThis.activeDamageSource){
  }
 }
 function hurtEnemy(e,n,opts={}){if(e.hp<=0||!Number.isFinite(n))return;
+ if(S.role&&n>0&&!opts.indirect)n*=classDamageFactor(S.role,S.player,e);
  const critical=!opts.silentHit&&n>0&&!opts.crit&&Math.random()<(S.critChance||0);
  if(critical)n*=S.critMultiplier||1.5;
  if(typeof tacticModifyDamage==='function')n=tacticModifyDamage(e,n,opts);

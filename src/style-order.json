@@ -8,5 +8,6 @@
   "src/styles/sections/upgrade-cards.css",
   "src/styles/sections/controls-and-diagnostics.css",
   "src/styles/sections/fullscreen-portrait.css",
-  "src/styles/sections/arctic.css"
+  "src/styles/sections/arctic.css",
+  "src/styles/sections/hangar.css"
 ]

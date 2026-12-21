@@ -421,3 +421,27 @@ test('rocket impact replaces the generic area ring while preserving blast damage
  g.run('updateProjectiles(.73)');
  assert.equal(g.S.fx.length,0);
 });
+
+test('hangar validates old saves and excludes fusion weapons from the starting slot',()=>{
+ const g=game();
+ const original=g.run('hangarSelection()');
+ assert.equal(original.mission.id,'arctic');
+ assert.equal(original.mission.duration,900);
+ assert.equal(original.role.id,'allround');
+ assert.equal(original.weapon,'pulse');
+ assert.equal(g.run("hangarSelection({weapon:'fusion_thermal'}).weapon"),'pulse');
+ for(const id of g.run('BASE_WEAPONS')){
+  g.ctx.selection={weapon:id,role:'melee',mission:'arctic'};
+  assert.equal(g.run('hangarSelection(selection).weapon'),id);
+ }
+});
+
+test('class damage uses player distance at the hit and respects the two boundaries',()=>{
+ const g=game();
+ for(const [role,dist,expected] of [['ranged',239,100],['ranged',240,120],['melee',140,120],['melee',141,100],['allround',120,100]]){
+  g.S.role=g.run("hangarSelection({role:'"+role+"'}).role");
+  const e={hp:500,x:dist,y:0};
+  g.ctx.hurtEnemy(e,100,{silentHit:true});
+  assert.equal(500-e.hp,expected);
+ }
+});
