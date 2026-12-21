@@ -254,3 +254,33 @@ test('Omega allows a dodge after lock, then phase two reacquires the new positio
  ctx.updateHazards(.8);
  assert.equal(seen.hits,1);
 });
+
+test('Alpha targets the ship outside the ring in both phases, even on repeat casts',()=>{
+ for(const phase of [0,1])for(const turn of [0,1])for(const range of [268,515]){
+  const {ctx,S,seen}=mock(),e=boss('synth1',phase);
+  e.x=range;e.bossCycle=turn;
+  ctx.bossAttack(e,.016,-range,0,range);
+  const blades=S.hazards.filter(h=>h.type==='slash');
+  assert.equal(blades.length,2+phase);
+  for(let i=0;i<120;i++)ctx.updateHazards(1/60);
+  assert.equal(seen.hits,1);
+  assert.ok(blades[0].struck);
+ }
+});
+
+test('Alpha tracks a moving ship then freezes the whole fan before release',()=>{
+ for(const phase of [0,1]){
+  const {ctx,S,seen}=mock(),e=boss('synth1',phase);
+  e.x=320;
+  ctx.bossAttack(e,.016,-320,0,320);
+  S.player.y=100;
+  ctx.updateHazards(.7);
+  const blades=S.hazards.filter(h=>h.type==='slash'),angles=blades.map(h=>h.ang);
+  assert.equal(angles[0],Math.atan2(100,-320));
+  S.player.y=0;
+  ctx.updateHazards(.5);
+  ctx.updateHazards(.8);
+  assert.deepEqual(blades.map(h=>h.ang),angles);
+  assert.equal(seen.hits,0);
+ }
+});

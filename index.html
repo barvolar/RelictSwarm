@@ -7162,12 +7162,14 @@ function bossAttack(e,dt,dx,dy,d){
   bossReinforcements(e,'sentry',phase?3:2,phase?8:5);
   e.special=phase?4.7:6.2;
  }else if(e.id==='synth1'){
-  // Guardian: cross-cuts plus an annular prison with two obvious escape choices.
-  const count=phase?3:2;
-  for(let k=0;k<count;k++)
+  // The leading blade threatens the target. Alternate the covered flank in phase one.
+  const offsets=phase?[0,-.55,.55]:[0,turn%2?.55:-.55];
+  offsets.forEach((aimOffset,k)=>{
+   const delay=1.14+k*.14;
    bossHazard({type:'slash',owner:e,x:e.x,y:e.y,
-    ang:aim+(k-(count-1)/2)*.72,len:540,r:29+phase*7,
-    delay:1.14+k*.14,col:'#ffd477',dmg:28+phase*10});
+    ang:aim+aimOffset,aimOffset,lockTime:delay-.66,len:540,r:29+phase*7,
+    delay,col:'#ffd477',dmg:28+phase*10});
+  });
   bossHazard({type:'annulus',owner:e,x:e.x,y:e.y,inner:105,r:230,
    delay:1.48,col:'#ff9c55',dmg:30+phase*9});
   e.special=phase?3.3:4.65;
@@ -7320,8 +7322,8 @@ function updateHazards(dt){
   if(h.owner&&h.owner.hp<=0){h.hit=true;h.life=-1;continue;}
   // Follow the player only during acquisition. Never steer a locked or airborne shot.
   if(h.lockTime&&h.delay+dt>h.lockTime){
-   h.ang=Math.atan2(S.player.y-h.y,S.player.x-h.x);
-   if(h.delay<=h.lockTime)h.owner.lockAim=h.ang;
+   h.ang=Math.atan2(S.player.y-h.y,S.player.x-h.x)+(h.aimOffset||0);
+   if(!h.aimOffset&&h.delay<=h.lockTime)h.owner.lockAim=h.ang;
   }
   if(h.type==='sweep'&&h.delay+dt>0)h.ang+=(h.turnSpeed||0)*Math.min(dt,h.delay+dt);
   if(h.type==='dash'&&!h.hit){advanceLeap(h);continue}

@@ -41,8 +41,8 @@ function updateHazards(dt){
   if(h.owner&&h.owner.hp<=0){h.hit=true;h.life=-1;continue;}
   // Follow the player only during acquisition. Never steer a locked or airborne shot.
   if(h.lockTime&&h.delay+dt>h.lockTime){
-   h.ang=Math.atan2(S.player.y-h.y,S.player.x-h.x);
-   if(h.delay<=h.lockTime)h.owner.lockAim=h.ang;
+   h.ang=Math.atan2(S.player.y-h.y,S.player.x-h.x)+(h.aimOffset||0);
+   if(!h.aimOffset&&h.delay<=h.lockTime)h.owner.lockAim=h.ang;
   }
   if(h.type==='sweep'&&h.delay+dt>0)h.ang+=(h.turnSpeed||0)*Math.min(dt,h.delay+dt);
   if(h.type==='dash'&&!h.hit){advanceLeap(h);continue}
