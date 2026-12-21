@@ -95,7 +95,8 @@ function droneUpdate(dt){
    continue;
   }
   const target=weaponTarget(pos,d);
-  if(!target){d.railCharging=false;continue;}
+  // A seeder lays traps on cooldown. Only targeted weapons need a live enemy to fire.
+  if(!target&&d.id!=='mine'){d.railCharging=false;continue;}
    if(d.id==='rail'||d.id==='fusion_glacier'){
      // Start charge only with a valid target, then fire when countdown reaches zero.
      if(!d.railCharging&&d.cd<=0){
@@ -109,13 +110,13 @@ function droneUpdate(dt){
      d.railCharging=false;
    }else if(d.cd>0)continue;
    // Hold the exact fired-at direction until the visible beam fades.
-  d.aimX=target.x;d.aimY=target.y;d.aimUntil=S.t+.23;
+  if(target){d.aimX=target.x;d.aimY=target.y;d.aimUntil=S.t+.23;}
   d.flash=.18;
   if(typeof relictUse==='function')relictUse(d.id);sfxWeapon(d.id);
   // Preserve the .19-second firing floor; excess attack speed becomes extra damage.
   const {cooldown,attackOverflow}=calculateWeaponCooldown(meta.base,haste,wm(d,'rate'),rank);
   d.cd=cooldown;
-  tacticWeaponFired(d,pos,target,baseDmg);
+  if(target)tacticWeaponFired(d,pos,target,baseDmg);
   if(d.id==='fusion_ion'){
    const n=Math.min(5,1+wm(d,'beams'));
    for(let j=0;j<n;j++){
@@ -180,9 +181,11 @@ function droneUpdate(dt){
   }
   if(d.id==='mine'||d.id==='fusion_singularity'){
    const gravityMine=d.id==='fusion_singularity',n=Math.min(4,(gravityMine?2:1)+wm(d,'count'));
+   // Keep the trail on the flight path. At rest avoid hiding the trap beneath the hull.
+   const center=gravityMine?target:(target||S.player.moving?S.player:pos);
    // Mines accumulate strategically but there is a hard cap for mobile performance.
    for(let j=0;j<n;j++){
-    const point=mineDrop(gravityMine?target:S.player,j,n,gravityMine);
+    const point=mineDrop(center,j,n,gravityMine);
     S.mines.push({source:d.id,x:point.x,y:point.y,r:12,blast:Math.min(200,(gravityMine?86:67)+wm(d,'blast')*17),damage:(gravityMine?140:54)*baseDmg*(1+.12*Math.max(0,wm(d,'count')-3)),life:gravityMine?18:15,arm:.45,col:gravityMine?'#c5a6ff':'#ffc36c',gravityMine,gravRadius:Math.min(280,155+wm(d,'blast')*15),force:Math.min(390,155*Math.pow(1.22,wm(d,'force')))});
    }
    if(S.mines.length>48)S.mines.splice(0,S.mines.length-48);

@@ -370,6 +370,41 @@ test('mine seeder measures from actual drop points, including additional mines',
  e.x=-70;g.ctx.d.mods.count=1;assert.equal(pick(),e);
 });
 
+function mineGame(){
+ const d={id:'mine',mods:{},lvl:1,cd:0,hitCd:0};
+ const g=game({drones:[d],playerDmg:1,mines:[],gravityWells:[],bullets:[]});
+ Object.assign(g.ctx,{getDronePos:()=>({x:g.S.player.x+57,y:0}),tacticLv:()=>1,
+  shake:0,sfxWeapon(){},hurtEnemy:(e,damage)=>{e.hp-=damage}});
+ return g;
+}
+
+test('mine seeder lays a trail for 40 seconds without targets or free resonance shots',()=>{
+ const g=mineGame();
+ g.S.player.moving=true;
+ g.run('for(let i=0;i<800;i++){S.t+=.05;S.player.x+=2;droneUpdate(.05);updateAreaWeapons(.05)}');
+ assert.equal(g.S.mines.length,7);
+ assert.equal(g.S.mines[6].x-g.S.mines[0].x,480);
+ assert.ok(g.S.mines.every((m,i,list)=>m.arm<=0&&m.life>0&&(!i||m.x>list[i-1].x)));
+ assert.equal(g.S.bullets.length,0);
+ assert.equal(g.S.fx.length,0);
+});
+
+test('mine arms before triggering, damages once and plays one blast without rings',()=>{
+ const g=mineGame();
+ g.run('droneUpdate(.01)');
+ const m=g.S.mines[0];
+ assert.ok(m);
+ const enemy={x:m.x+20,y:m.y,r:12,hp:500};
+ g.S.enemy.push(enemy);
+ g.run('updateAreaWeapons(.4)');
+ assert.equal(enemy.hp,500);
+ g.run('updateAreaWeapons(.06);updateAreaWeapons(.05)');
+ assert.equal(enemy.hp,500-m.damage);
+ assert.equal(g.S.mines.length,0);
+ assert.deepEqual(g.S.fx.map(f=>f.type),['mineBlast']);
+ assert.equal(g.S.fx[0].r,m.blast);
+});
+
 test('rocket impact replaces the generic area ring while preserving blast damage',()=>{
  const g=game({bullets:[],effects:[],enemyBullets:[],chains:[]});
  const victim={x:20,y:12,hp:100,r:10};

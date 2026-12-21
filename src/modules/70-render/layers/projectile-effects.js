@@ -144,6 +144,39 @@ function drawPulseEffect(fx){
  }
  cx.restore();
 }
+// Ground charge: a short flash, a low plume and eight fragments of the casing.
+function drawMineBlast(fx,lite){
+ const u=clamp(1-fx.life/fx.max,0,1),r=fx.r;
+ const angle=fx.x*.43+fx.y*.27,flash=Math.max(0,1-u*5);
+ cx.save();cx.translate(fx.x,fx.y);
+ cx.globalAlpha=1;
+ glow(0,0,r*(.65+u),fx.col,.95*(1-u)**2);
+ if(iceReady('blast')){
+  const frame=Math.min(23,Math.floor(u*24)),size=r*(.83+.14*u);
+  cx.save();cx.rotate(angle);
+  cx.drawImage(arcticArt.blast,frame%6*160,Math.floor(frame/6)*160,160,160,-size,-size,2*size,2*size);
+  cx.restore();
+ }
+ if(flash>0)glow(0,0,r*.78,'#fffce2',flash);
+ for(let j=0;j<(lite?8:24);j++){
+  const a=angle+j*TAU/8+Math.floor(j/8)*.26;
+  const t=Math.min(1,u*(1.15+.65*Math.sin(j*31)**2));
+  if(t===1)continue;
+  const d=r*(.65+.35*Math.cos(j*16)**2)*(1-(1-t)**3);
+  const x=d*Math.cos(a),y=d*Math.sin(a)-r*.21*Math.sin(Math.PI*t);
+  cx.globalAlpha=1-t*t;
+  if(j<8){
+   cx.save();cx.translate(x,y);cx.rotate(a+t*13);
+   poly([[-4,-3],[6,0],[-3,4]],'#453c49',fx.col,1.4);
+   rect(-3,-2,3,2,'#fff2dc');cx.restore();
+  }else{
+   const tail=r*.22*(1-t);
+   line(x,y,x-tail*Math.cos(a),y-tail*Math.sin(a),fx.col,2);
+   rect(x-1,y-1,3,3,'#fffce3');
+  }
+ }
+ cx.restore();
+}
 function drawRocketBlast(fx,lite){
  const u=clamp(1-fx.life/fx.max,0,1),r=fx.r;
  const tint=fx.hybrid==='starfall'?'#6acbff':fx.hybrid==='predator'?'#ff387c':fx.hybrid==='napalm'?'#ff5a15':'#ffb037';
@@ -217,7 +250,7 @@ function drawBullets(){
    drawFireJet(fx,jet,lite);
   }else if(fx.type==='cryo'){
    arcticArsenal.frostWave(cx,fx,ambient,lite,jet);
-  }else if(fx.type==='rocketBlast'){drawRocketBlast(fx,lite)}else if(fx.type==='ring'){ring(fx.x,fx.y,fx.r*(1.65-fx.life/fx.max*.65),fx.col,2.8)}else if(fx.type==='lightning'){drawLightning(fx)}else if(fx.type==='beam'){line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,fx.col,fx.width*3.5);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#f2ffff',Math.max(.5,fx.width*.55));glow(fx.b.x,fx.b.y,24,fx.col,.23)}cx.restore()}
+  }else if(fx.type==='mineBlast'){drawMineBlast(fx,lite)}else if(fx.type==='rocketBlast'){drawRocketBlast(fx,lite)}else if(fx.type==='ring'){ring(fx.x,fx.y,fx.r*(1.65-fx.life/fx.max*.65),fx.col,2.8)}else if(fx.type==='lightning'){drawLightning(fx)}else if(fx.type==='beam'){line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,fx.col,fx.width*3.5);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#f2ffff',Math.max(.5,fx.width*.55));glow(fx.b.x,fx.b.y,24,fx.col,.23)}cx.restore()}
  if(lite){
   cx.save();
   for(const p of S.parts){if(!visible(p.x,p.y,8))continue;cx.globalAlpha=clamp(p.life/p.max,0,1);cx.fillStyle=p.col;cx.fillRect(p.x-p.size/2,p.y-p.size/2,p.size,p.size*1.7)}
