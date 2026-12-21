@@ -203,11 +203,11 @@ function drawBullets(){
   line(-4,3,-4,-3,'#61e9e1',1);line(4,3,4,-3,'#61e9e1',1);
   cx.restore();
  }else if(b.type==='gravitySeed'){glow(0,0,28,'#b79aff',.4);ring(0,0,9,'#a88cff',2);circ(0,0,5,'#080514','#dbc7ff',2)}else if(b.type==='boomer'){cx.rotate(ambient*12);for(let k=0;k<5;k++){const a=k*TAU/5;poly([[Math.cos(a)*8,Math.sin(a)*8],[Math.cos(a-.19)*17,Math.sin(a-.19)*17],[Math.cos(a+.19)*17,Math.sin(a+.19)*17]],b.fireDisc?'#7b3f32':'#426f58',b.fireDisc?'#ffb46d':'#8affb2',1)}circ(0,0,7,b.fireDisc?'#fff0be':'#e8fff0',b.col,2)}else{if(!lite){line(0,20,0,-10,'#06ffef66',7);line(0,16,0,-12,'#72fff8',3)}line(0,8,0,-13,'#edffff',2.4);circ(0,-4,3,b.col)}cx.restore()}
- for(const b of S.enemyBullets){if(!visible(b.x,b.y,24))continue;if(!lite)glow(b.x,b.y,19,RED,.25);circ(b.x,b.y,b.r+1,'#ff453d','#541434',1.75);circ(b.x,b.y,b.r*.74,b.col||'#fff1c0');circ(b.x,b.y,b.r*.34,'#fff')}
+ for(const b of S.enemyBullets){if(!visible(b.x,b.y,24))continue;if(b.bossId){drawBossBolt(b);continue}if(!lite)glow(b.x,b.y,19,RED,.25);circ(b.x,b.y,b.r+1,'#ff453d','#541434',1.75);circ(b.x,b.y,b.r*.74,b.col||'#fff1c0');circ(b.x,b.y,b.r*.34,'#fff')}
  for(const fx of S.fx){const stream=fx.type==='flame'||fx.type==='cryo';
   const jet=stream?flameJetPose(fx):null;
   if(stream&&!jet)continue;
-  const pt=jet||fx.a||fx;if(!visible(pt.x,pt.y,Math.max(fx.length||0,fx.r||60,90))&&!(fx.b&&visible(fx.b.x,fx.b.y,80)))continue;cx.save();cx.globalAlpha=clamp(fx.life/fx.max,0,1);if(fx.type==='pulseFlash'||fx.type==='pulseImpact'){drawPulseEffect(fx)}else if(fx.type==='rail'){cx.lineCap='round';line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#8b5e2b',fx.width*3);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffe39b',fx.width);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffffff',Math.max(2,fx.width*.3));glow(fx.a.x,fx.a.y,55,'#ffdb86',.6)}else if(fx.type==='flame'){
+  const pt=jet||fx.a||fx;if(!visible(pt.x,pt.y,Math.max(fx.length||0,fx.r||60,90))&&!(fx.b&&visible(fx.b.x,fx.b.y,80)))continue;cx.save();cx.globalAlpha=clamp(fx.life/fx.max,0,1);if(fx.type==='bossImpact'){drawBossImpact(fx)}else if(fx.type==='pulseFlash'||fx.type==='pulseImpact'){drawPulseEffect(fx)}else if(fx.type==='rail'){cx.lineCap='round';line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#8b5e2b',fx.width*3);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffe39b',fx.width);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffffff',Math.max(2,fx.width*.3));glow(fx.a.x,fx.a.y,55,'#ffdb86',.6)}else if(fx.type==='flame'){
    drawFireJet(fx,jet,lite);
   }else if(fx.type==='cryo'){
    arcticArsenal.frostWave(cx,fx,ambient,lite,jet);

@@ -3,11 +3,24 @@
 function bossEncounterRatio(e){if(!e?.bossBalanceId||e.bossBalanceId===e.id)return 1;return (ENEMY[e.bossBalanceId]?.dmg||ENEMY[e.id]?.dmg||1)/Math.max(1,ENEMY[e.id]?.dmg||1)}
 function bossHazard(data){
  if(S.hazards.length>=48)return;
- S.hazards.push({...data,dmg:data.dmg*bossEncounterRatio(data.owner),life:data.delay,hit:false});
+ const e=data.owner;
+ if(e){
+  e.castTime=Math.max(e.castTime||0,data.delay);
+  if(data.type==='slash'||data.type==='sweep'){
+   data.flight=data.len/(e.id==='boss3'?860:940);
+   if(e.id!=='boss3')e.bossDashWind=Math.max(e.bossDashWind||0,data.delay);
+  }
+  if(data.type==='dash'){
+   data.biteX=clamp(data.x+Math.cos(data.ang)*data.len,-1740,1740);
+   data.biteY=clamp(data.y+Math.sin(data.ang)*data.len,-1740,1740);
+   e.attack=Math.max(e.attack||0,data.delay+.45);
+  }
+ }
+ S.hazards.push({...data,warning:data.delay,dmg:data.dmg*bossEncounterRatio(data.owner),life:data.delay,hit:false});
 }
 function bossBullet(e,angle,speed,damage,color,r=7,life=4.2){
  if(S.enemyBullets.length>=120)return;
- S.enemyBullets.push({x:e.x,y:e.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r,dmg:damage*bossEncounterRatio(e),col:color,life});
+ S.enemyBullets.push({bossId:e.id,x:e.x,y:e.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,r,dmg:damage*bossEncounterRatio(e),col:color,life});
 }
 function bossReinforcements(e,id,count,limit=9){
  if(S.enemy.length>=148)return;
@@ -22,6 +35,8 @@ function bossReinforcements(e,id,count,limit=9){
 }
 function bossAttack(e,dt,dx,dy,d){
  if(!e.elite)return;
+ e.castTime=Math.max(0,(e.castTime||0)-dt);
+ e.biteTime=Math.max(0,(e.biteTime||0)-dt);
  e.special-=dt;
  if(e.special>0)return;
  // Interrupting a boss with control buys a fraction of a second to reposition.
@@ -33,8 +48,8 @@ function bossAttack(e,dt,dx,dy,d){
    // Reaper: the red lane predicts where the boss will physically dash.
    e.bossDashWind=1.05;
    bossHazard({type:'dash',owner:e,x:e.x,y:e.y,ang:aim,
-    len:clamp(d+55,170,540),r:29+phase*8,delay:1.05,col:'#ff8759',dmg:24+phase*9});
-   banner('ЖНЕЦ: РЫВОК ПО ЛИНИИ!',1.3);
+    len:Math.min(d,540),r:53+phase*8,delay:1.05,col:'#ff8759',dmg:24+phase*9});
+   banner('ЖНЕЦ: ПРЫЖОК И УКУС!',1.3);
   }else{
    for(let i=-1;i<=1;i+=phase?1:2)
     bossHazard({type:'slash',owner:e,x:e.x,y:e.y,ang:aim+i*.35,
@@ -149,7 +164,7 @@ function bossAttack(e,dt,dx,dy,d){
    bossHazard({type:'sweep',owner:e,x:e.x,y:e.y,
     ang:aim-1.0,turnSpeed:1.05+phase*.3,len:560,r:27,
     delay:1.25,col:'#fa9acf',dmg:31+phase*9});
-   banner('РЕАКТОР: ВРАЩАЮЩИЙСЯ ЛУЧ!',1.6);
+   banner('РЕАКТОР: ПЛАЗМЕННЫЙ ЗАЛП!',1.6);
   }
   if(phase&&turn%2===0)bossReinforcements(e,'phantom',2,5);
   e.special=phase?3.5:4.85;
@@ -163,7 +178,7 @@ function bossAttack(e,dt,dx,dy,d){
    if(phase)bossHazard({type:'sweep',owner:e,x:e.x,y:e.y,
     ang:aim+1.2,turnSpeed:-1.18,len:640,r:24,
     delay:1.55,col:'#ffd699',dmg:26});
-   banner('ОМЕГА: ВРАЩАЮЩИЕСЯ ЛУЧИ!',1.6);
+   banner('ОМЕГА: СОЛНЕЧНЫЙ ЗАЛП!',1.6);
   }else{
    bossHazard({type:'annulus',owner:e,x:e.x,y:e.y,inner:105,r:265,
     delay:1.45,col:'#ffac56',dmg:28+phase*8});

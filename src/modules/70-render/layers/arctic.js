@@ -88,7 +88,9 @@ function drawIceRig(e,art,width,beat){
  for(const p of parts){
   const step=Math.sin(phase+p.j*(wing?.7:Math.PI));
   const swing=braced?0:wind?-.8*p.side:step*(wing||e.elite&&p.j===0?p.side:1);
-  cx.save();cx.translate(p.px,p.py);cx.rotate(swing*p.amplitude*.78);
+  cx.save();cx.translate(p.px,p.py);const jaw=e.id==='boss1'&&p.j===2;
+  const gape=jaw?(e.leap>0?.66*Math.sin(Math.PI*e.leap):e.biteTime>0?-.36*e.biteTime/.32:0):0;
+  cx.rotate(swing*p.amplitude*.78-p.side*gape);
   if(wing&&!braced)cx.scale(.86+.14*Math.cos(phase+p.j*.65),1);
   cx.drawImage(p.limb,p.left-p.px,p.y0-p.py);cx.restore();
  }
@@ -100,6 +102,12 @@ function iceEnemy(e){
  if(!art||!iceReady(art[0]))return false;
  const r=e.r,beat=e.stun>0||e.frost>0?0:Math.sin(e.t*(e.elite?5:15)+e.seed);
  cx.save();
+ if(e.leap>0||e.biteTime>0){
+  const height=Math.sin(Math.PI*(e.leap||0)),scale=1+height*.31;
+  cx.rotate(e.leapAim-Math.atan2(S.player.y-e.y,S.player.x-e.x));
+  cx.translate(-Math.cos(e.leapAim)*height*72,Math.sin(e.leapAim)*height*72);
+  cx.scale(scale,scale);
+ }
  if(art[2])cx.rotate(Math.PI);
  cx.rotate(beat*(e.elite?.025:.065));
  const width=r*(e.elite?2.16:2.48);
@@ -111,6 +119,11 @@ function iceEnemy(e){
   }
  }
  drawIceRig(e,art,width,beat);
+ if(e.castTime>0){
+  const power=.55+.35*Math.sin(e.t*24);
+  glow(0,0,r*.78,ENEMY[e.id].col,power);
+  glow(0,0,r*.27,'#fff8cd',power);
+ }
  if(e.id==='sentry'||e.id==='phantom'){
   const thrust=e.charge>0?1.6:1,light=e.id==='sentry'?'#38c8ff':'#40ffbd';
   for(const side of [-1,1])glow(side*r*.29,r*.76,r*.42*thrust,light,.53+.21*beat);
@@ -120,8 +133,8 @@ function iceEnemy(e){
  cx.restore();
  if(e.elite){
   glow(0,0,r*.63,ENEMY[e.id].col,.2+.12*beat);
-  if(e.id.startsWith('synth'))ring(0,0,r*1.25,'#fff5b4',2);
-  if(e.phase)ring(0,0,r*1.31,'#fffbcb',3+beat);
+
+  if(e.phase)glow(0,0,r*.8,'#ff5417',.36+.2*beat);
   if(e.shield>0){ring(0,0,r*1.18,'#baf9ff',5);glow(0,0,r*1.4,BLUE,.2)}
  }
  if(e.hit>0)glow(0,0,r*1.65,'#fff2d6',.82);

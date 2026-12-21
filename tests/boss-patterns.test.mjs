@@ -61,7 +61,7 @@ test('Reaper dash is visible, moves to warned endpoint and can be dodged',()=>{
  S.player.x=60;S.player.y=130;
  ctx.updateHazards(1.1);
  assert.equal(seen.hits,0,'dodge perpendicular to lane avoids damage');
- assert.ok(Math.hypot(e.x-100,e.y)>100,'boss must actually dash');
+ assert.ok(Math.abs(e.x-e.r*.8-dash.biteX)<.01,'the jaws land at the marked bite');
 });
 
 test('annulus has a safe core, hazardous ring and safe outside',()=>{
@@ -183,3 +183,44 @@ test('boss death cancels unresolved owner-linked hazards',()=>{
  assert.equal(S.hazards.length,0);
 });
 
+
+test('Reaper leaves the ground, passes over the approach, and bites only the marked area',()=>{
+ const {ctx,S,seen}=mock(),e=boss('boss1');
+ ctx.bossAttack(e,.016,-240,0,240);
+ S.player.x=120;
+ ctx.updateHazards(.85);
+ assert.ok(e.leap>.45&&e.leap<.55);
+ assert.ok(Math.abs(e.x-(240+e.r*.8)/2)<.01); // Halfway to the landing position, allowing for jaw reach.
+ assert.equal(seen.hits,0);
+ ctx.updateHazards(.22);
+ assert.equal(seen.hits,0);
+ assert.ok(e.biteTime>0);
+ const landing=mock();
+ landing.ctx.bossAttack(boss('boss1'),.016,-240,0,240);
+ landing.ctx.updateHazards(1.06);
+ landing.ctx.updateHazards(.1);
+ assert.equal(landing.seen.hits,1);
+ assert.equal(landing.S.fx[0].kind,'dash');
+});
+
+test('each launched boss projectile travels along the warning and can hit once, including across long frames',()=>{
+ for(const id of ['boss1','boss3','synth1','synth2','synth3','omega']){
+  const {ctx,S,seen}=mock(),owner=boss(id);
+  ctx.bossHazard({type:id==='omega'?'sweep':'slash',owner,x:-270,y:0,ang:0,len:540,r:23,dmg:20,delay:1});
+  ctx.updateHazards(1.03);
+  assert.equal(seen.hits,0,id);
+  assert.ok(S.hazards[0].travel>0&&S.hazards[0].travel<.1);
+  ctx.updateHazards(.39);
+  assert.equal(seen.hits,1,id);
+  ctx.updateHazards(.35);
+  assert.equal(seen.hits,1,id);
+  assert.ok(!S.fx.some(f=>f.type==='beam'));
+ }
+});
+
+test('stepping out of the warned lane after launch avoids the shot',()=>{
+ const {ctx,S,seen}=mock();
+ ctx.bossHazard({type:'slash',owner:boss('boss3'),x:-310,y:0,ang:0,len:640,r:20,dmg:26,delay:1});
+ ctx.updateHazards(1.08);S.player.y=65;ctx.updateHazards(.8);
+ assert.equal(seen.hits,0);
+});

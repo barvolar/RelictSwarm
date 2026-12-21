@@ -689,8 +689,8 @@ const I18N_PAIRS=[
   "COLLECT DATA"
  ],
  [
-  "ЖНЕЦ: РЫВОК ПО ЛИНИИ!",
-  "REAPER: LINE DASH!"
+  "ЖНЕЦ: ПРЫЖОК И УКУС!",
+  "REAPER: LEAP AND BITE!"
  ],
  [
   "ЖНЕЦ: ВЕЕР ЛЕЗВИЙ!",
@@ -729,12 +729,12 @@ const I18N_PAIRS=[
   "REACTOR: SAFE ZONE IN THE CENTER!"
  ],
  [
-  "РЕАКТОР: ВРАЩАЮЩИЙСЯ ЛУЧ!",
-  "REACTOR: ROTATING BEAM!"
+  "РЕАКТОР: ПЛАЗМЕННЫЙ ЗАЛП!",
+  "REACTOR: PLASMA SALVO!"
  ],
  [
-  "ОМЕГА: ВРАЩАЮЩИЕСЯ ЛУЧИ!",
-  "OMEGA: ROTATING BEAMS!"
+  "ОМЕГА: СОЛНЕЧНЫЙ ЗАЛП!",
+  "OMEGA: SOLAR SALVO!"
  ],
  [
   "ОМЕГА: КОЛЬЦО ПЕРЕГРУЗКИ!",
