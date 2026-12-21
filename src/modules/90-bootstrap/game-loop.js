@@ -5,6 +5,7 @@ function loop(now){
   let dt=Math.min(.039,Math.max(0,(now-last)/1000||.016));last=now;ambient+=dt;frame++;
    const gameplayRunning=mode==='playing'&&!window.RelicPlatform?.isPaused(),perfPlaying=perf.on&&gameplayRunning,cpuStart=perfPlaying?performance.now():0;
    if(gameplayRunning)update(dt);
+   else if(mode==='dying'&&!document.hidden&&!window.RelicPlatform?.isPaused())advanceDefeat(dt);
    const afterUpdate=perfPlaying?performance.now():0;
    draw();
    const afterDraw=perfPlaying?performance.now():0;

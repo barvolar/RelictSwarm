@@ -77,6 +77,7 @@
   "src/modules/70-render/layers/enemies.js",
   "src/modules/70-render/layers/projectile-effects.js",
   "src/modules/70-render/layers/overlays.js",
+  "src/modules/70-render/layers/defeat.js",
   "src/modules/70-render/layers/frame.js",
   "src/modules/60-analytics/performance/tracker.js",
   "src/modules/60-analytics/performance/reports.js",
