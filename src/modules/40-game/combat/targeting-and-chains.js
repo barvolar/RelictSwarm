@@ -29,7 +29,11 @@ function chooseCombatTarget(x,y,max=550,weapon='pulse',reachable=null){
  }
  return selectCombatTarget(nearby,visibleBosses,x,y,max,weapon,trainingMode);
 }
-function damageArea(x,y,r,dmg,options={}){for(const e of S.enemy){if(e.hp<=0)continue;let dx=e.x-x,dy=e.y-y;if(dx*dx+dy*dy<(r+e.r)**2){hurtEnemy(e,dmg*(options.markedMultiplier&&e.marked>0?options.markedMultiplier:1),options)}}S.fx.push({type:'ring',x,y,r,life:.32,max:.32,col:options.color||AMBER});burst(x,y,options.color||AMBER,19,r*2)}
+function damageArea(x,y,r,dmg,options={}){for(const e of S.enemy){if(e.hp<=0)continue;let dx=e.x-x,dy=e.y-y;if(dx*dx+dy*dy<(r+e.r)**2){hurtEnemy(e,dmg*(options.markedMultiplier&&e.marked>0?options.markedMultiplier:1),options)}}
+ if(options.rocket){
+  S.fx.push({type:'rocketBlast',x,y,r,life:.72,max:.72,hybrid:options.hybrid});
+ }else S.fx.push({type:'ring',x,y,r,life:.32,max:.32,col:options.color||AMBER});
+ burst(x,y,options.color||AMBER,19,r*2)}
 // Shared firing geometry. The illustrated muzzle is on the drone's local -Y axis.
 // World-space weapon muzzles MUST use this same direction as the displayed drone.
 function aimGeometry(pos,target){

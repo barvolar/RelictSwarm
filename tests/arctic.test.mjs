@@ -8,7 +8,7 @@ test('offline and portal releases embed the complete Arctic atlas',()=>{
  for(const channel of ['','playgama/','crazygames/','yandex/']){
   const html=read('dist/'+channel+'index.html');
   const atlas=JSON.parse(html.match(/const arcticUrls = (.+);/)[1]);
-  for(const name of ['hero','tech','bugs','base','ice','flame']){
+  for(const name of ['hero','tech','bugs','base','ice','flame','blast']){
    const expected=fs.readFileSync(new URL('../assets/arctic/'+name+'.webp',import.meta.url));
    assert.equal(atlas[name]==='data:image/webp;base64,'+expected.toString('base64'),true,name);
   }

@@ -48,11 +48,11 @@ test('flamethrower visual stream follows the displayed nozzle while the player m
  ctx.drone=drone;ctx.position=position;ctx.fx=fx;
  vm.runInContext('drawDrone(position,drone,0)',ctx);
  let emitter=vm.runInContext('flameJetPose(fx)',ctx);
- assert.ok(Math.abs(emitter.x-50)<.001&&Math.abs(emitter.y-40)<.001);
+ assert.ok(Math.abs(emitter.x-51.12)<.001&&Math.abs(emitter.y-40)<.001);
  position.x=130;position.y=80;target.x=130;target.y=180;
  vm.runInContext('drawDrone(position,drone,0)',ctx);
  emitter=vm.runInContext('flameJetPose(fx)',ctx);
- assert.ok(Math.abs(emitter.x-130)<.001&&Math.abs(emitter.y-100)<.001,
+ assert.ok(Math.abs(emitter.x-130)<.001&&Math.abs(emitter.y-101.12)<.001,
   'emitter must follow the moving and rotated nozzle');
  assert.equal(fx.x,50,'the original effect coordinates stay unchanged: positioning happens at draw-time');
  ctx.S.drones=[];
@@ -77,10 +77,10 @@ test('cryo follows nozzle translation, recoil and a reversal without moving the 
   cx:{save(){},restore(){},translate(){},rotate(){},scale(){}},ring(){},glow(){},iceGun:()=>true});
  for(const name of ['drones','projectile-effects'])vm.runInContext(read('src/modules/70-render/layers/'+name+'.js'),ctx);
  const pose=()=>vm.runInContext('drawDrone(pos,drone,0);flameJetPose(fx)',ctx);
- assert.equal(pose().x,122);
+ assert.equal(pose().x,119.36);
  Object.assign(pos,{x:330,y:180});Object.assign(drone,{aimX:100,aimY:180,flash:0});
  const jet=pose();
- assert.equal(jet.x,306);assert.ok(Math.abs(jet.y-180)<1e-6);
+ assert.equal(jet.x,308.88);assert.ok(Math.abs(jet.y-180)<1e-6);
  assert.equal(fx.x,115);assert.equal(fx.y,70);
  ctx.S.drones=[];assert.equal(pose(),null);
 });

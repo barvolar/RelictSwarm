@@ -260,22 +260,50 @@ function iceIcon(id,fallback){
  }
  return '<img class="ice-icon" alt="" src="'+iceIcons.get(id)+'">';
 }
-function iceVortex(well){
- const radius=well.r;
- cx.save();cx.translate(well.x,well.y);cx.rotate(-ambient*2.9);
- const tint=well.prism?'#43fff9':'#a152ff';
- const grad=cx.createRadialGradient(0,0,0,0,0,radius);
- grad.addColorStop(0,'#03041e');grad.addColorStop(.24,'#1b034af0');
- grad.addColorStop(.45,tint+'99');grad.addColorStop(1,tint+'00');
- circ(0,0,radius,grad);
- for(let i=0;i<6;i++){
-  cx.rotate(TAU/6);
-  cx.beginPath();cx.moveTo(radius*.18,0);
-  cx.bezierCurveTo(radius*.24,radius*.48,-radius*.91,radius*.43,-radius*.9,-radius*.21);
-  cx.quadraticCurveTo(-radius*.53,radius*.42,radius*.18,0);
-  const ribbon=cx.createLinearGradient(-radius,0,radius*.25,0);
-  ribbon.addColorStop(0,tint+'00');ribbon.addColorStop(.7,tint+'9a');ribbon.addColorStop(1,'#eee8ff');
-  cx.fillStyle=ribbon;cx.fill();cx.strokeStyle=i%2?tint+'77':'#f1ceff77';cx.lineWidth=1.3;cx.stroke();
+function iceVortex(well,lite,prismTint){
+ const t=ambient,fade=clamp(well.life*4,0,1),r=well.r;
+ const hot=well.source==='fusion_sunheart',cold=well.coldCollapse;
+ const tint=well.prism?prismTint:cold?'#71ceff':hot?'#ff6025':'#9061ff';
+ const light=well.prism?'#d1fff5':cold?'#d5fcff':hot?'#ffce60':'#ffc38e';
+ cx.save();cx.translate(well.x,well.y);cx.rotate(-.29);
+ const scale=r/100*(.72+.28*fade);
+ cx.scale(scale,scale);
+ const shade=cx.createRadialGradient(0,0,0,0,0,100);
+ shade.addColorStop(0,'#000009');shade.addColorStop(.38,'#050417f5');
+ shade.addColorStop(.67,'#150c337f');shade.addColorStop(.94,tint+'38');shade.addColorStop(1,tint+'00');
+ cx.globalAlpha=fade;circ(0,0,100,shade);
+ // Matter spirals inward over the actual attraction radius.
+ for(let i=0;i<(lite?14:42);i++){
+  const u=(i*.618+t*.29)%1,a=i*1.73+u*(2.5+u*3.4),d=99-u*67;
+  const x=d*Math.cos(a),y=d*Math.sin(a);
+  cx.globalAlpha=fade*Math.sin(Math.PI*u);
+  line(x,y,(d+2)*Math.cos(a-.025-u*.09),(d+2)*Math.sin(a-.025-u*.09),i%4?tint:'#ffe7cb',.72+i%2*.54);
  }
- circ(0,0,radius*.17,'#05071b',tint,2);cx.restore();
+ // The far side of the disk bends over the shadow. The near side crosses it.
+ function orbit(rx,ry,a,end,col,width,alpha){
+  cx.globalAlpha=alpha*fade;cx.beginPath();cx.ellipse(0,0,rx,ry,0,a,end);
+  cx.strokeStyle=col;cx.lineWidth=width;cx.stroke();
+ }
+ const pi=Math.PI;
+ for(let j=0;j<2;j++){
+  const side=j?0:pi;
+  for(let n=0;n<5;n++){
+   orbit(42,40,side,side+pi,n<3?tint:light,21-n*4.8,(.09+n*.11)*(j?.52:1));
+  }
+ }
+ cx.globalAlpha=fade;circ(0,0,34,'#010108','#fff2dd',1.45);
+ circ(0,0,31,'#000006');
+ cx.save();cx.globalCompositeOperation='lighter';
+ for(let i=0;i<(lite?12:26);i++){
+  const u=i/(lite?12:26),d=37+u*61;
+  const a=t*(3.3-u*2.4)+i*2.39;
+  const y=3+u*15;
+  orbit(d,y,0,pi,u<.55?light:tint,4.7,(1-u)*.13);
+  const start=a%pi;
+  orbit(d,y,start,Math.min(pi,start+1.6),u<.35?'#fff5db':i%2?tint:light,.65+i%3*.45,(1-u)*.68);
+  if(!lite)orbit(37+u*13,36+u*10,pi+u*1.6,pi*2-u*.6,i%2?light:tint,.7,(1-u)*.4);
+ }
+ glow(-39,-4,30,light,.72*fade);
+ glow(42,2,24,tint,.64*fade);
+ cx.restore();cx.restore();
 }

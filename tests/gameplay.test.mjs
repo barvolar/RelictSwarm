@@ -369,3 +369,20 @@ test('mine seeder measures from actual drop points, including additional mines',
  e.x=27;assert.equal(pick(),e);
  e.x=-70;g.ctx.d.mods.count=1;assert.equal(pick(),e);
 });
+
+test('rocket impact replaces the generic area ring while preserving blast damage',()=>{
+ const g=game({bullets:[],effects:[],enemyBullets:[],chains:[]});
+ const victim={x:20,y:12,hp:100,r:10};
+ g.S.enemy.push(victim);
+ g.ctx.hurtEnemy=(e,dmg)=>{e.hp-=dmg};
+ Object.assign(g.ctx,{hypot:Math.hypot,lerp:(x,y,u)=>x+(y-x)*u,shake:0,RED:'#ff5353',AMBER:'#ff9922'});
+ g.S.bullets.push({type:'rocket',x:15,y:12,vx:0,vy:0,spd:300,life:.01,blast:54,dmg:27,source:'rocket'});
+ g.run('updateProjectiles(.02)');
+ assert.equal(victim.hp,73);
+ assert.equal(g.S.bullets.length,0);
+ assert.equal(g.S.fx.length,1);
+ assert.equal(g.S.fx[0].type,'rocketBlast');
+ assert.equal(g.S.fx[0].r,54);
+ g.run('updateProjectiles(.73)');
+ assert.equal(g.S.fx.length,0);
+});
