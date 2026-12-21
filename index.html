@@ -1012,6 +1012,118 @@ html.playgama-desktop-scale #hud .controls-tip{
  .hg-detail strong,.hg-detail p{font-size:11px;margin:1px 0}
  .hangar #startBtn{min-height:33px;padding:7px;font-size:12px}
 }
+/* Polar station */
+#modal .menu-head,#modal .footer-note{display:none}
+#modal{padding:10px;justify-content:center;background:radial-gradient(ellipse at 30% 42%,#12526845,#03111eea 85%);backdrop-filter:blur(4px)}
+#modalContent:has(.command,.ops){max-height:calc(100dvh - 20px);padding:0!important;width:min(940px,100%);background:linear-gradient(125deg,#132d43,#081524 70%);border-color:#47718c;touch-action:pan-y}
+#modalContent:has(.ops){width:min(810px,100%)}
+#modalContent:has(.result){width:min(540px,100%)}
+.command,.ops{text-align:left;color:#e4f6ff;--a:#72f9e3}
+:is(.command,.ops) header,.command footer,.tool-row{display:flex;align-items:center;gap:12px}
+:is(.command,.ops) header{padding:17px 24px;border-bottom:1px solid #33526a;background:#061727bb;justify-content:space-between}
+:is(.command,.ops) h2{margin:0;font-size:19px;text-transform:uppercase;letter-spacing:1px}
+.brand{font-size:clamp(20px,3vw,32px);font-weight:1000;letter-spacing:3px;line-height:1;text-shadow:0 3px #01101c;margin-right:auto}
+.brand em{color:#ffbf68;font-style:normal}
+.stock{display:inline-flex;align-items:center;gap:12px;font-size:14px;white-space:nowrap;letter-spacing:.5px}
+.stock b{color:#ffc873}.stock i{font-weight:bold;font-style:normal;color:#72f5ff}
+.command button,.ops button:not(.btn),.hangar #fitWeapon,.ops select{color:#e2f5ff;background:linear-gradient(120deg,#19374b,#0d2134);border:1px solid #385970;border-radius:4px;padding:10px 14px;font:inherit;font-weight:700;font-size:13px;letter-spacing:.4px}
+.ops option{background:#10263b}
+:is(.command,.ops) button:hover:not(:disabled),.hangar #fitWeapon:hover{border-color:var(--a);color:var(--a)}
+:is(.command,.ops) button:focus-visible{outline:2px solid #ffbd63}
+.cmd-grid{display:grid;grid-template-columns:52% 1fr}
+.command .cmd-scene{position:relative;display:block;min-height:380px;overflow:hidden;border:0;border-right:1px solid #37627b;border-radius:0;background:#0a2133;padding:0}
+.cmd-scene canvas{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.cmd-scene:after{content:'';position:absolute;inset:0;background:linear-gradient(#04152495,transparent 23%,transparent 69%,#041424ed);pointer-events:none}
+.cmd-scene .hg-craft .skin-art{width:244px;height:275px;object-fit:contain;max-width:none}
+.cmd-scene #hgEquipped{left:calc(50% + 99px);width:60px;height:60px}
+.command .sector-tag,.cmd-caption{position:absolute;left:22px;z-index:1}
+.command .sector-tag{top:22px;color:#90ffec;background:#061628d9;font-size:11px;letter-spacing:2px;padding:6px 10px}
+.command .cmd-caption{bottom:19px}.cmd-caption b{display:block;color:white;font-size:20px;letter-spacing:1.5px}
+.cmd-nav{padding:32px;display:grid;gap:10px;align-content:center}
+.command small,.result small,.plan small{display:block;font-weight:800;font-size:11px;color:var(--a);letter-spacing:1.7px;text-transform:uppercase}
+.cmd-nav h1,.result h1{font-size:clamp(23px,3vw,34px);line-height:1.15;margin:0 0 11px}
+.cmd-nav button{text-align:left;padding:14px 18px;font-size:15px}
+.cmd-nav button span{float:right;color:#9ac1d7}
+#modalContent .launch{background:linear-gradient(110deg,#5deee4,#a0f8c3);border:1px solid #aefff4;color:#042737;font-weight:900;box-shadow:0 4px 20px #36dfbe22}
+#modalContent .launch:hover{filter:brightness(1.09)}
+.launch span{color:#052631!important}
+.command footer{border-top:1px solid #31516b;padding:10px 18px;justify-content:space-between;flex-wrap:wrap}
+.command footer button{background:none;border-color:transparent;font-size:12px;color:#a6c1d5;padding:6px}
+.sheet{padding:20px 24px}
+.sheet h3{margin:0 0 6px;color:#ffca7e}
+.sheet p{color:#b4cfdf;font-size:14px;line-height:1.45;margin:5px 0 18px}
+.tool-row{flex-wrap:wrap;gap:8px}
+.tool-row>*{flex:1}
+.tool-row select{min-width:145px;max-width:100%}
+.sheet p.tip{margin:14px 0;color:#91ffe8}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.plan{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:8px;background:#0a1a2a;border:1px solid #2c4d64;padding:12px 10px;border-radius:6px}
+.plan-icon{font-size:24px;color:#ffbe72;text-align:center}
+.plan b{font-size:14px}
+.plan small{font-size:9px;margin-bottom:4px}
+.plan p{font-size:12px;margin:3px 0 0}
+.plan .stock{font-size:11px;gap:5px;justify-content:center;display:flex;margin-bottom:5px}
+.ops .plan button{width:100%;font-size:11px;padding:9px}
+.ops button:disabled{opacity:.55;cursor:default}
+.plan.fitted{border-color:#53d9c2;background:#10313c}
+.plan.suggest{border-color:#ffc568;box-shadow:inset 0 0 23px #ffae4327}
+.ops .suggest button{color:#ffcf80;border-color:#ffc568}
+.sheet .cargo{margin-bottom:20px;color:#ffbd63}
+.result small{margin-bottom:12px}
+#missionGoal{position:absolute;top:82px;left:50%;transform:translateX(-50%);background:#051726e6;border:1px solid #40889a;border-radius:5px;text-align:center;color:#a5fff0;font-size:14px;font-weight:800;padding:8px 14px;width:max-content;max-width:80%;pointer-events:none}
+#missionGoal:empty{display:none}
+#hud:has(.boss-wrap:not(.hidden)) #missionGoal{top:auto;bottom:80px}
+#mobileModules:has(.module-chip){grid-template-columns:auto}
+@media(max-width:700px){
+ .cmd-grid,.plans{grid-template-columns:1fr}
+ .command .cmd-scene{min-height:clamp(166px,28vh,245px)}
+ .cmd-scene .hg-craft .skin-art{width:145px;height:165px}
+ .cmd-scene #hgEquipped{left:calc(50% + 59px);width:38px;height:38px}
+ .command .sector-tag,.cmd-caption{left:10px}.command .sector-tag{top:8px;font-size:9px}.command .cmd-caption{bottom:7px}.cmd-caption b{font-size:14px}
+ :is(.command,.ops) header,.sheet,.cmd-nav{padding:13px;gap:8px}
+ .cmd-nav button{padding:11px 14px;font-size:14px}
+ .cmd-nav h1{margin-bottom:3px}
+ .command footer{padding:7px;gap:3px}
+ .command footer button{font-size:10px}
+ .command header button,.ops header button{font-size:11px;padding:7px}
+ .brand{font-size:17px;letter-spacing:1px;max-width:85px}
+ .stock{font-size:11px;gap:6px}
+ .ops h2{font-size:14px}
+ .ops .tool-row>*{font-size:11px;padding:8px}
+ #missionGoal{font-size:11px;top:68px;padding:6px 8px;max-width:90%}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .cmd-grid{grid-template-columns:46% 1fr}
+ .command .cmd-scene{min-height:200px}
+ .cmd-scene .hg-craft .skin-art{width:128px;height:145px}
+ .cmd-scene #hgEquipped{left:calc(50% + 53px);width:37px;height:37px}
+ .cmd-nav{padding:12px;gap:5px}
+ .cmd-nav h1{font-size:18px;margin:0}
+ .cmd-nav button{padding:7px;font-size:12px}
+ .command header,.command footer{padding:5px 12px}
+ .command header button{padding:5px}
+ #missionGoal{font-size:11px;top:54px;padding:5px 8px}
+}
+
+.command .cmd-caption{background:#041524dd;border-left:2px solid #65f8df;padding:7px 12px}
+#modal:has(.command) .cmd-caption small{color:#8df9ed}
+#modalContent .hg-contract #fitWeapon{padding:9px 13px;width:100%;margin-top:5px}
+@media(max-width:700px){.command .cmd-caption{padding:4px 7px}.command .cmd-caption small{font-size:9px}.cmd-caption b{font-size:12px}}
+
+@media(max-width:700px), (pointer:coarse) and (orientation:landscape) and (max-height:700px){
+ #hud:has(#missionGoal:not(:empty)) .hud-loadout{
+  grid-template-rows:30px;grid-template-columns:1fr;padding:2px 6px 4px;
+  height:auto;min-height:0;
+ }
+ #hud .hud-loadout #mobileModules .module-chip{width:max-content;margin:auto;max-width:100%;height:28px}
+ #hud #missionGoal{top:calc(86px + env(safe-area-inset-top,0px));max-width:94%;line-height:1.3}
+ #hud:has(.boss-wrap:not(.hidden)) #missionGoal{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:48%}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .command .cmd-caption{bottom:8px;left:8px}
+ .command .cmd-caption b{font-size:13px}
+ .command .cmd-caption small{font-size:9px}
+}
 </style>
 
 </head>
@@ -1022,18 +1134,19 @@ html.playgama-desktop-scale #hud .controls-tip{
  <div class="hud-dock">
  <div class="hud-top">
   <div class="hud-brand"><div class="sigil">⬡</div><span>RELICT<br><strong>SWARM</strong></span></div>
-  <div class="hud-bars"><div class="barline"><span>HULL</span><div class="bartrack hp"><div id="hpfill"></div></div><b id="hptext">120/120</b></div><div class="barline"><span>DATA</span><div class="bartrack xp"><div id="xpfill"></div></div><b id="leveltext">LV. 1</b></div></div>
-  <div class="hud-meta"><div class="timer" id="timer">15:00</div><div class="hud-sub"><span id="kills">0 DESTROYED</span><span id="shards">✧ 0</span></div></div>
+  <div class="hud-bars"><div class="barline"><span>HULL</span><div class="bartrack hp"><div id="hpfill"></div></div><b id="hptext">120/120</b></div><div class="barline"><span>GOAL</span><div class="bartrack xp"><div id="xpfill"></div></div><b id="leveltext">LV. 1</b></div></div>
+  <div class="hud-meta"><div class="timer" id="timer">00:00</div><div class="hud-sub"><span id="kills">0 DESTROYED</span><span id="shards">✧ 0</span></div></div>
   <button id="fullscreenBtn" class="icon-btn" type="button" title="Fullscreen" aria-label="Fullscreen" aria-pressed="false">⛶</button>
   <button id="audioHudBtn" class="icon-btn" title="Toggle audio" aria-label="Toggle audio">♫</button>
   <button id="pauseBtn" class="icon-btn" title="Pause" aria-label="Pause">Ⅱ</button>
   </div>
- <div class="hud-loadout" aria-label="Weapons and fusions">
+ <div class="hud-loadout" aria-label="Weapon">
   <div id="modules" class="modules" aria-label="Current weapon loadout"></div>
-  <div id="mobileModules" class="mobile-module-grid" aria-label="All five weapon slots"></div>
+  <div id="mobileModules" class="mobile-module-grid" aria-label="Equipped weapon"></div>
   <button id="forgeBtn" class="forge-btn" type="button" title="Fusion Lab">◈ FUSION <b id="forgeCount">0</b></button>
  </div>
  </div>
+ <div id="missionGoal"></div>
  <div id="wavebanner" class="wavebanner hidden"></div>
  <div class="boss-wrap hidden" id="bossWrap"><div id="bossName">REAPER</div><div class="boss-track"><div id="bossFill"></div></div></div>
  <div id="toast" class="toast hidden"></div>
@@ -1046,7 +1159,7 @@ html.playgama-desktop-scale #hud .controls-tip{
  <button class="dash" id="dashBtn"><span>⚡</span><small>DASH</small><span class="dash-cool" id="dashCool"></span></button>
 </div>
 <div id="modal" class="modal">
- <div class="menu-head"><div class="eyebrow">[ MK II // ARCTIC ]</div><div class="menu-logo"><span>RELICT</span><strong>SWARM</strong></div><div class="subtitle">ZERO PROTOCOL <i></i> 10 // FIFTEEN MINUTES</div></div>
+ <div class="menu-head"><div class="eyebrow">[ MK II // ARCTIC ]</div><div class="menu-logo"><span>RELICT</span><strong>SWARM</strong></div><div class="subtitle">ARCTIC BASE</div></div>
  <div class="modal-panel" id="modalContent"></div>
  <div class="footer-note" id="menuFoot">© 2026 · Relict Swarm · HTML5 Roguelite</div>
 </div>
@@ -1392,7 +1505,7 @@ const DRONES={
  fusion_plasmamelt:{name:'КОНТУР ПЛАВЛЕНИЯ',color:'#ffaed0',glyph:'♨',desc:'Плотная дуга сверхгорячей плазмы прожигает толпу и оставляет раскалённые зоны.',base:2.0},
  fusion_railplasma:{name:'ПЛАЗМЕННЫЙ ШИП',color:'#8bccff',glyph:'✦',desc:'Пробивной заряд по линии оставляет за каждым попаданием плазменный ожог.',base:2.0},
  fusion_magnetblade:{name:'МАГНИТНЫЙ ВЕНЕЦ',color:'#d7adff',glyph:'◉',desc:'Вращающиеся клинки втягивают врагов к орбите и режут их при сближении.',base:0.55},
- pulse:{name:'ЛАЗЕР',color:'#6cf2e8',glyph:'⌁',desc:'Точные лазерные импульсы. На высоком ранге пробивают противников.',base:.54},
+ pulse:{name:'ЛАЗЕР',color:'#6cf2e8',glyph:'⌁',desc:'Точные лазерные импульсы по одной цели.',base:.54},
  arc:{name:'РАЗРЯД',color:'#c395ff',glyph:'ϟ',desc:'Цепная молния перескакивает между врагами.',base:1.25},
  saw:{name:'ПИЛА',color:'#ffd080',glyph:'✹',desc:'Орбитальная пила разрывает всех рядом с роботом.',base:.28},
  rocket:{name:'РАКЕТА',color:'#ff858a',glyph:'➤',desc:'Самонаводящиеся ракеты взрываются и поражают группы.',base:1.65},
@@ -1545,17 +1658,14 @@ const HYBRIDS={
 const RARITIES=[{id:'common',name:'ОБЫЧНАЯ',steps:1,col:'#8baebd',chance:60},{id:'uncommon',name:'НЕОБЫЧНАЯ',steps:2,col:'#65d9a6',chance:27},{id:'rare',name:'РЕДКАЯ',steps:3,col:'#6baaff',chance:10},{id:'epic',name:'ЭПИЧЕСКАЯ',steps:4,col:'#c18dff',chance:3}];
 const saveKey='relictSwarm_v01_save';
 const RUN_DURATION=900;
-const THREAT_MODES=[
- {name:'PROTOCOL I',hint:'Обычная сложность. Базовые волны и механики.',hp:1,speed:1,damage:1,score:1,reward:1},
- {name:'PROTOCOL II',hint:'Больше охотников и элиты, враги опаснее.',hp:1.18,speed:1.04,damage:1.13,score:1.3,reward:1.3},
- {name:'PROTOCOL III',hint:'Сложные смешанные группы, усиленные боссы.',hp:1.39,speed:1.08,damage:1.26,score:1.6,reward:1.6},
- {name:'PROTOCOL IV',hint:'Плотные тактические волны, опасные прорывы.',hp:1.64,speed:1.12,damage:1.42,score:2,reward:2},
- {name:'PROTOCOL V',hint:'Высшая угроза. Проверка сборки, мобильности и выживания.',hp:1.94,speed:1.17,damage:1.6,score:2.5,reward:2.5}
+const HANGAR_MISSIONS=[
+ {id:'arctic',ru:'Аварийный запуск',en:'Cold start',rx:760,ry:760,
+  brief:'Collect 10 scrap and 5 cells. Destroy the guard and evacuate.',info:'Собери 10 лома и 5 ячеек. Уничтожь стража и эвакуируйся.'},
+ {id:'relay',ru:'Линия связи',en:'Signal relay',rx:1020,ry:640,
+  brief:'Hold each relay for 6 seconds. Use dash to cross the swarm.',info:'Удерживай каждый из двух маяков по 6 секунд. Прорывайся рывком.'},
+ {id:'reaper',ru:'Логово Жнеца',en:'Reaper’s nest',rx:750,ry:910,
+  brief:'Eliminate 10 scouts, defeat the Reaper and evacuate.',info:'Уничтожь 10 разведчиков, победи Жнеца и эвакуируйся.'}
 ];
-let selectedThreat=1;
-
-// First playable mission uses the existing Arctic timeline and protocol rewards.
-const HANGAR_MISSIONS=[{id:'arctic',ru:'Арктический рубеж',en:'Arctic Front',duration:RUN_DURATION}];
 const HANGAR_CLASSES=[
  {id:'allround',ru:'Универсал',en:'All-rounder',speed:1.10,
   path:'M3 19 12 3l9 16-9-4z M12 9v6'},
@@ -1575,6 +1685,86 @@ function classDamageFactor(role,player,enemy){
  if(!role?.damage)return 1;
  const distance=Math.hypot(enemy.x-player.x,enemy.y-player.y);
  return distance>=(role.min??0)&&distance<=(role.max??Infinity)?role.damage:1;
+}
+
+// Campaign state is separate from legacy purchases and records.
+const MODULE_PLANS=[
+ {id:'power',glyph:'✦',en:'Impact core',ru:'Усилитель удара',enInfo:'+50% weapon damage',ruInfo:'+50% к урону оружия',cost:[10,5],kind:0},
+ {id:'crit',glyph:'⌖',en:'Target scanner',ru:'Сканер цели',enInfo:'+15% critical chance',ruInfo:'+15% к шансу критического удара',cost:[12,6],kind:0},
+ {id:'focus',glyph:'✧',en:'Focus lens',ru:'Фокусирующая линза',enInfo:'+50% critical damage',ruInfo:'+50% к критическому урону',cost:[14,8],kind:0},
+ {id:'shield',glyph:'⬡',en:'Hull plating',ru:'Бронепластины',enInfo:'+35 hull',ruInfo:'+35 к прочности',cost:[8,4],kind:1},
+ {id:'magnet',glyph:'◎',en:'Tractor coil',ru:'Магнитная катушка',enInfo:'+90 pickup range',ruInfo:'+90 к радиусу сбора',cost:[10,4],kind:1},
+ {id:'drive',glyph:'»',en:'Dash drive',ru:'Маневровый привод',enInfo:'Dash recharges 30% sooner',ruInfo:'Перезарядка рывка на 30% быстрее',cost:[12,6],kind:1},
+ {id:'nova',glyph:'✹',en:'Aftershock',ru:'Ударная волна',enInfo:'Every 5th kill releases a damaging shockwave',ruInfo:'Каждая 5-я цель при гибели наносит урон вокруг себя',cost:[20,10],kind:2}
+];
+const MODULE_CAP=[3,3,1];
+function readCampaign(raw={}){
+ const safe=n=>Number.isSafeInteger(n)&&n>=0?n:0;
+ const owned=MODULE_PLANS.map(m=>m.id).filter(id=>Array.isArray(raw?.owned)&&raw.owned.includes(id));
+ const fitted={};
+ for(const w of BASE_WEAPONS){
+  const list=raw?.fitted?.[w];
+  fitted[w]=MODULE_CAP.flatMap((cap,k)=>MODULE_PLANS.filter(m=>m.kind===k&&owned.includes(m.id)&&Array.isArray(list)&&list.includes(m.id)).slice(0,cap).map(m=>m.id));
+ }
+ return {scrap:safe(raw?.scrap),cell:safe(raw?.cell),cleared:Math.min(3,safe(raw?.cleared)),
+  skipped:raw?.skipped===true,trained:raw?.trained===true,owned,fitted};
+}
+function campaign(){
+ if(!save.campaign)save.campaign=readCampaign();
+ return save.campaign;
+}
+function lesson(c){
+ if(c.skipped||c.trained)return '';
+ if(!c.cleared)return 'salvage';
+ return c.owned.includes('power')?'fit':'craft';
+}
+function missionOpen(c,index){
+ return index===0||(index<=c.cleared&&!lesson(c));
+}
+function craftAllowed(c,m){
+ return !!m&&!c.owned.includes(m.id)&&c.scrap>=m.cost[0]&&c.cell>=m.cost[1]&&
+  (m.kind!==2||c.cleared>=3)&&(!lesson(c)||m.id==='power'&&c.cleared>0);
+}
+function craftModule(c,id){
+ const m=MODULE_PLANS.find(x=>x.id===id);
+ if(!craftAllowed(c,m))return false;
+ c.scrap-=m.cost[0];c.cell-=m.cost[1];c.owned.push(id);
+ return true;
+}
+function toggleModule(c,w,id){
+ const m=MODULE_PLANS.find(x=>x.id===id);
+ if(!m||!BASE_WEAPONS.includes(w)||!c.owned.includes(id))return false;
+ const list=c.fitted[w],i=list.indexOf(id);
+ if(i>=0)list.splice(i,1);
+ else{
+  if(MODULE_PLANS.filter(x=>x.kind===m.kind&&list.includes(x.id)).length>=MODULE_CAP[m.kind])return false;
+  list.push(id);
+  if(id==='power')c.trained=true;
+ }
+ return true;
+}
+function configureSortie(run,mission,weapon,c){
+ const mods=c.fitted[weapon];
+ run.sortie={mission,scrap:0,cell:0,stage:0,hold:0,evac:null,guide:null,mods:[...mods]};
+ if(mods.includes('power'))run.playerDmg*=1.5;
+ if(mods.includes('shield')){run.player.hp+=35;run.player.maxHp+=35}
+ if(mods.includes('crit'))run.critChance+=.15;
+ if(mods.includes('focus'))run.critMultiplier+=.5;
+ if(mods.includes('magnet'))run.magnet+=90;
+ if(mods.includes('drive'))run.dashCooldown*=.7;
+}
+function containInSector(o,mission,pad=0){
+ const k=Math.hypot(o.x/(mission.rx-pad),o.y/(mission.ry-pad));
+ if(k>1){o.x/=k;o.y/=k}
+ return o;
+}
+function bankSortie(run,c,won){
+ const q=run.sortie;
+ if(q.banked)return;
+ q.banked=true;
+ if(!won||run.qaModified)return;
+ c.scrap+=q.scrap;c.cell+=q.cell;
+ c.cleared=Math.max(c.cleared,HANGAR_MISSIONS.indexOf(q.mission)+1);
 }
 const RAID_EVENTS=[
  {t:90,name:'ОХОТА: ФЛАНГОВЫЙ ЗАХВАТ',units:[['hunter',10],['scarab',6]]},
@@ -2006,7 +2196,7 @@ function readSave(){try{
  const raw=typeof window!=='undefined'&&window.RelicPlatform?.readStored?window.RelicPlatform.readStored(saveKey):localStorage.getItem(saveKey);
  // Bridge Storage can deserialize JSON automatically; tolerate either shape.
  const v=typeof raw==='string'?JSON.parse(raw):raw;
-if(v && typeof v==='object')return {loadout:v.loadout?{mission:v.loadout.mission,role:v.loadout.role,weapon:v.loadout.weapon}:undefined,shards:Math.max(0,+v.shards||0),best:+v.best||0,runs:+v.runs||0,wins:+v.wins||0,meta:Object.fromEntries(META.map(m=>[m.id,Math.min(m.max,Math.max(0,Math.floor(Number(v.meta?.[m.id])||0)))])),recipes:{...v.recipes},skins:ownedSkins(v.skins),skin:ownedSkins(v.skins).includes(v.skin)?v.skin:'relict',threatUnlocked:Math.max(1,Math.min(5,Math.floor(v.threatUnlocked||1))),records:Array.isArray(v.records)?v.records.filter(r=>r&&Number.isFinite(+r.score)).slice(0,20):[]}}catch{}return {shards:0,best:0,runs:0,wins:0,meta:Object.fromEntries(META.map(m=>[m.id,0])),recipes:{},skins:['relict','ghost'],skin:'relict',threatUnlocked:1,records:[]}}
+if(v && typeof v==='object')return {campaign:v.campaign?readCampaign(v.campaign):undefined,loadout:v.loadout?{mission:v.loadout.mission,role:v.loadout.role,weapon:v.loadout.weapon}:undefined,shards:Math.max(0,+v.shards||0),best:+v.best||0,runs:+v.runs||0,wins:+v.wins||0,meta:Object.fromEntries(META.map(m=>[m.id,Math.min(m.max,Math.max(0,Math.floor(Number(v.meta?.[m.id])||0)))])),recipes:{...v.recipes},skins:ownedSkins(v.skins),skin:ownedSkins(v.skins).includes(v.skin)?v.skin:'relict',threatUnlocked:Math.max(1,Math.min(5,Math.floor(v.threatUnlocked||1))),records:Array.isArray(v.records)?v.records.filter(r=>r&&Number.isFinite(+r.score)).slice(0,20):[]}}catch{}return {shards:0,best:0,runs:0,wins:0,meta:Object.fromEntries(META.map(m=>[m.id,0])),recipes:{},skins:['relict','ghost'],skin:'relict',threatUnlocked:1,records:[]}}
 function persist(){try{const value=JSON.stringify(save);if(typeof window!=='undefined'&&window.RelicPlatform?.writeStored)window.RelicPlatform.writeStored(saveKey,value);else localStorage.setItem(saveKey,value)}catch(error){console.warn('[Save] Progress not saved',error)}}
 function rand(a,b){return a+Math.random()*(b-a)}function rint(a,b){return Math.floor(rand(a,b+1))}const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}function hypot(x,y){return Math.hypot(x,y)||1}const TAU=Math.PI*2;function lerp(a,b,t){return a+(b-a)*t}
 // v0.10.12 A/B graphics test: only backing-canvas resolution changes. World zoom and gameplay stay identical.
@@ -3001,8 +3191,8 @@ const I18N_PAIRS=[
   "Electric saws distort space with chain lightning."
  ],
  [
-  "Точные лазерные импульсы. На высоком ранге пробивают противников.",
-  "Precise laser pulses pierce targets at high ranks."
+  "Точные лазерные импульсы по одной цели.",
+  "Precise laser pulses against a single target."
  ],
  [
   "Цепная молния перескакивает между врагами.",
@@ -4941,6 +5131,7 @@ NATIVE_EN_TO_RU.push(
 );
 I18N_PAIRS.push(['ЯЗЫК','LANGUAGE']);
 I18N_PAIRS.push(
+ ["Арсенал","Arsenal"],
  ["+10% к скорости движения", "+10% movement speed"],
  ["+20% к урону с дистанции от 240 ед.", "+20% damage at 240 units or farther"],
  ["+20% к урону в радиусе 140 ед.", "+20% damage within 140 units"],
@@ -4954,6 +5145,16 @@ I18N_PAIRS.push(
  ["НАЧАТЬ МИССИЮ", "START MISSION"],
  ["АНГАР", "HANGAR"]
 );
+I18N_PAIRS.push(["Используй добычу в мастерской.", "Use recovered supplies in the workshop."]);
+I18N_PAIRS.push(["Установи новый модуль в арсенале.", "Equip your new core in the arsenal."]);
+I18N_PAIRS.push(["ПОЛЯРНАЯ БАЗА", "ARCTIC BASE"]);
+I18N_PAIRS.push(["СЕКТОР ЗАЧИЩЕН", "SECTOR SECURED"]);
+I18N_PAIRS.push(["КАМПАНИЯ", "CAMPAIGN"]);
+I18N_PAIRS.push(["Миссии", "Missions"]);
+I18N_PAIRS.push(["Мастерская", "Workshop"]);
+I18N_PAIRS.push(["Облики", "Skins"]);
+I18N_PAIRS.push(["Инструкция", "Field guide"]);
+I18N_PAIRS.push(["Пропустить подсказки", "Skip hints"]);
 I18N_PAIRS.sort((a,b)=>b[0].length-a[0].length);
 // Existing web, CrazyGames and Yandex releases remain English-only.
 // Playgama starts in English; the player can explicitly switch to Russian.
@@ -5672,7 +5873,7 @@ function sfxWeapon(id){
 }
 
 function clickSound(){sfx('ui',.68)}
-function setMode(m){if(m!=='playing'){resetFloatingJoy();stopFlameStream(false);silenceMaintainedLoops();}mode=m;if(typeof window!=='undefined')window.RelicPlatform?.syncGameplay(m==='playing');perfShow();if(m!=='menu')musicPreviewMode=null;syncMusic();const playVisible=['playing','upgrade','paused','end','forge','tactic'].includes(m);$('trainingPanel').classList.toggle('hidden',!(trainingMode&&m==='playing'));$('hud').classList.toggle('hidden',!playVisible);$('touchControls').classList.toggle('hidden',!(touching&&m==='playing'));$('forgeBtn').classList.toggle('hidden',!['playing','upgrade','forge'].includes(m));$('modal').classList.toggle('hidden',m==='playing'||m==='dying');$('menuFoot').classList.toggle('hidden',m!=='menu');$('modal').scrollTop=0;}
+function setMode(m){if(m==='menu'&&typeof document!=='undefined'&&$('missionGoal'))$('missionGoal').textContent='';if(m!=='playing'){resetFloatingJoy();stopFlameStream(false);silenceMaintainedLoops();}mode=m;if(typeof window!=='undefined')window.RelicPlatform?.syncGameplay(m==='playing');perfShow();if(m!=='menu')musicPreviewMode=null;syncMusic();const playVisible=['playing','upgrade','paused','end','forge','tactic'].includes(m);$('trainingPanel').classList.toggle('hidden',!(trainingMode&&m==='playing'));$('hud').classList.toggle('hidden',!playVisible);$('touchControls').classList.toggle('hidden',!(touching&&m==='playing'));$('forgeBtn').classList.toggle('hidden',!!S?.sortie||!['playing','upgrade','forge'].includes(m));$('modal').classList.toggle('hidden',m==='playing'||m==='dying');$('menuFoot').classList.toggle('hidden',m!=='menu');$('modal').scrollTop=0;}
 // TEST SECTOR: completely separate from survival. None of its weapon changes are persisted.
 function leaveTraining(){trainingMode=false;trainingPanelOpen=true;S=null;trainingRecord={damage:0,hits:[],lastDps:0};$('bossWrap').classList.add('hidden');menu()}
 function createTrainingDummy(x,y){const info=ENEMY.brute;return {id:'brute',trainingDummy:true,x,y,hp:100000000,maxHp:100000000,r:25,spd:0,dmg:0,t:0,hit:0,shock:0,marked:0,attack:9999,fire:9999,charge:0,slow:0,stun:0,burn:0,phase:0,special:0,seed:0,elite:false,value:0}}
@@ -5762,15 +5963,50 @@ function skinSvg(id){
  }
  return png?'<img class="skin-art skin-canvas-preview" src="'+png+'" width="160" height="180" alt="'+skin.name+'">':skinSvgFallback(key);
 }
-function menu(){
+function menu(){commandBase()}
+function commandBase(){
  setMode('menu');
- const skin=equippedSkin();
- $('modalContent').innerHTML=`<div class="main-home"><div class="home-unit">${skinSvg(save.skin)}<div><span class="label">АКТИВНАЯ ОБОЛОЧКА</span><strong>${skin.name}</strong><small>✧ ${save.shards} кристаллов · лучший счёт ${save.best.toLocaleString('ru')}</small></div></div><div class="home-actions"><button id="mainPlay" class="btn primary home-btn">▶ АНГАР</button><button id="mainUpgrade" class="btn home-btn">⬡ ПРОКАЧКА</button><button id="mainSettings" class="btn home-btn">⚙ НАСТРОЙКИ</button>${isAppleTouchDevice?'':`<button id="mainFullscreen" type="button" class="btn ghost home-btn home-fullscreen">${fullscreenButtonText()}</button>`}</div>${orientationPickerHTML()}</div>`;
- $('mainPlay').onclick=showPlayMenu;
- $('mainUpgrade').onclick=()=>showProgression('upgrades');
+ const c=campaign(),pick=hangarSelection(save.loadout);
+ const [action,go]=nextAction(c),w=DRONES[pick.weapon];
+ const stage=lesson(c),index=Math.min(c.cleared,2);
+ const task=stage==='craft'?'Используй добычу в мастерской.':stage==='fit'?'Установи новый модуль в арсенале.':missionTitle(HANGAR_MISSIONS[index]);
+ $('modalContent').innerHTML=`<section class="command">
+  <header><span class="brand">RELICT <em>SWARM</em></span>${stock(c)}<button id="mainSettings" aria-label="Настройки">⚙ &nbsp;Настройки</button></header>
+  <div class="cmd-grid"><div class="cmd-scene home-unit">
+   <canvas width="760" height="520" aria-hidden="true"></canvas>
+   <div class="hg-craft">${skinSvg(save.skin)}</div>
+   <div id="hgEquipped">${iceIcon(pick.weapon,w.glyph)}</div>
+   <span class="sector-tag">● &nbsp; ПОЛЯРНАЯ БАЗА &nbsp; / &nbsp; 01</span>
+   <div class="cmd-caption"><small>${missionTitle(pick.role)}</small><b>${w.name}</b></div>
+  </div>
+  <div class="cmd-nav">
+   <small>${c.cleared===3?'СЕКТОР ЗАЧИЩЕН':'КАМПАНИЯ'} &nbsp; / &nbsp; 0${c.cleared} — 03</small>
+   <h1>${task}</h1>
+   <button id="mainPlay" class="launch">${action} <span>→</span></button>
+   ${stage==='fit'||stage==='craft'?`<button id="toMissions">◈ &nbsp; Миссии</button>`:''}
+   <button id="workshop">⚒ &nbsp; Мастерская</button>
+   <button id="arsenal">⬡ &nbsp; Арсенал <span>${c.fitted[pick.weapon].length} / 7</span></button>
+   <button id="shells">◇ &nbsp; Облики <span>✧ ${save.shards}</span></button>
+  </div></div>
+  <footer><button id="guideBtn">? &nbsp;Инструкция</button>
+  ${stage?'<button id="skipGuide">'+'Пропустить подсказки'+'</button>':''}
+  ${isAppleTouchDevice?'':'<button id="mainFullscreen">'+fullscreenButtonText()+'</button>'}</footer>${orientationPickerHTML()}
+ </section>`;
+ $('modalContent').scrollTop=0;
+ paintHangar($('modalContent').querySelector('canvas'));
+ $('mainPlay').onclick=go;
+ if($('toMissions'))$('toMissions').onclick=showPlayMenu;
+ $('workshop').onclick=()=>showBench(false);
+ $('arsenal').onclick=()=>showBench(true);
+ $('shells').onclick=()=>{
+  basePage('Облики',`<div class="sheet"><b id="wallet">${save.shards}</b> ✧<div id="skinsGrid" class="skins-grid"></div></div>`);
+  renderSkins();
+ };
  $('mainSettings').onclick=showSettings;
- const fullscreenMenu=$('mainFullscreen');if(fullscreenMenu)fullscreenMenu.onclick=toggleFullscreen;
  bindOrientationPicker();
+ $('guideBtn').onclick=fieldGuide;
+ if($('skipGuide'))$('skipGuide').onclick=()=>{c.skipped=true;persist();menu()};
+ if($('mainFullscreen'))$('mainFullscreen').onclick=toggleFullscreen;
 }
 function hangarBonus(role){
  if(role.speed)return '+10% к скорости движения';
@@ -5779,10 +6015,11 @@ function hangarBonus(role){
 }
 function showPlayMenu(){
  setMode('menu');
- const pick=hangarSelection(save.loadout);
+ const pick=hangarSelection(save.loadout),c=campaign();
+ if(!missionOpen(c,HANGAR_MISSIONS.indexOf(pick.mission)))pick.mission=HANGAR_MISSIONS[0];
  const name=item=>tacticLanguage(item.en,item.ru);
  const root=$('modalContent');
- const options=(items,selected)=>items.map(item=>`<option value="${item.id}" ${item===selected?'selected':''}>${name(item)}</option>`).join('');
+ const options=(items,selected)=>items.map((item,i)=>`<option value="${item.id}" ${missionOpen(c,i)?"":"disabled"} ${item===selected?'selected':''}>0${i+1} · ${name(item)} ${missionOpen(c,i)?"":"🔒"}</option>`).join('');
  root.innerHTML=`<section class="hangar">
   <header><button class="hg-back" id="backHome">‹ &nbsp;МЕНЮ</button>
    <h1>Ангар</h1><span class="hg-money">✧ ${save.shards.toLocaleString('ru')}</span>
@@ -5797,12 +6034,10 @@ function showPlayMenu(){
      <b>${equippedSkin().name}</b>
     </div>
     <div class="hg-contract">
-     <div class="hg-line"><label for="hgMission">МИССИЯ</label><span>◷ &nbsp;${formatTime(pick.mission.duration)}</span></div>
+     <div class="hg-line"><label for="hgMission">МИССИЯ</label><span id="missionIndex"></span></div>
      <select id="hgMission">${options(HANGAR_MISSIONS,pick.mission)}</select>
-     <p>Переживи атаки роя и победи финального босса.</p>
-     <div class="hg-line"><label for="threatMode">УГРОЗА</label>
-     <select id="threatMode">${THREAT_MODES.map((x,i)=>`<option value="${i+1}" ${i+1>save.threatUnlocked?'disabled':''} ${i+1===selectedThreat?'selected':''}>${x.name}${i+1>save.threatUnlocked?' 🔒':''}</option>`).join('')}</select></div>
-     <small id="threatHint"></small>
+     <p id="missionBrief"></p>
+     <button id="fitWeapon"></button>
     </div>
    </div>
    <div class="hg-right">
@@ -5817,7 +6052,32 @@ function showPlayMenu(){
   </div>
  </section>`;
  root.scrollTop=0;
- const stage=root.querySelector('.hg-bay canvas');
+ paintHangar(root.querySelector('.hg-bay canvas'));
+ function update(){
+  const gun=DRONES[pick.weapon];
+  for(const b of root.querySelectorAll('[data-role]'))b.setAttribute('aria-pressed',b.dataset.role===pick.role.id);
+  for(const b of root.querySelectorAll('[data-gun]'))b.setAttribute('aria-pressed',b.dataset.gun===pick.weapon);
+  $('hgBonus').textContent=hangarBonus(pick.role);
+  $('hgGun').textContent=gun.name;$('hgGun').style.color=gun.color;
+  $('hgDesc').textContent=gun.desc;
+  $('hgEquipped').innerHTML=iceIcon(pick.weapon,gun.glyph);
+  $('missionBrief').textContent=tacticLanguage(pick.mission.brief,pick.mission.info);
+  $('missionIndex').textContent='0'+(HANGAR_MISSIONS.indexOf(pick.mission)+1)+' / 03';
+  $('fitWeapon').textContent=tacticLanguage('Arsenal','Арсенал')+' · '+c.fitted[pick.weapon].length+'/7 →';
+ }
+ function remember(){
+  save.loadout={role:pick.role.id,weapon:pick.weapon,mission:pick.mission.id};
+  persist();
+ }
+ for(const b of root.querySelectorAll('[data-role]'))b.onclick=()=>{pick.role=HANGAR_CLASSES.find(c=>c.id===b.dataset.role);update();remember()};
+ for(const b of root.querySelectorAll('[data-gun]'))b.onclick=()=>{pick.weapon=b.dataset.gun;update();remember()};
+ $('hgMission').onchange=()=>{pick.mission=HANGAR_MISSIONS.find(m=>m.id===$('hgMission').value);update();remember()};
+ $('fitWeapon').onclick=()=>{remember();showBench(true,pick.weapon)};
+ $('startBtn').onclick=()=>{remember();start()};
+ $('backHome').onclick=menu;
+ update();
+}
+function paintHangar(stage){
  function paintDeck(){
   if(!stage.isConnected)return;
   const g=stage.getContext('2d');
@@ -5854,37 +6114,6 @@ function showPlayMenu(){
  }
  paintDeck();
  for(const img of [arcticArt.base,arcticArt.ice])if(img&&!img.complete)img.addEventListener('load',paintDeck,{once:true});
- function update(){
-  const gun=DRONES[pick.weapon];
-  for(const b of root.querySelectorAll('[data-role]'))b.setAttribute('aria-pressed',b.dataset.role===pick.role.id);
-  for(const b of root.querySelectorAll('[data-gun]'))b.setAttribute('aria-pressed',b.dataset.gun===pick.weapon);
-  $('hgBonus').textContent=hangarBonus(pick.role);
-  $('hgGun').textContent=gun.name;$('hgGun').style.color=gun.color;
-  $('hgDesc').textContent=gun.desc;
-  $('hgEquipped').innerHTML=iceIcon(pick.weapon,gun.glyph);
-  const threat=THREAT_MODES[selectedThreat-1];
-  $('threatHint').textContent=threat.hint+' · Награда ×'+threat.reward;
- }
- function remember(){
-  save.loadout={role:pick.role.id,weapon:pick.weapon,mission:pick.mission.id};
-  persist();
- }
- for(const b of root.querySelectorAll('[data-role]'))b.onclick=()=>{pick.role=HANGAR_CLASSES.find(c=>c.id===b.dataset.role);update();remember()};
- for(const b of root.querySelectorAll('[data-gun]'))b.onclick=()=>{pick.weapon=b.dataset.gun;update();remember()};
- $('hgMission').onchange=()=>{pick.mission=HANGAR_MISSIONS.find(m=>m.id===$('hgMission').value);update();remember()};
- $('threatMode').onchange=()=>{selectedThreat=Number($('threatMode').value);update()};
- $('startBtn').onclick=()=>{remember();start()};
- $('backHome').onclick=menu;
- update();
-}
-function showProgression(tab='upgrades'){
- setMode('menu');
- const upgrade=tab!=='skins';
- $('modalContent').innerHTML=`<div class="section-top"><div><div class="label">[ АНГАР ]</div><div class="panel-title">Прокачка</div></div><button id="backHome" class="btn ghost small-back">◂ НАЗАД</button></div><div class="shop-head"><span class="tiny">Постоянные улучшения и облики</span><div class="wallet">✧ <span id="wallet">${save.shards.toLocaleString("ru")}</span></div></div><div class="garage-tabs"><button id="tabUpgrades" class="btn ${upgrade?'primary':'ghost'}" aria-pressed="${upgrade}">МОДУЛИ</button><button id="tabSkins" class="btn ${!upgrade?'primary':'ghost'}" aria-pressed="${!upgrade}">СКИНЫ</button></div>${upgrade?`<div id="shop"></div><div class="line"></div><div class="label">ИССЛЕДОВАННЫЕ СИНТЕЗЫ</div><p class="tiny">Новые типы вооружения открываются в забегах.</p><div id="lab" class="lab-grid"></div>`:`<p class="tiny skin-info">Скины изменяют только внешний вид робота. Урон, здоровье и скорость не меняются. Выбранный облик сохраняется на устройстве.</p><div id="skinsGrid" class="skins-grid"></div>`}`;
- $('backHome').onclick=menu;
- $('tabUpgrades').onclick=()=>showProgression('upgrades');
- $('tabSkins').onclick=()=>showProgression('skins');
- if(upgrade){renderShop();renderLab();}else renderSkins();
 }
 const SKIN_RARITY_NAMES={common:'ОБЫЧНЫЙ',uncommon:'НЕОБЫЧНЫЙ',rare:'РЕДКИЙ',epic:'ЭПИЧЕСКИЙ',legendary:'ЛЕГЕНДАРНЫЙ'};
 function renderSkins(){
@@ -5911,7 +6140,7 @@ function showSettings(){
  const languageSelector=portal?`<div class="settings-action"><button id="languageBtn" class="btn ghost">${locale==='ru'?'🌐 ЯЗЫК: РУССКИЙ · СМЕНИТЬ НА ENGLISH':'🌐 LANGUAGE: ENGLISH · SWITCH TO РУССКИЙ'}</button></div>`:'';
  $('modalContent').innerHTML=`<div class="section-top"><div><div class="label">[ СИСТЕМА ]</div><div class="panel-title">Настройки</div></div><button id="backHome" class="btn ghost small-back">◂ НАЗАД</button></div><div class="settings-action"><button id="soundBtn" class="btn">${mute?'♪ ВКЛЮЧИТЬ ЗВУК':'♫ ВЫКЛЮЧИТЬ ЗВУК'}</button><button id="howBtn" class="btn ghost">? КАК ИГРАТЬ</button></div>${isAppleTouchDevice?'':`<div class="settings-action"><button id="fullscreenSettings" type="button" class="btn ghost">${fullscreenButtonText()}</button></div>`}${orientationPickerHTML()}${languageSelector}${mobileScaleSettingsHTML()}${audioMixerHTML()}${renderQualityControls()}${window.SwarmTelemetry?.settingsHTML?.()||''}<div class="privacy-policy-row"><a class="privacy-policy-link" id="privacyPolicyLink" href="./privacy.html" target="_blank" rel="noopener noreferrer" title="Read the Relict Swarm Privacy Policy" >${privacyTitle}</a><span>${privacyInfo}</span></div>`;
  $('backHome').onclick=menu;$('soundBtn').onclick=soundToggle;
- $('howBtn').onclick=showHow;const fullscreenSettings=$('fullscreenSettings');if(fullscreenSettings)fullscreenSettings.onclick=toggleFullscreen;bindOrientationPicker();bindAudioMixer();bindMobileScaleSettings();
+ $('howBtn').onclick=fieldGuide;const fullscreenSettings=$('fullscreenSettings');if(fullscreenSettings)fullscreenSettings.onclick=toggleFullscreen;bindOrientationPicker();bindAudioMixer();bindMobileScaleSettings();
  const languageButton=$('languageBtn');if(languageButton)languageButton.onclick=()=>{if(changeLocale(locale==='ru'?'en':'ru'))showSettings()};
 }
 let activeMetaTab='hull';
@@ -6247,8 +6476,17 @@ function balFinalize(won,giveup){
 }
 function start(options){
  const practice=options?.practice===true;
- const {mission,role,weapon}=hangarSelection(practice?null:save.loadout);
- perfReset();trainingMode=false;runId++;selectedThreat=Math.max(1,Math.min(save.threatUnlocked,selectedThreat));S={missionId:practice?null:mission.id,role:practice?null:role,threat:selectedThreat,t:0,elapsed:0,player:{x:0,y:0,hp:120+metaBonus('hull'),maxHp:120+metaBonus('hull'),speed:225*(1+metaBonus('speed'))*(practice?1:role.speed||1),rad:17,inv:1,hit:0,dx:0,dy:-1,dashCd:0,dashTime:0,regen:metaBonus('regen')},cam:{x:0,y:0},lvl:1,xp:0,xpNeed:19,playerDmg:1+metaBonus('power'),magnet:100+metaBonus('magnet'),haste:1+metaBonus('haste'),armor:metaBonus('armor'),healBonus:metaBonus('repair'),critChance:metaBonus('critChance'),critMultiplier:1.5+metaBonus('critDamage'),xpBonus:metaBonus('xp'),buffDuration:1+metaBonus('duration'),dashCooldown:3.6*(1-metaBonus('dash')),score:0,kills:0,shards:0,enemy:[],bullets:[],enemyBullets:[],pickups:[],parts:[],fx:[],floaters:[],drones:[{id:weapon,lvl:1,cd:0,hitCd:0,mods:{}}],mines:[],gravityWells:[],effects:[],chains:[],hazards:[],hybrids:[],fusionCores:0,bossOrder:shuffledBosses('boss'),synthOrder:shuffledBosses('synth'),tactics:{},tacticChoices:[],tacticFiredCount:0,tacticNaniteKills:0,tacticArmor:0,tacticShieldReady:false,tacticShieldAt:0,tacticLastNanoAt:-1000,tacticLastShrapnelAt:-1000,tacticLastChainAt:-1000,tacticLastRetaliationAt:-1000,tacticNextCryoAt:14,tacticFields:[],synthFlags:[false,false,false],powerupClock:rand(45,60),rageTimer:0,timeStopTimer:0,invulnTimer:0,magnetTimer:0,dead:false,wins:false,spawn:0,spawnCount:0,raidFlags:RAID_EVENTS.map(()=>false),upgrades:[],pendingUp:0,rerollsRemaining:1,rerollsUsed:0,bossFlags:BOSS_EVENTS.map(()=>false),bosses:[],clock:0,regenT:0};balInit();$('bossWrap').classList.add('hidden');$('wavebanner').classList.add('hidden');$('toast').classList.add('hidden');setMode('playing');toast('СИСТЕМА АКТИВИРОВАНА // СОБИРАЙ ДАННЫЕ');sfx('level',.75);for(let i=0;i<9;i++)spawnEnemy('scarab',i*TAU/9,rand(235,340));updateHUD()}
+ const {mission:selected,role,weapon}=hangarSelection(practice?null:save.loadout);
+ const mission=(practice||missionOpen(campaign(),HANGAR_MISSIONS.indexOf(selected)))?selected:HANGAR_MISSIONS[0];
+ perfReset();trainingMode=false;runId++;S={missionId:practice?null:mission.id,role:practice?null:role,threat:1,t:0,elapsed:0,player:{x:0,y:0,hp:120,maxHp:120,speed:225*(practice?1:role.speed||1),rad:17,inv:1,hit:0,dx:0,dy:-1,dashCd:0,dashTime:0,regen:0},cam:{x:0,y:0},lvl:1,xp:0,xpNeed:19,playerDmg:1,magnet:100,haste:1,armor:0,healBonus:0,critChance:0,critMultiplier:1.5,xpBonus:0,buffDuration:1,dashCooldown:3.6,score:0,kills:0,shards:0,enemy:[],bullets:[],enemyBullets:[],pickups:[],parts:[],fx:[],floaters:[],drones:[{id:weapon,lvl:1,cd:0,hitCd:0,mods:{}}],mines:[],gravityWells:[],effects:[],chains:[],hazards:[],hybrids:[],fusionCores:0,bossOrder:shuffledBosses('boss'),synthOrder:shuffledBosses('synth'),tactics:{},tacticChoices:[],tacticFiredCount:0,tacticNaniteKills:0,tacticArmor:0,tacticShieldReady:false,tacticShieldAt:0,tacticLastNanoAt:-1000,tacticLastShrapnelAt:-1000,tacticLastChainAt:-1000,tacticLastRetaliationAt:-1000,tacticNextCryoAt:14,tacticFields:[],synthFlags:[false,false,false],powerupClock:rand(45,60),rageTimer:0,timeStopTimer:0,invulnTimer:0,magnetTimer:0,dead:false,wins:false,spawn:0,spawnCount:0,raidFlags:RAID_EVENTS.map(()=>false),upgrades:[],pendingUp:0,rerollsRemaining:1,rerollsUsed:0,bossFlags:BOSS_EVENTS.map(()=>false),bosses:[],clock:0,regenT:0};
+ if(!practice)configureSortie(S,mission,weapon,campaign());
+ balInit();$('bossWrap').classList.add('hidden');$('wavebanner').classList.add('hidden');$('toast').classList.add('hidden');setMode('playing');sfx('level',.75);
+ if(!practice){
+  S.spawn=1.6;
+  for(let i=0;i<4;i++)fieldEnemy(i===0&&mission.id==='relay'?'brute':'scarab',280,i*TAU/4);
+ }
+ updateHUD();
+}
 function weaponSummary(){const owned=Object.entries(S.tactics||{}).filter(([,level])=>level>0).map(([id,level])=>{const m=TACTICS.find(a=>a.id===id);return m?'<span style="white-space:nowrap">'+m.glyph+' '+tacticLanguage(m.en,m.name)+' '+tacticLanguage('LV.','УР.')+level+'</span>':''}).filter(Boolean).join(' · ');return `<div class="line"></div><div class="label">КОНФИГУРАЦИЯ ОРУЖИЯ</div><div class="tiny" style="margin:10px 0;line-height:1.9">${S.drones.map(d=>`<b style="color:${DRONES[d.id].color}">${DRONES[d.id].name} ур. ${d.lvl}</b>: ${weaponBranches(d.id).filter(m=>wm(d,m[0])>0).map(m=>m[1]+' '+wm(d,m[0])).join(', ')||'Без модулей'}`).join('<br>')}</div>${owned?'<div class="line"></div><div class="label">'+tacticLanguage('TACTICAL MODULES','ТАКТИЧЕСКИЕ МОДУЛИ')+'</div><div class="tiny" style="line-height:1.9">'+owned+'</div>':''}`}
 // Opt-in QA sandbox: append ?qa=1. Test runs cannot grant persistent rewards.
 function qaDebugEnabled(){return window.RelicPlatform?.provider!=='playgama'&&typeof location!=='undefined'&&new URLSearchParams(location.search).get('qa')==='1';}
@@ -6331,28 +6569,13 @@ function qaWirePause(){
 function qaSyncFusions(){
  S.hybrids=S.drones.filter(d=>d.id.startsWith('fusion_')).map(d=>({id:d.id.slice(7)}));
 }
-function pause(){if(mode!=='playing')return;if(trainingMode){setMode('paused');$('modalContent').innerHTML=`<div class="label">[ ПОЛИГОН ]</div><div class="panel-title">Испытание приостановлено</div><p class="panel-desc">Изменения оружия здесь не сохраняются в обычный забег.</p>${isAppleTouchDevice?'':`<div class="button-row"><button id="fullscreenPause" type="button" class="btn ghost">${fullscreenButtonText()}</button></div>`}${orientationPickerHTML()}${mobileScalePauseHTML()}<div class="button-row"><button class="btn primary" id="resumeBtn">▶ ПРОДОЛЖИТЬ</button><button class="btn ghost" id="quitBtn">◂ BACK TO MAIN MENU</button></div>`;$('resumeBtn').onclick=resume;const fullscreenPause=$('fullscreenPause');if(fullscreenPause)fullscreenPause.onclick=toggleFullscreen;bindOrientationPicker();bindMobileScaleSettings();$('quitBtn').onclick=leaveTraining;return;}setMode('paused');$('modalContent').innerHTML=`<div class="label">[ ПАУЗА ]</div><div class="panel-title" style="margin-top:9px">Система ожидает</div><p class="panel-desc">На поле уже ${S.kills} обломков. Машины терпеливо дождутся твоего возвращения.</p>${weaponSummary()}${renderQualityControls()}${qaDebugEnabled()?qaPauseHTML():''}${isAppleTouchDevice?'':`<div class="button-row"><button id="fullscreenPause" type="button" class="btn ghost">${fullscreenButtonText()}</button></div>`}${orientationPickerHTML()}${mobileScalePauseHTML()}<div class="button-row"><button id="resumeBtn" class="btn primary">▶ ПРОДОЛЖИТЬ</button><button id="quitBtn" class="btn ghost">ЗАВЕРШИТЬ ЗАБЕГ</button></div>`;$('resumeBtn').onclick=resume;const fullscreenPause=$('fullscreenPause');if(fullscreenPause)fullscreenPause.onclick=toggleFullscreen;bindOrientationPicker();bindMobileScaleSettings();$('quitBtn').onclick=()=>finish(false,true);if(qaDebugEnabled())qaWirePause()}
+function pause(){if(mode!=='playing')return;if(S?.sortie){pauseSortie();return;}if(trainingMode){setMode('paused');$('modalContent').innerHTML=`<div class="label">[ ПОЛИГОН ]</div><div class="panel-title">Испытание приостановлено</div><p class="panel-desc">Изменения оружия здесь не сохраняются в обычный забег.</p>${isAppleTouchDevice?'':`<div class="button-row"><button id="fullscreenPause" type="button" class="btn ghost">${fullscreenButtonText()}</button></div>`}${orientationPickerHTML()}${mobileScalePauseHTML()}<div class="button-row"><button class="btn primary" id="resumeBtn">▶ ПРОДОЛЖИТЬ</button><button class="btn ghost" id="quitBtn">◂ BACK TO MAIN MENU</button></div>`;$('resumeBtn').onclick=resume;const fullscreenPause=$('fullscreenPause');if(fullscreenPause)fullscreenPause.onclick=toggleFullscreen;bindOrientationPicker();bindMobileScaleSettings();$('quitBtn').onclick=leaveTraining;return;}setMode('paused');$('modalContent').innerHTML=`<div class="label">[ ПАУЗА ]</div><div class="panel-title" style="margin-top:9px">Система ожидает</div><p class="panel-desc">На поле уже ${S.kills} обломков. Машины терпеливо дождутся твоего возвращения.</p>${weaponSummary()}${renderQualityControls()}${qaDebugEnabled()?qaPauseHTML():''}${isAppleTouchDevice?'':`<div class="button-row"><button id="fullscreenPause" type="button" class="btn ghost">${fullscreenButtonText()}</button></div>`}${orientationPickerHTML()}${mobileScalePauseHTML()}<div class="button-row"><button id="resumeBtn" class="btn primary">▶ ПРОДОЛЖИТЬ</button><button id="quitBtn" class="btn ghost">ЗАВЕРШИТЬ ЗАБЕГ</button></div>`;$('resumeBtn').onclick=resume;const fullscreenPause=$('fullscreenPause');if(fullscreenPause)fullscreenPause.onclick=toggleFullscreen;bindOrientationPicker();bindMobileScaleSettings();$('quitBtn').onclick=()=>finish(false,true);if(qaDebugEnabled())qaWirePause()}
 function resume(){if(mode!=='paused')return;setMode('playing');last=performance.now()}
 function toast(v,time=2.8){$('toast').textContent=v;$('toast').classList.remove('hidden');showToastUntil=(S?.t||0)+time}
 function banner(v,time=4.5){$('wavebanner').textContent=v;$('wavebanner').classList.remove('hidden');showBannerUntil=S.t+time;/* Баннер и toast показываются независимо: не дублируем одно событие. */if(/БОСС|УГРОЗ|ПРОРЫВ|ПЕРЕХВАТ|ОСАДА|ВТОРАЯ ФАЗА/.test(v))sfx('warning');else clickSound(360,.16,'triangle',.023)}
 function finish(won=false,giveup=false){
  if(!S||S.dead)return;S.dead=true;S.wins=won;if(!S.qaModified)balFinalize(won,giveup);
- const modifier=THREAT_MODES[(S.threat||1)-1],rankedScore=Math.round(S.score*modifier.score*(1+metaBonus('score'))),earned=Math.round((S.shards+Math.floor(S.score/260)+(won?95:0))*modifier.reward*(1+metaBonus('shards')));
- if(!S.qaModified){save.shards+=earned;save.runs++;}if(won&&!S.qaModified){save.wins++;save.threatUnlocked=Math.min(5,Math.max(save.threatUnlocked,(S.threat||1)+1));}
- if(!S.qaModified)save.best=Math.max(save.best,rankedScore);
- const record={score:rankedScore,baseScore:S.score,seconds:Math.round(S.t),kills:S.kills,level:S.lvl,threat:S.threat||1,win:!!won,fusions:S.hybrids.map(h=>h.id),weapons:S.drones.map(d=>d.id),timestamp:Date.now()};
- if(!S.qaModified){save.records=[...(save.records||[]),record].sort((a,b)=>b.score-a.score||b.seconds-a.seconds).slice(0,20);persist();}
- $('bossWrap').classList.add('hidden');
- const results=`<div class="label">${won?'ПРОТОКОЛ ВЫПОЛНЕН':'СИГНАЛ ПОТЕРЯН'}</div><div class="panel-title" style="margin-top:8px">${won?'Омега уничтожена':'Корпус выведен из строя'}</div><div class="result-badge">${won?'✦ ПОБЕДА':'✕ '+(giveup?'ЗАБЕГ ПРЕРВАН':'ПОРАЖЕНИЕ')}</div><p class="panel-desc">${won?'Угроза отражена. Открыт следующий протокол сложности.':'Запись сохранена в локальной истории. Усиль билд и попробуй снова.'}</p><div class="stats-three"><div class="statbox"><b>${formatTime(S.t)}</b><span>ВЫЖИВАНИЕ</span></div><div class="statbox"><b>${S.kills}</b><span>УБИЙСТВА</span></div><div class="statbox"><b>${rankedScore.toLocaleString('ru')}</b><span>СЧЁТ ×${modifier.score}</span></div></div><div class="stats-three"><div class="statbox"><b>${S.lvl}</b><span>УРОВЕНЬ</span></div><div class="statbox"><b>${S.drones.length} / ${S.hybrids.length}</b><span>ОРУЖИЕ / СИНТЕЗ</span></div><div class="statbox"><b>✧ ${earned}</b><span>КРИСТАЛЛЫ ×${modifier.reward}</span></div></div><p class="tiny">Угроза: ${modifier.name} · Результат сохранён.</p><div class="button-row"><button id="againBtn" class="btn primary">↻ ЕЩЁ ОДИН ЗАБЕГ</button><button id="hangarBtn" class="btn ghost">◈ АНГАР</button></div>`;
- function reveal(){
-  setMode('end');
-  $('modalContent').innerHTML=results;
-  $('againBtn').onclick=start;$('hangarBtn').onclick=typeof showPlayMenu==='function'?showPlayMenu:menu;sfx(won?'win':'lose');window.RelicPlatform?.showInterstitial?.();
- }
- if(won||giveup){reveal();return}
- for(const id of ['toast','wavebanner'])$(id).classList.add('hidden');
- S.defeatScene={time:0,reveal,exploded:false};
- setMode('dying');
+ finishSortie(won,giveup);
 }
 function advanceDefeat(dt){
  const scene=S?.defeatScene;
@@ -6369,12 +6592,39 @@ function advanceDefeat(dt){
  }
 }
 function formatTime(t){let s=Math.max(0,Math.ceil(t)),m=Math.floor(s/60);return `${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+
+function finishSortie(won,giveup){
+ const t=trBase,c=campaign(),q=S.sortie;
+ bankSortie(S,c,won);
+ const reward=won&&!S.qaModified?10+5*HANGAR_MISSIONS.indexOf(q.mission):0;
+ if(!S.qaModified){
+  save.shards+=reward;save.runs++;if(won)save.wins++;
+  if(won&&save.loadout)save.loadout.mission=HANGAR_MISSIONS[Math.min(2,c.cleared)].id;
+  persist();
+ }
+ for(const id of ['bossWrap','toast','wavebanner'])$(id).classList.add('hidden');
+ function reveal(){
+  setMode('end');
+  const [action,go]=nextAction(c);
+  const title=won?t('Evacuation complete','Эвакуация завершена'):giveup?t('Mission aborted','Миссия прервана'):t('Hull destroyed','Корабль уничтожен');
+  $('modalContent').innerHTML=`<section class="ops result"><header><h2>${missionTitle(q.mission)}</h2><span>${formatTime(S.t)}</span></header>
+   <div class="sheet"><small>${S.kills} × ${t('ENEMIES DESTROYED','ВРАГОВ УНИЧТОЖЕНО')}</small><h1>${title}</h1>
+   <p>${won?t('Cargo secured','Добыча доставлена'):t('Cargo lost. Your equipped modules are safe.','Добыча потеряна. Установленные модули сохранены.')}</p>
+   <div class="cargo">${stock(q)} ${reward?' · ✧ +'+reward:''}</div>
+   <div class="tool-row"><button id="againBtn" class="launch">${won?action:t('Retry','Повторить')} →</button>
+   <button id="hangarBtn">${t('Base','База')}</button></div></div></section>`;
+  $('againBtn').onclick=won?go:start;$('hangarBtn').onclick=menu;sfx(won?'win':'lose');
+  window.RelicPlatform?.showInterstitial?.();
+ }
+ if(giveup||won){reveal();return}
+ S.defeatScene={time:0,reveal,exploded:false};setMode('dying');
+}
 function dash(){if(!S||mode!=='playing'||S.player.dashCd>0)return;let p=S.player,dir=getInput();let m=hypot(dir.x,dir.y);if(Math.abs(dir.x)+Math.abs(dir.y)<.15){dir.x=p.dx;dir.y=p.dy;m=hypot(dir.x,dir.y)}p.dx=dir.x/m;p.dy=dir.y/m;p.dashCd=S.dashCooldown||3.6;S.tacticDashIntercepted=false;p.dashTime=.2;p.inv=Math.max(p.inv,.32);burst(p.x,p.y,equippedSkin().core,22,180);S.fx.push({type:'ring',x:p.x,y:p.y,r:28,life:.34,max:.34,col:equippedSkin().core});sfx('dash')}
 function getInput(){let x=(input('KeyD')||input('ArrowRight')?1:0)-(input('KeyA')||input('ArrowLeft')?1:0)+joy.x,y=(input('KeyS')||input('ArrowDown')?1:0)-(input('KeyW')||input('ArrowUp')?1:0)+joy.y,m=Math.max(1,Math.hypot(x,y));return {x:x/m,y:y/m}}
 function getDronePos(d,i){if(['saw','fusion_thermal','fusion_tesla','fusion_frostblade','fusion_magnetblade'].includes(d.id))return sawPositions(d,i)[0];const a=S.t*.6+i*TAU/S.drones.length-Math.PI/2,r=57+(i%2)*15;return {x:S.player.x+Math.cos(a)*r,y:S.player.y+Math.sin(a)*r,a}}
-function spawnEnemy(id,a=null,dis=null,encounter=null){if(S.enemy.length>170&&!id.startsWith('boss')&&!id.startsWith('synth')&&id!=='omega'){if(bal&&!trainingMode)bal.totals.spawnBlocked++;return;}let p=S.player,ang=a??rand(0,TAU),d=dis??Math.max(360,Math.min(670,Math.max(W,H)*.55+90)),sp=ENEMY[id],factor=1+S.t/150+Math.max(0,S.lvl-18)*.012,elite=id.startsWith('boss')||id.startsWith('synth')||id==='omega';let x=clamp(p.x+Math.cos(ang)*d,-1760,1760),y=clamp(p.y+Math.sin(ang)*d,-1760,1760);const threat=THREAT_MODES[(S.threat||1)-1];const balanceId=encounter&&id!=='omega'?(encounter.kind==='synth'?SYNTH_EVENTS[encounter.slot]?.id:BOSS_EVENTS[encounter.slot]?.id):id;
+function spawnEnemy(id,a=null,dis=null,encounter=null){if(S.enemy.length>170&&!id.startsWith('boss')&&!id.startsWith('synth')&&id!=='omega'){if(bal&&!trainingMode)bal.totals.spawnBlocked++;return;}let p=S.player,ang=a??rand(0,TAU),d=dis??Math.max(360,Math.min(670,Math.max(W,H)*.55+90)),sp=ENEMY[id],factor=1+S.t/150+Math.max(0,S.lvl-18)*.012,elite=id.startsWith('boss')||id.startsWith('synth')||id==='omega';let x=clamp(p.x+Math.cos(ang)*d,-1760,1760),y=clamp(p.y+Math.sin(ang)*d,-1760,1760);const balanceId=encounter&&id!=='omega'?(encounter.kind==='synth'?SYNTH_EVENTS[encounter.slot]?.id:BOSS_EVENTS[encounter.slot]?.id):id;
 const stats=ENEMY[balanceId]||sp;
-let hp=(encounter&&id!=='omega'?stats.hp:sp.hp)*(elite?(1+Math.max(0,S.t-180)/390):factor*1.14)*threat.hp;const obj={id,x,y,vx:0,vy:0,hp,maxHp:hp,r:sp.rad,spd:sp.spd*(1+Math.min(.3,S.t/1600))*threat.speed,dmg:stats.dmg*(elite?1:1+S.t/580)*threat.damage,bossBalanceId:balanceId,t:rand(0,4),hit:0,shock:0,marked:0,attack:rand(.5,1.6),fire:rand(1,3),charge:0,slow:0,stun:0,burn:0,phase:0,special:elite?rand(1.6,3.5):0,summoned:false,seed:rand(0,500),elite,value:stats.value,rewardXp:stats.xp};if(!elite&&S.t>135&&Math.random()<Math.min(.21,.035+S.t/4800+(S.threat-1)*.023)){
+let hp=(encounter&&id!=='omega'?stats.hp:sp.hp)*(elite?(1+Math.max(0,S.t-180)/390):factor*1.14);const obj={id,x,y,vx:0,vy:0,hp,maxHp:hp,r:sp.rad,spd:sp.spd*(1+Math.min(.3,S.t/1600)),dmg:stats.dmg*(elite?1:1+S.t/580),bossBalanceId:balanceId,t:rand(0,4),hit:0,shock:0,marked:0,attack:rand(.5,1.6),fire:rand(1,3),charge:0,slow:0,stun:0,burn:0,phase:0,special:elite?rand(1.6,3.5):0,summoned:false,seed:rand(0,500),elite,value:stats.value,rewardXp:stats.xp};if(!elite&&S.t>135&&Math.random()<Math.min(.21,.035+S.t/4800)){
  obj.champion=true;obj.hp*=3.2;obj.maxHp=obj.hp;obj.spd*=1.10;obj.dmg*=1.65;obj.r*=1.19;obj.value*=3;
  }S.enemy.push(obj);balSpawn(obj);if(elite){S.bosses.push(obj);banner('⚠ '+sp.name+' // ВЫСОКАЯ УГРОЗА',5);$('bossWrap').classList.remove('hidden')}return obj}
 function burst(x,y,col,n=11,power=100){if(!S)return;for(let i=0;i<n&&S.parts.length<650;i++){let a=rand(0,TAU),v=rand(power*.15,power),life=rand(.25,.75);S.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life,max:life,size:rand(1.5,4),col})}}
@@ -6382,11 +6632,13 @@ function floatNum(x,y,val,col){if(S.floaters.length>70)S.floaters.shift();S.floa
 function heal(n){let p=S.player;p.hp=Math.min(p.maxHp,p.hp+n*(1+(S.healBonus||0)))}
 function spawnPowerup(x=null,y=null,type=null){if(!S)return;const types=['magnet','rage','invuln','heal','timeStop'],choice=type||types[Math.floor(Math.random()*types.length)];
  const a=rand(0,TAU),r=rand(125,240),px=x??S.player.x+Math.cos(a)*r,py=y??S.player.y+Math.sin(a)*r;
- S.pickups.push({x:clamp(px,-1750,1750),y:clamp(py,-1750,1750),xp:38,r:14,life:28,type:choice});}
+ const drop={x:clamp(px,-1750,1750),y:clamp(py,-1750,1750),xp:38,r:14,life:28,type:choice};
+ if(S.sortie)containInSector(drop,S.sortie.mission,42);
+ S.pickups.push(drop);}
 function applyPowerup(o){
  switch(o.type){
  case 'core':S.fusionCores++;banner('◈ ЯДРО СИНТЕЗА ПОДОБРАНО!',4);break;
- case 'magnet':S.magnetTimer=4.5*(S.buffDuration||1);toast('◎ МАГНИТ: ВЕСЬ ОПЫТ НА КАРТЕ!',3);break;
+ case 'magnet':S.magnetTimer=4.5*(S.buffDuration||1);toast(tacticLanguage('Magnet · collecting supplies','Магнит · сбор материалов'),3);break;
  case 'rage':S.rageTimer=13*(S.buffDuration||1);toast('ϟ ЯРОСТЬ: УРОН ×2.1 И +45% СКОРОСТИ АТАК НА 13 СЕКУНД',3);break;
  case 'timeStop':S.timeStopTimer=4.5*(S.buffDuration||1);toast('❄ ОСТАНОВКА ВРЕМЕНИ: ВРАГИ И ИХ СНАРЯДЫ ЗАМЕРЛИ',3.3);break;
  case 'invuln':S.invulnTimer=8*(S.buffDuration||1);S.player.inv=Math.max(S.player.inv,S.invulnTimer);toast('⬡ НЕУЯЗВИМОСТЬ: 8 СЕКУНД',3);break;
@@ -6431,10 +6683,10 @@ function hurtEnemy(e,n,opts={}){if(e.hp<=0||!Number.isFinite(n))return;
   e.displayDamage=(e.displayDamage||0)+n;
   if(S.t-(e.lastDamageDisplay||-1)>=.22){floatNum(e.x+rand(-5,5),e.y-25,e.displayDamage,'#ffebae');e.lastDamageDisplay=S.t;e.displayDamage=0;}
  }else if(n>8&&Math.random()<.38)floatNum(e.x+rand(-8,8),e.y-25,n,(critical||opts.crit)?AMBER:'#dbffff');if(e.hp<=0)killEnemy(e)}
-function killEnemy(e){if(e.hp>0)return;if(typeof relictFreezeEnd==='function')relictFreezeEnd(e);if(trainingMode){S.kills++;burst(e.x,e.y,ENEMY[e.id].col,12,100);return;}const z=ENEMY[e.id];S.kills++;tacticOnEnemyDeath(e);balKill(e);if(!e.elite&&Math.random()<.13)sfx('kill',.65);S.score+=(e.value??z.value);burst(e.x,e.y,z.col,e.elite?55:10,e.elite?260:110);S.fx.push({type:'ring',x:e.x,y:e.y,r:e.r,life:.4,max:.4,col:z.col});S.pickups.push({x:e.x+rand(-6,6),y:e.y+rand(-6,6),xp:e.rewardXp??z.xp,r:7,life:30,type:'xp'});if(Math.random()<(e.elite?1:e.champion?.35:.025)){S.pickups.push({x:e.x+rand(-10,10),y:e.y+rand(-10,10),xp:e.elite?28:1,r:9,life:30,type:'shard'})}if(Math.random()<.007){S.pickups.push({x:e.x,y:e.y+12,xp:32,r:8,life:40,type:'heal'})}if(e.champion&&Math.random()<.065)spawnPowerup(e.x,e.y);if(e.id==='hive'){for(let i=0;i<2;i++)spawnEnemyNear('scarab',e.x,e.y)}if(e.elite){sfx('heavyExplosion',1,true);sfx('bossDown');S.bosses=S.bosses.filter(z=>z!==e);S.lastBossDefeatAt=S.t;$('bossWrap').classList.toggle('hidden',S.bosses.length===0);if(e.id==='omega'){finish(true);return}if(e.id.startsWith('synth')){S.pickups.push({x:e.x,y:e.y,xp:1,r:17,life:120,type:'core'});burst(e.x,e.y,AMBER,65,290);banner('◈ БОСС ПАЛ! ПОДБЕРИ ЯДРО СИНТЕЗА!',5)}else {banner('✦ БОСС ПОВЕРЖЕН!',2.8);if(e.id!=='omega')showTacticChoices();}}if(Math.random()<.10)clickSound(100+Math.random()*90,.07,'triangle',.012)}
+function killEnemy(e){if(e.hp>0)return;if(typeof relictFreezeEnd==='function')relictFreezeEnd(e);if(trainingMode){S.kills++;burst(e.x,e.y,ENEMY[e.id].col,12,100);return;}const z=ENEMY[e.id];S.kills++;tacticOnEnemyDeath(e);balKill(e);if(!e.elite&&Math.random()<.13)sfx('kill',.65);S.score+=(e.value??z.value);burst(e.x,e.y,z.col,e.elite?55:10,e.elite?260:110);S.fx.push({type:'ring',x:e.x,y:e.y,r:e.r,life:.4,max:.4,col:z.col});if(S.sortie){missionKill(e);return}S.pickups.push({x:e.x+rand(-6,6),y:e.y+rand(-6,6),xp:e.rewardXp??z.xp,r:7,life:30,type:'xp'});if(Math.random()<(e.elite?1:e.champion?.35:.025)){S.pickups.push({x:e.x+rand(-10,10),y:e.y+rand(-10,10),xp:e.elite?28:1,r:9,life:30,type:'shard'})}if(Math.random()<.007){S.pickups.push({x:e.x,y:e.y+12,xp:32,r:8,life:40,type:'heal'})}if(e.champion&&Math.random()<.065)spawnPowerup(e.x,e.y);if(e.id==='hive'){for(let i=0;i<2;i++)spawnEnemyNear('scarab',e.x,e.y)}if(e.elite){sfx('heavyExplosion',1,true);sfx('bossDown');S.bosses=S.bosses.filter(z=>z!==e);S.lastBossDefeatAt=S.t;$('bossWrap').classList.toggle('hidden',S.bosses.length===0);if(e.id==='omega'){finish(true);return}if(e.id.startsWith('synth')){S.pickups.push({x:e.x,y:e.y,xp:1,r:17,life:120,type:'core'});burst(e.x,e.y,AMBER,65,290);banner('◈ БОСС ПАЛ! ПОДБЕРИ ЯДРО СИНТЕЗА!',5)}else {banner('✦ БОСС ПОВЕРЖЕН!',2.8);if(e.id!=='omega')showTacticChoices();}}if(Math.random()<.10)clickSound(100+Math.random()*90,.07,'triangle',.012)}
 function spawnEnemyNear(id,x,y){const e=spawnEnemy(id,rand(0,TAU),280);if(e){e.x=x+rand(-22,22);e.y=y+rand(-22,22)}}
 function hitPlayer(dmg,x,y){if(trainingMode)return;const p=S.player;if(p.inv>0||S.dead)return;if(tacticAbsorbHit())return;dmg=Math.max(0,dmg*(1-(S.armor||0)));const absorbed=Math.min(dmg,S.tacticArmor||0);S.tacticArmor=Math.max(0,(S.tacticArmor||0)-absorbed);dmg-=absorbed;if(dmg<=0)return;balPlayerHit(Math.min(p.hp,dmg));p.hp-=dmg;p.inv=.62;p.hit=.32;shake=Math.max(shake,7);burst(p.x,p.y,RED,18,160);floatNum(p.x,p.y-35,dmg,RED);sfx('damage');tacticPlayerDamaged();if(p.hp<=0){p.hp=0;finish(false)}}
-function gainXP(n){if(trainingMode)return;S.xp+=n*(1+(S.xpBonus||0));while(S.xp>=S.xpNeed){S.xp-=S.xpNeed;S.lvl++;S.xpNeed=Math.floor(17+S.lvl*11+Math.pow(S.lvl,1.26)*2.8);S.pendingUp++;heal(4)}if(S.pendingUp>0&&mode==='playing')showUpgrades()}
+function gainXP(n){if(trainingMode||S.sortie)return;S.xp+=n*(1+(S.xpBonus||0));while(S.xp>=S.xpNeed){S.xp-=S.xpNeed;S.lvl++;S.xpNeed=Math.floor(17+S.lvl*11+Math.pow(S.lvl,1.26)*2.8);S.pendingUp++;heal(4)}if(S.pendingUp>0&&mode==='playing')showUpgrades()}
 function eligibleHybrids(){return eligibleFusionIds(S,HYBRIDS);}
 function rarityRoll(){
  // Keep the original 60/27/10/3 distribution when no research has been purchased.
@@ -6796,7 +7048,7 @@ function forgeReadiness(id){const h=HYBRIDS[id],a=S.drones.find(d=>d.id===h.a),b
  if(S.fusionCores<1)return 'Нужно ядро особого босса синтеза';
  if(S.hybrids.length>=3)return 'Предел: 3 синтеза за забег';
  return '✦ ГОТОВО К ПРЕОБРАЗОВАНИЮ';}
-function openForge(){if(trainingMode){renderTrainingPanel(true);return;}if(!S||mode!=='playing')return;setMode('forge');const ready=eligibleHybrids();$('modalContent').innerHTML=`<div class="label">◈ ПРОТОКОЛ СИНТЕЗА</div><div class="panel-title">ДВА ОРУЖИЯ → ОДНО НОВОЕ</div><p class="panel-desc">Ядра: <b style="color:#ffcb71">◈ ${S.fusionCores}</b>. Уровень оружия не важен: даже оружия 1-го уровня подходят. За камень победи и подбери добычу Хранителя ядра (≈4:25), Кузнеца хаоса (≈9:10) или Сбоя реактора (≈12:45). Синтез <b>уничтожит два исходных оружия</b> и создаст одно уникальное с новой механикой и последующей бесконечной прокачкой.</p><div class="label">${ready.length} РЕЦЕПТОВ ДОСТУПНО · ${Object.keys(HYBRIDS).length} ВСЕГО</div><div class="forge-filter"><label for="recipeFilter">ФИЛЬТР</label><select id="recipeFilter"><option value="all">Все 25 рецептов</option><option value="ready">Только доступные</option>${BASE_WEAPONS.map(id=>`<option value="${id}">${DRONES[id].name}</option>`).join('')}</select><button type="button" id="allRecipes">СБРОСИТЬ</button></div><div class="forge-grid">${Object.entries(HYBRIDS).sort(([id1],[id2])=>Number(ready.includes(id2))-Number(ready.includes(id1))).map(([id,h])=>{const ok=ready.includes(id),done=S.hybrids.some(z=>z.id===id);return `<${ok?'button type="button"':'div'} data-a="${h.a}" data-b="${h.b}" data-ready="${ok}" class="forge-card ${done?'is-done':ok?'is-ready':'is-locked'}" ${ok?`data-forge="${id}"`:''}><b style="color:${h.color}">${h.glyph} ${h.name}</b><small>${DRONES[h.a].name} + ${DRONES[h.b].name}</small><p>${h.desc}</p><small>${forgeReadiness(id)}</small></${ok?'button':'div'}>`}).join('')}</div><button class="btn primary" id="backForge">◂ НАЗАД В БОЙ</button>`;$('modalContent').querySelectorAll('[data-forge]').forEach(el=>el.onclick=()=>forgeHybrid(el.dataset.forge));$('backForge').onclick=()=>{setMode('playing');last=performance.now()};const applyRecipeFilter=()=>{const val=$('recipeFilter').value;for(const el of $('modalContent').querySelectorAll('.forge-card'))el.hidden=val==='all'?false:val==='ready'?el.dataset.ready!=='true':(el.dataset.a!==val&&el.dataset.b!==val)};$('recipeFilter').onchange=applyRecipeFilter;$('allRecipes').onclick=()=>{$('recipeFilter').value='all';applyRecipeFilter()};}
+function openForge(){if(S?.sortie)return;if(trainingMode){renderTrainingPanel(true);return;}if(!S||mode!=='playing')return;setMode('forge');const ready=eligibleHybrids();$('modalContent').innerHTML=`<div class="label">◈ ПРОТОКОЛ СИНТЕЗА</div><div class="panel-title">ДВА ОРУЖИЯ → ОДНО НОВОЕ</div><p class="panel-desc">Ядра: <b style="color:#ffcb71">◈ ${S.fusionCores}</b>. Уровень оружия не важен: даже оружия 1-го уровня подходят. За камень победи и подбери добычу Хранителя ядра (≈4:25), Кузнеца хаоса (≈9:10) или Сбоя реактора (≈12:45). Синтез <b>уничтожит два исходных оружия</b> и создаст одно уникальное с новой механикой и последующей бесконечной прокачкой.</p><div class="label">${ready.length} РЕЦЕПТОВ ДОСТУПНО · ${Object.keys(HYBRIDS).length} ВСЕГО</div><div class="forge-filter"><label for="recipeFilter">ФИЛЬТР</label><select id="recipeFilter"><option value="all">Все 25 рецептов</option><option value="ready">Только доступные</option>${BASE_WEAPONS.map(id=>`<option value="${id}">${DRONES[id].name}</option>`).join('')}</select><button type="button" id="allRecipes">СБРОСИТЬ</button></div><div class="forge-grid">${Object.entries(HYBRIDS).sort(([id1],[id2])=>Number(ready.includes(id2))-Number(ready.includes(id1))).map(([id,h])=>{const ok=ready.includes(id),done=S.hybrids.some(z=>z.id===id);return `<${ok?'button type="button"':'div'} data-a="${h.a}" data-b="${h.b}" data-ready="${ok}" class="forge-card ${done?'is-done':ok?'is-ready':'is-locked'}" ${ok?`data-forge="${id}"`:''}><b style="color:${h.color}">${h.glyph} ${h.name}</b><small>${DRONES[h.a].name} + ${DRONES[h.b].name}</small><p>${h.desc}</p><small>${forgeReadiness(id)}</small></${ok?'button':'div'}>`}).join('')}</div><button class="btn primary" id="backForge">◂ НАЗАД В БОЙ</button>`;$('modalContent').querySelectorAll('[data-forge]').forEach(el=>el.onclick=()=>forgeHybrid(el.dataset.forge));$('backForge').onclick=()=>{setMode('playing');last=performance.now()};const applyRecipeFilter=()=>{const val=$('recipeFilter').value;for(const el of $('modalContent').querySelectorAll('.forge-card'))el.hidden=val==='all'?false:val==='ready'?el.dataset.ready!=='true':(el.dataset.a!==val&&el.dataset.b!==val)};$('recipeFilter').onchange=applyRecipeFilter;$('allRecipes').onclick=()=>{$('recipeFilter').value='all';applyRecipeFilter()};}
 function forgeHybrid(id){if(mode!=='forge'||!eligibleHybrids().includes(id))return;const h=HYBRIDS[id],a=S.drones.find(d=>d.id===h.a),b=S.drones.find(d=>d.id===h.b);
  const newWeapon=createFusionWeapon(id,a,b,weaponBranches('fusion_'+id));
  S.drones=S.drones.filter(d=>d!==a&&d!==b);
@@ -7686,12 +7938,14 @@ function updateDrops(dt){
  let p=S.player;
  for(const o of S.pickups){
   o.life-=dt;const dx=p.x-o.x,dy=p.y-o.y,di=hypot(dx,dy);
-  const drawn=S.magnetTimer>0&&o.type==='xp',reach=drawn?10000:S.magnet;
+  const drawn=S.magnetTimer>0&&['xp','scrap','cell'].includes(o.type),reach=drawn?10000:S.magnet;
   if(di<reach){const m=drawn?1:Math.max(0,1-di/reach);const sp=drawn?1600:170+800*m;
    o.x+=dx/di*Math.min(di/dt,sp)*dt;o.y+=dy/di*Math.min(di/dt,sp)*dt;
   }
   if(di<22){o.life=-1;
-   if(o.type==='xp'){gainXP(o.xp);if(Math.random()<.07)clickSound(760,.035,'triangle',.012)}
+   if(o.type==='scrap'||o.type==='cell'){
+    S.sortie[o.type]++;clickSound(o.type==='cell'?990:660,.06,'sine',.04);
+   }else if(o.type==='xp'){gainXP(o.xp);if(Math.random()<.07)clickSound(760,.035,'triangle',.012)}
    else if(o.type==='shard'){S.shards+=o.xp;clickSound(1090,.13,'sine',.045)}
    else applyPowerup(o);
    burst(o.x,o.y,o.type==='xp'?TEAL:o.type==='shard'?AMBER:'#80fdab',3,45);
@@ -7717,37 +7971,104 @@ function executeRaid(evt){
  }
  banner('⚠ '+evt.name+' // ПРИОРИТЕТ ЦЕЛЕЙ!',3.4);sfx('warning',.6);
 }
-function update(dt){if(!S)return;if(trainingMode){updateTraining(dt);return;}S.t+=dt;const freezeActive=S.timeStopTimer>0;S.timeStopTimer=Math.max(0,S.timeStopTimer-dt);S.spawn-=freezeActive?0:dt;S.rageTimer=Math.max(0,S.rageTimer-dt);S.invulnTimer=Math.max(0,S.invulnTimer-dt);S.magnetTimer=Math.max(0,S.magnetTimer-dt);S.powerupClock-=dt;if(S.powerupClock<=0){spawnPowerup();S.powerupClock=rand(60,85)}S.player.inv=Math.max(0,S.player.inv-dt);S.player.hit=Math.max(0,S.player.hit-dt);S.player.dashCd=Math.max(0,S.player.dashCd-dt);const wasDashing=S.player.dashTime>0;S.player.dashTime=Math.max(0,S.player.dashTime-dt);let p=S.player,inp=getInput(),mag=hypot(inp.x,inp.y);p.moving=Math.abs(inp.x)+Math.abs(inp.y)>.12;if(p.moving){p.dx=inp.x/mag;p.dy=inp.y/mag}if(p.dashTime>0){p.x+=p.dx*900*dt;p.y+=p.dy*900*dt;if(Math.random()<dt*90)burst(p.x,p.y,TEAL,1,40)}else{p.x+=inp.x*p.speed*dt;p.y+=inp.y*p.speed*dt}p.x=clamp(p.x,-1740,1740);p.y=clamp(p.y,-1740,1740);if(wasDashing&&p.dashTime===0)tacticAfterDash();tacticUpdate(dt);
+function update(dt){if(!S)return;if(trainingMode){updateTraining(dt);return;}S.t+=dt;const freezeActive=S.timeStopTimer>0;S.timeStopTimer=Math.max(0,S.timeStopTimer-dt);S.spawn-=freezeActive?0:dt;S.rageTimer=Math.max(0,S.rageTimer-dt);S.invulnTimer=Math.max(0,S.invulnTimer-dt);S.magnetTimer=Math.max(0,S.magnetTimer-dt);S.powerupClock-=dt;if(S.powerupClock<=0){spawnPowerup();S.powerupClock=rand(60,85)}S.player.inv=Math.max(0,S.player.inv-dt);S.player.hit=Math.max(0,S.player.hit-dt);S.player.dashCd=Math.max(0,S.player.dashCd-dt);const wasDashing=S.player.dashTime>0;S.player.dashTime=Math.max(0,S.player.dashTime-dt);let p=S.player,inp=getInput(),mag=hypot(inp.x,inp.y);p.moving=Math.abs(inp.x)+Math.abs(inp.y)>.12;if(p.moving){p.dx=inp.x/mag;p.dy=inp.y/mag}if(p.dashTime>0){p.x+=p.dx*900*dt;p.y+=p.dy*900*dt;if(Math.random()<dt*90)burst(p.x,p.y,TEAL,1,40)}else{p.x+=inp.x*p.speed*dt;p.y+=inp.y*p.speed*dt}containInSector(p,S.sortie.mission,34);if(wasDashing&&p.dashTime===0)tacticAfterDash();tacticUpdate(dt);
  if(S.player.regen){S.player.hp=Math.min(S.player.maxHp,S.player.hp+S.player.regen*dt)}
  S.cam.x=lerp(S.cam.x,p.x,Math.min(1,dt*5));S.cam.y=lerp(S.cam.y,p.y,Math.min(1,dt*5));
-  const phase=Math.min(4,Math.floor(S.t/180));
-  const bossPressure=S.bosses.some(b=>b.hp>0);const diff=Math.max(.29,1.12-S.t/1400-(S.threat-1)*.055)*(bossPressure?1.25:1);
-  if(!freezeActive&&S.spawn<=0){
-   const n=Math.max(1,1+(S.t>75?1:0)+(S.t>240?1:0)+(S.t>460?1:0)+(S.t>690?1:0)+(S.threat>=4?1:0)-(bossPressure?1:0));
-   const pool=['scarab','scarab','hunter'];
-   if(S.t>55)pool.push('brute','sentry');
-   if(S.t>160)pool.push('hive','phantom','sentry','hunter');
-   if(S.t>400)pool.push('phantom','brute','sentry','hive');
-   if(S.t>650)pool.push('hunter','phantom','brute','sentry','hive');
-   for(let i=0;i<n;i++)spawnEnemy(pool[Math.floor(Math.random()*pool.length)]);
-   S.spawn=diff*.86*rand(.78,1.24);S.spawnCount++;
-  }
-  if(!freezeActive)RAID_EVENTS.forEach((event,i)=>{if(S.t>=event.t&&!S.raidFlags[i]){S.raidFlags[i]=true;executeRaid(event);}});
-   // Never stack scheduled bosses. Old encounters finish first, followed by a short respite.
-   const scheduled=[...BOSS_EVENTS.map((event,i)=>({...event,kind:'boss',i})),...SYNTH_EVENTS.map((event,i)=>({...event,kind:'synth',i}))].sort((a,b)=>a.t-b.t);
-   if(!freezeActive&&!S.bosses.some(b=>b.hp>0) && S.t-(S.lastBossDefeatAt??-1000)>=10){
-    const next=scheduled.find(e=>S.t>=e.t&&!(e.kind==='boss'?S.bossFlags[e.i]:S.synthFlags[e.i]));
-    if(next){if(next.kind==='boss')S.bossFlags[next.i]=true;else S.synthFlags[next.i]=true;
-     const id=next.kind==='synth'?S.synthOrder[next.i]:next.id==='omega'?'omega':S.bossOrder[next.i];
-     spawnEnemy(id,null,null,{kind:next.kind,slot:next.i});
-     if(next.kind==='synth')banner('◈ БОСС СИНТЕЗА: '+ENEMY[id].name,4);
-     if(id==='omega')toast('ОМЕГА ПРИБЫЛА: УНИЧТОЖЬ ЕЁ, ЧТОБЫ ЗАВЕРШИТЬ ЗАБЕГ',6);
-    }
-   }
- droneUpdate(dt);updateHybridCombat(dt);updateAreaWeapons(dt);updateProjectiles(dt);if(mode!=='playing')return;if(!freezeActive)updateEnemies(dt);if(mode!=='playing')return;if(!freezeActive)updateHazards(dt);if(mode!=='playing')return;updateDrops(dt);if(mode!=='playing')return;balTick(dt);
+ if(!freezeActive)missionWaves();
+ droneUpdate(dt);updateAreaWeapons(dt);updateProjectiles(dt);if(mode!=='playing')return;if(!freezeActive)updateEnemies(dt);if(mode!=='playing')return;if(!freezeActive)updateHazards(dt);if(mode!=='playing')return;updateDrops(dt);updateMission(dt);if(mode!=='playing')return;balTick(dt);
  shake=Math.max(0,shake-dt*26);if(S.t>showToastUntil)$('toast').classList.add('hidden');if(S.t>showBannerUntil)$('wavebanner').classList.add('hidden');if(S.bosses.length){const b=S.bosses[S.bosses.length-1];$('bossWrap').classList.remove('hidden');const bossPct=clamp(100*b.hp/Math.max(1,b.maxHp),0,100);$('bossName').textContent=ENEMY[b.id].name+' · '+Math.ceil(bossPct)+'%';$('bossFill').style.width=bossPct+'%'}else $('bossWrap').classList.add('hidden');S.clock-=dt;if(S.clock<=0){S.clock=.15;updateHUD()}}
+
+const relaySites=[{x:-360,y:-120},{x:390,y:110}];
+function fieldEnemy(id,range,angle=rand(0,TAU)){
+ const q=S.sortie,p=S.player;
+ let point;
+ for(let j=0;j<8;j++){
+  const a=angle+j*2.4;
+  point=containInSector({x:p.x+range*Math.cos(a),y:p.y+range*Math.sin(a)},q.mission,65);
+  if(Math.hypot(point.x-p.x,point.y-p.y)>range*.65)break;
+ }
+ const e=spawnEnemy(id,angle,range);
+ if(!e)return;
+ Object.assign(e,point);
+ const boss=id==='boss1';
+ e.maxHp=e.hp=boss?840:id==='brute'?96:ENEMY[id].hp*.76;
+ e.dmg=boss?19:ENEMY[id].dmg*(q.mission.id==='arctic'?.5:.8);
+ e.champion=false;
+ return e;
+}
+function missionKill(e){
+ const q=S.sortie;
+ const type=S.kills%3===0?'cell':'scrap';
+ S.pickups.push(containInSector({x:e.x,y:e.y,type,r:10,life:80},q.mission,40));
+ if(e===q.guard)q.guardDown=true;
+ if(e===q.commander){q.commanderDown=true;S.bosses=S.bosses.filter(b=>b!==e);sfx('bossDown')}
+ if(q.mods.includes('nova')&&S.kills%5===0&&!q.pulsing){
+  q.pulsing=true;
+  damageArea(e.x,e.y,110,38,{source:S.drones[0].id,color:'#64fce1',indirect:true});
+  q.pulsing=false;
+ }
+}
+function missionWaves(){
+ const q=S.sortie,id=q.mission.id;
+ if(q.evac||q.commanderDown)return;
+ if(id==='arctic'&&q.scrap>=10&&q.cell>=5){
+  if(!q.guard)q.guard=fieldEnemy('brute',290);
+  return;
+ }
+ if(id==='reaper'&&S.kills>=10&&!q.commander){
+  q.commander=fieldEnemy('boss1',365);return;
+ }
+ if(S.spawn>0||S.enemy.length>=22)return;
+ const first=id==='arctic';
+ const kind=first?'scarab':S.spawnCount%4===2?'hunter':'scarab';
+ fieldEnemy(kind,rand(260,380));
+ S.spawnCount++;
+ S.spawn=q.commander?4:first?1.45:1.16;
+}
+function updateMission(dt){
+ const q=S.sortie,p=S.player,id=q.mission.id;
+ for(const e of S.enemy)containInSector(e,q.mission,e.r);
+ const target=id==='relay'?relaySites[q.stage]:null;
+ if(target&&Math.hypot(p.x-target.x,p.y-target.y)<85){
+  q.hold+=dt;
+  if(q.hold>=6){q.stage++;q.hold=0;sfx('level',.6)}
+ }
+ if(!q.evac&&(q.guardDown||q.stage>=2||q.commanderDown)){
+  q.evac={x:p.x>0?-155:155,y:0};
+  S.magnetTimer=4;sfx('level',.75);
+ }
+ if(q.evac&&Math.hypot(p.x-q.evac.x,p.y)<66){finish(true);return}
+ let nearest=null,best=Infinity;
+ for(const o of S.pickups){
+  if(!['scrap','cell'].includes(o.type)||id==='arctic'&&q[o.type]>=(o.type==='scrap'?10:5))continue;
+  const d=Math.hypot(o.x-p.x,o.y-p.y);
+  if(d<best){nearest=o;best=d}
+ }
+ q.guide=q.evac||q.guard||q.commander||(id==='relay'?relaySites[q.stage]:nearest);
+}
+function missionPrompt(q){
+ const t=tacticLanguage;
+ if(q.evac)return t('Reach the green evacuation pad','Войди на зелёную площадку эвакуации');
+ if(q.guard)return t('Destroy the armored guard','Уничтожь бронированного стража');
+ if(q.commander)return q.commander.bossDashWind>0?
+  t('Evade sideways · leave the marked zone','Уходи в сторону из зоны удара'):
+  t('Defeat the Reaper · keep moving','Победи Жнеца · не стой на месте');
+ if(q.mission.id==='relay'&&S.t<5&&!campaign().skipped)return touching?t('Tap dash to evade','Кнопка рывка для уклонения'):t('Press Space to dash to the beacon','Пробел — рывок к маяку');
+ if(q.mission.id==='relay')return t('Hold relay ','Удерживай маяк ')+(q.stage+1)+'/2 · '+Math.floor(q.hold)+' / 6 '+t('s','с');
+ if(q.mission.id==='reaper')return t('Clear the approach','Расчисти путь')+' · '+Math.min(10,S.kills)+'/10';
+ if(S.t<6&&!campaign().skipped&&!campaign().cleared)return touching?t('Drag to move · auto-fire','Веди пальцем для движения · автоогонь'):t('Move with WASD or arrows · auto-fire','Двигайся WASD или стрелками · автоогонь');
+ if(S.t<11&&!campaign().skipped&&!campaign().cleared)return t('Follow the arrow · orange scrap, blue cells','Следуй за стрелкой · оранжевый лом, голубые ячейки');
+ return t('Collect scrap ','Собери лом ')+Math.min(q.scrap,10)+'/10 · '+t('cells ','ячейки ')+Math.min(q.cell,5)+'/5';
+}
+function missionProgress(q){
+ if(q.evac)return 1;
+ if(q.mission.id==='relay')return (q.stage+q.hold/6)/2;
+ if(q.mission.id==='arctic')return (Math.min(q.scrap,10)+Math.min(q.cell,5))/16;
+ return q.commander?.hp>0?1-.6*q.commander.hp/q.commander.maxHp:Math.min(S.kills,10)*.04;
+}
 function updateHUD(){
  if(!S)return;const p=S.player;
+ if(S.sortie){updateSortieHUD();return}
  $('hpfill').style.width=Math.max(0,p.hp/p.maxHp*100)+'%';$('hptext').textContent=Math.ceil(p.hp)+'/'+Math.ceil(p.maxHp);
  $('xpfill').style.width=Math.max(0,S.xp/S.xpNeed*100)+'%';$('leveltext').textContent='УР. '+S.lvl;
  if(trainingMode){$('timer').textContent='ПОЛИГОН';$('kills').textContent=Math.round(trainingRecord.damage).toLocaleString('ru')+' УРОНА';$('shards').textContent='DPS '+Math.round(trainingRecord.lastDps);}else{$('timer').textContent=S.t>RUN_DURATION?'БОСС':formatTime(RUN_DURATION-S.t);$('kills').textContent=S.kills+(W<=700?' УБ.':' УНИЧТОЖЕНО');$('shards').textContent='✧ '+S.shards;}
@@ -8460,7 +8781,7 @@ function iceGround(x,y,w,h){
  rect(x-1,y-1,w+2,h+2,'#09254442');
  if(iceReady('base')){
   // The perimeter is outside the playable space. Interior props are flat decals only.
-  icePerimeter(x,y,w,h);
+  if(!S?.sortie)icePerimeter(x,y,w,h);
   cx.save();cx.globalAlpha=.38;
   for(let i=Math.floor((x-100)/540);i*540<x+w+100;i++)for(let j=Math.floor((y-100)/440);j*440<y+h+100;j++){
    let n=seed(i+4,j+18),u=i*540+80+320*n,v=j*440+100+230*seed(j+14,i+7);
@@ -8594,7 +8915,8 @@ function drawBackground(camX,camY,zoom=1){rect(0,0,W,H,'#08111d');const viewW=W/
  // The arena remains surrounded by the SAME grid: its perimeter is an energy wall,
  // not the edge of the canvas or a 220-unit dark painted strip.
   const edge=1785;
-  if(sx< -edge+100 || sy< -edge+100 || sx+viewW>edge-100 || sy+viewH>edge-100){
+  if(typeof S!=="undefined"&&S?.sortie)drawSector(S.sortie.mission,sx,sy,viewW,viewH);
+  else if(sx< -edge+100 || sy< -edge+100 || sx+viewW>edge-100 || sy+viewH>edge-100){
   cx.save();
   cx.strokeStyle='#1c8f9e';cx.lineWidth=14;cx.strokeRect(-edge,-edge,edge*2,edge*2);
   cx.strokeStyle='#8ef9ec';cx.lineWidth=3;cx.strokeRect(-edge+3,-edge+3,edge*2-6,edge*2-6);
@@ -8608,10 +8930,70 @@ function drawBackground(camX,camY,zoom=1){rect(0,0,W,H,'#08111d');const viewW=W/
   }
   cx.restore();
   }if(trainingMode){cx.save();for(const r of [150,300,450]){ring(0,0,r,'#355f66',1.5)}for(let q=-4;q<=4;q++){line(q*80,-420,q*80,420,'#244f5633',1);line(-420,q*80,420,q*80,'#244f5633',1)}cx.font='bold 14px Trebuchet MS';cx.fillStyle='#74cfc4aa';cx.textAlign='center';cx.fillText('TRAINING SECTOR // 08',0,-315);cx.restore()}cx.restore()}
+
+function drawSector(m,x,y,w,h){
+ const {rx,ry}=m;
+ cx.save();
+ cx.beginPath();cx.rect(x-1,y-1,w+2,h+2);cx.ellipse(0,0,rx,ry,0,0,TAU);
+ cx.fillStyle='#041120bb';cx.fill('evenodd');
+ for(const [inset,col,width] of [[0,'#08172a',18],[0,'#2cbec6',8],[2,'#acfff7',2],[17,'#ffc06c',2]]){
+  cx.beginPath();cx.ellipse(0,0,rx-inset,ry-inset,0,0,TAU);
+  cx.lineWidth=width;cx.strokeStyle=col;
+  if(inset===17)cx.setLineDash([14,18]);
+  cx.stroke();
+ }
+ cx.setLineDash([]);
+ if(iceReady('base'))for(let i=0;i<24;i++){
+  const a=i*TAU/24,px=(rx+81)*Math.cos(a),py=(ry+81)*Math.sin(a);
+  if(px<x-145||px>x+w+145||py<y-145||py>y+h+145)continue;
+  cx.save();cx.translate(px,py);cx.rotate(a+Math.PI/2);
+  const mid=(i+.5)*TAU/24;
+  cx.save();cx.rotate(Math.atan2((ry+81)*Math.cos(mid),-(rx+81)*Math.sin(mid))-a-Math.PI/2);
+  const len=2*Math.sin(Math.PI/24)*Math.hypot((rx+81)*Math.sin(mid),(ry+81)*Math.cos(mid));
+  stamp('base',stationFrames[3],len/2,0,len-75,55);cx.restore();
+  cx.scale(.67,.67);iceStation(i%3,i);cx.restore();
+ }
+ cx.restore();
+}
+function drawMissionMarker(zoom){
+ const q=S.sortie,p=S.player,t=q.guide;
+ if(!t)return;
+ if(t===q.commander||t===q.guard){
+  const visible=Math.abs(t.x-S.cam.x)<W/(2*zoom)-40&&Math.abs(t.y-S.cam.y)<H/(2*zoom)-70;
+  if(visible)return;
+ }
+ const pad=q.evac||q.mission.id==='relay';
+ const col=q.evac?'#6dffb2':pad?'#73efff':'#ffc066';
+ if(pad){
+  const r=q.evac?66:85;
+  circ(t.x,t.y,r,col+'35',col,3);
+  ring(t.x,t.y,r-9+Math.sin(ambient*4)*4,col,1);
+  if(!q.evac){
+   cx.beginPath();cx.arc(t.x,t.y,r-4,-Math.PI/2,TAU*q.hold/6-Math.PI/2);
+   cx.strokeStyle='#fff';cx.lineWidth=6;cx.stroke();
+  }
+  cx.save();cx.textAlign='center';cx.font='bold 14px sans-serif';cx.fillStyle='#fff';
+  cx.fillText(q.evac?tacticLanguage('EVAC','ВЫХОД'):'0'+(q.stage+1),t.x,t.y-28);cx.restore();
+ }
+ const dx=t.x-p.x,dy=t.y-p.y;
+ if(Math.hypot(dx,dy)>118){
+  cx.save();cx.translate(p.x,p.y);cx.rotate(Math.atan2(dy,dx));
+  cx.translate(Math.min(110,Math.min(W,H)/zoom*.29)+3*Math.sin(ambient*5),0);
+  poly([[11,0],[-9,-9],[-4,0],[-9,9]],col,'#051827',2);cx.restore();
+ }
+}
 function drawPickup(o){
- const t=ambient+.25*o.x+o.y,colors={xp:TEAL,shard:AMBER,heal:'#84ffaa',magnet:'#78e9ff',rage:'#ff9e54',timeStop:'#8deeff',invuln:'#d5a6ff',core:'#ffe38e'},col=colors[o.type]||TEAL;
+ const t=ambient+.25*o.x+o.y,colors={scrap:'#ffc66f',cell:'#64ffff',xp:TEAL,shard:AMBER,heal:'#84ffaa',magnet:'#78e9ff',rage:'#ff9e54',timeStop:'#8deeff',invuln:'#d5a6ff',core:'#ffe38e'},col=colors[o.type]||TEAL;
  cx.save();cx.translate(o.x,o.y+Math.sin(t*2)*2.4);glow(0,0,o.type==='xp'?22:o.type==='core'?56:38,col,.38);if(o.type!=='xp')cx.rotate(t*.75);
- if(o.type==='xp'){poly([[0,-8],[7,0],[0,8],[-7,0]],'#23ffe7','#073343',1.7);poly([[0,-7],[0,0],[-6,0]],'#fff');poly([[0,0],[6,0],[0,7]],'#008aa0');}
+ if(o.type==='scrap'||o.type==='cell'){
+  cx.rotate(-t*.75);
+  const cell=o.type==='cell';
+  rect(-8,-10,16,20,'#081827');rect(-6,-8,12,16,col);
+  rect(-4,-6,8,12,'#233c54');
+  if(cell){rect(-3,-13,6,3,col);rect(-2,-5,4,10,col)}
+  else for(let j=-1;j<2;j++)rect(-5,j*5-1,10,2,col);
+  rect(-5,-8,8,2,'#fff');
+ }else if(o.type==='xp'){poly([[0,-8],[7,0],[0,8],[-7,0]],'#23ffe7','#073343',1.7);poly([[0,-7],[0,0],[-6,0]],'#fff');poly([[0,0],[6,0],[0,7]],'#008aa0');}
  else if(o.type==='shard'){poly([[0,-13],[9,-3],[6,10],[-6,10],[-9,-3]],'#e59542','#ffe4a6',1.7);line(-3,0,4,5,'#ffefc8',2);}
  else{ring(0,0,14,col,3);circ(0,0,10,'#152c3b',col,2);cx.rotate(-t*.75);cx.fillStyle=col;cx.textAlign='center';cx.textBaseline='middle';cx.font='bold 19px Trebuchet MS';cx.fillText({heal:'✚',magnet:'◎',rage:'ϟ',timeStop:'❄',invuln:'⬡',core:'◈'}[o.type]||'✚',0,0);}
  cx.restore();}
@@ -9229,7 +9611,7 @@ function drawDefeatScene(scene){
 }
 function draw(){cx.setTransform(scale,0,0,scale,0,0);if(!S||mode==='menu' || (mode==='paused'&&!S)){drawMenuVisual();return}if(S.defeatScene&&(mode==='dying'||mode==='end')){drawDefeatScene(S.defeatScene);return}
  const zoom=arenaZoom();rect(0,0,W,H,'#08111d');cx.save();cx.translate(W/2,H/2);cx.scale(zoom,zoom);cx.translate(-W/2,-H/2);drawBackground(S.cam.x,S.cam.y,zoom);cx.save();let sx=shake?rand(-shake,shake):0,sy=shake?rand(-shake,shake):0;cx.translate(W/2-S.cam.x+sx,H/2-S.cam.y+sy);
- drawGravityWells(zoom);drawHazards();for(let o of S.pickups)drawPickup(o);for(let e of S.enemy){if(Math.abs(e.x-S.cam.x)<W/(2*zoom)+140&&Math.abs(e.y-S.cam.y)<H/(2*zoom)+140)drawEnemy(e)}drawRobot(S.player);drawHybridLinks();S.drones.forEach((d,i)=>{if(['saw','fusion_thermal','fusion_tesla','fusion_frostblade','fusion_magnetblade'].includes(d.id))sawPositions(d,i).forEach((sp,k)=>drawDrone(sp,d,i+k));else drawDrone(getDronePos(d,i),d,i)});drawBullets();cx.restore();cx.restore();drawScreenTint();if(S.player.hit>0){cx.save();cx.globalAlpha=S.player.hit*.35;rect(0,0,W,H,RED);cx.restore()}if(S.player.dashCd<=0&&mode==='playing'&&touching){$('dashBtn').style.borderColor=TEAL}}
+ if(S.sortie)drawMissionMarker(zoom);drawGravityWells(zoom);drawHazards();for(let o of S.pickups)drawPickup(o);for(let e of S.enemy){if(Math.abs(e.x-S.cam.x)<W/(2*zoom)+140&&Math.abs(e.y-S.cam.y)<H/(2*zoom)+140)drawEnemy(e)}drawRobot(S.player);drawHybridLinks();S.drones.forEach((d,i)=>{if(['saw','fusion_thermal','fusion_tesla','fusion_frostblade','fusion_magnetblade'].includes(d.id))sawPositions(d,i).forEach((sp,k)=>drawDrone(sp,d,i+k));else drawDrone(getDronePos(d,i),d,i)});drawBullets();cx.restore();cx.restore();drawScreenTint();if(S.player.hit>0){cx.save();cx.globalAlpha=S.player.hit*.35;rect(0,0,W,H,RED);cx.restore()}if(S.player.dashCd<=0&&mode==='playing'&&touching){$('dashBtn').style.borderColor=TEAL}}
 
 // v0.10.12: diagnostics never touch enemy spawn, damage, or frame simulation.
 // JS timings include only CPU work. Canvas rendering may take additional GPU/browser time.
@@ -9303,6 +9685,101 @@ document.addEventListener('click',e=>{
  const section=button.closest('.graphics-settings');if(section)section.outerHTML=renderQualityControls();
 });
 addEventListener('visibilitychange',()=>{perf.lastRaf=0;perf.bucketFrom=0;});
+const trBase=(en,ru)=>tacticLanguage(en,ru);
+const missionTitle=m=>trBase(m.en,m.ru);
+function stock(c){
+ return `<span class="stock"><b>▤ ${c.scrap}</b> <i>▣ ${c.cell}</i></span>`;
+}
+function basePage(title,content,back=menu){
+ setMode('menu');
+ $('modalContent').innerHTML=`<section class="ops"><header><button id="backHome">‹ ${trBase('Back','Назад')}</button><h2>${title}</h2>${stock(campaign())}</header>${content}</section>`;
+ $('modalContent').scrollTop=0;$('backHome').onclick=back;
+}
+function nextAction(c){
+ switch(lesson(c)){
+ case 'craft':return [trBase('Craft the impact core','Создать усилитель удара'),()=>showBench(false)];
+ case 'fit':return [trBase('Install the module','Установить модуль'),()=>showBench(true)];
+ default:return [trBase('Mission hangar','Ангар миссий'),showPlayMenu];
+ }
+}
+function fieldGuide(){
+ const t=trBase;
+ basePage(t('Field guide','Инструкция'),`<div class="sheet"><h3>01 · ${t('Missions','Миссии')}</h3>
+ <p>${t('Choose one weapon and a class. Move with WASD, arrows or the touch stick. Fire is automatic. Dash with Space or the dash button.','Выбери одно оружие и класс. Двигайся на WASD, стрелками или джойстиком. Стрельба автоматическая. Рывок — пробел или кнопка на экране.')}</p>
+ <h3>02 · ${t('Salvage','Добыча')}</h3>
+ <p>${t('Follow the arrow. Collect orange scrap and blue cells from enemies. Enter the green pad to keep your haul. Defeat loses only this mission’s cargo.','Следуй за стрелкой. Подбирай оранжевый лом и голубые ячейки. Зайди в зелёную зону, чтобы сохранить груз. При поражении теряется только добыча этой миссии.')}</p>
+ <h3>03 · ${t('Modules','Модули')}</h3>
+ <p>${t('Craft in the workshop, then install in the arsenal. One copy works on any weapon. Each weapon remembers its own setup. Remove and refit for free.','Создавай модули в мастерской и устанавливай в арсенале. Один экземпляр доступен на любом оружии. Каждое оружие запоминает свою сборку. Замена бесплатна.')}</p>
+ <button class="launch" id="guidePlay">${t('Open hangar','Открыть ангар')} →</button></div>`);
+ $('guidePlay').onclick=showPlayMenu;
+}
+function showBench(fit,w=hangarSelection(save.loadout).weapon){
+ const c=campaign(),t=trBase,stage=lesson(c);
+ const list=c.fitted[w],guide=stage==='craft'&&!fit||stage==='fit'&&fit;
+ const names=[t('Combat','Боевые'),t('Technical','Технические'),t('Unique','Уникальный')];
+ const rows=MODULE_PLANS.map(m=>{
+  const owned=c.owned.includes(m.id),on=list.includes(m.id);
+  const label=fit?(on?t('Remove','Снять'):owned?t('Install','Установить'):t('Not crafted','Нет модуля')):owned?t('Crafted','Создан'):m.kind===2&&c.cleared<3?t('After mission 03','После миссии 03'):t('Craft','Создать');
+  return `<article class="plan ${on&&fit?'fitted':''} ${guide&&m.id==='power'?'suggest':''}">
+   <div class="plan-icon">${m.glyph}</div><div><small>${names[m.kind]} ${m.kind===2?'':' · T5'}</small>
+   <b>${missionTitle(m)}</b><p>${t(m.enInfo,m.ruInfo)}</p></div>
+   <div>${fit||owned?'':stock({scrap:m.cost[0],cell:m.cost[1]})}
+   <button data-plan="${m.id}" ${(fit?!owned:!craftAllowed(c,m))?'disabled':''}>${label}</button></div></article>`;
+ }).join('');
+ const counts=names.map((n,k)=>n+' '+MODULE_PLANS.filter(m=>m.kind===k&&list.includes(m.id)).length+'/'+MODULE_CAP[k]).join(' · ');
+ const tip=guide?(fit?t('Install the impact core to unlock the second mission.','Установи усилитель удара, чтобы открыть вторую миссию.'):t('Spend 10 scrap and 5 cells on your first module.','Потрать 10 лома и 5 ячеек на первый модуль.')):fit?counts+(list.includes('power')?t(' · Damage ×1.5',' · Урон ×1,5'):''):t('Collect scrap ▤ and cells ▣ in missions. Craft once, fit on any weapon.','Собирай лом ▤ и ячейки ▣ в миссиях. Созданный модуль доступен любому оружию.');
+ basePage(fit?t('Arsenal','Арсенал'):t('Workshop','Мастерская'),`<div class="sheet">
+  <div class="tool-row">${fit?`<select id="weaponSelect" aria-label="${t('Weapon','Оружие')}">${BASE_WEAPONS.map(id=>`<option value="${id}" ${id===w?'selected':''}>${DRONES[id].name}</option>`).join('')}</select>`:''}
+  <button id="benchSwap" class="${stage==='fit'&&!fit?'launch':''}">${fit?t('Workshop','Мастерская'):t('Arsenal','Арсенал')} →</button>
+  <button id="benchGo" class="${!stage?'launch':''}">${t('Missions','Миссии')} →</button></div>
+  <p class="tip">${tip}</p><div class="plans">${rows}</div></div>`);
+ if(fit)$('weaponSelect').onchange=e=>{
+  const pick=hangarSelection(save.loadout);
+  save.loadout={role:pick.role.id,mission:pick.mission.id,weapon:e.target.value};persist();showBench(true,e.target.value);
+ };
+ $('benchSwap').onclick=()=>showBench(!fit,w);
+ $('benchGo').onclick=showPlayMenu;
+ for(const btn of $('modalContent').querySelectorAll('[data-plan]'))btn.onclick=()=>{
+  const id=btn.dataset.plan;
+  if(!(fit?toggleModule(c,w,id):craftModule(c,id)))return;
+  if(stage==='fit'&&c.trained&&c.cleared===1)save.loadout={...save.loadout,mission:'relay',weapon:w};
+  persist();sfx('level',.5);
+  showBench(fit||stage==='craft',w);
+ };
+}
+function updateSortieHUD(){
+ const q=S.sortie,p=S.player,d=S.drones[0],gun=DRONES[d.id];
+ $('hpfill').style.width=Math.max(0,100*p.hp/p.maxHp)+'%';
+ $('hptext').textContent=Math.ceil(p.hp)+'/'+p.maxHp;
+ const progress=missionProgress(q);
+ $('xpfill').style.width=progress*100+'%';$('leveltext').textContent=Math.floor(progress*100)+'%';
+ $('timer').textContent=formatTime(S.t);$('kills').textContent='× '+S.kills;
+ $('shards').textContent='▤ '+q.scrap+'  ▣ '+q.cell;
+ $('missionGoal').textContent=missionPrompt(q);
+ const chip=`<div class="module-chip" style="--c:${gun.color}"><span class="dicon">${iceIcon(d.id,gun.glyph)}</span>${gun.name} · ${q.mods.length}/7</div>`;
+ if(!$('modules').dataset.sortie||$('modules').dataset.sortie!==String(runId)){
+  $('modules').dataset.sortie=String(runId);$('modules').innerHTML=chip;
+  $('mobileModules').innerHTML=chip;
+ }
+ const buffs=[[S.rageTimer,'ϟ'],[S.timeStopTimer,'❄'],[S.invulnTimer,'⬡'],[S.magnetTimer,'◎']].filter(([v])=>v>0);
+ $('buffs').textContent=buffs.map(([v,g])=>g+' '+Math.ceil(v)).join('  ·  ');
+ $('buffs').classList.toggle('hidden',!buffs.length);
+ $('dashCool').style.transform='scaleY('+clamp(p.dashCd/S.dashCooldown,0,1)+')';
+ $('dashBtn').style.opacity=p.dashCd>.1?.65:1;
+}
+function pauseSortie(){
+ setMode('paused');
+ const t=trBase,q=S.sortie;
+ $('modalContent').innerHTML=`<section class="ops"><header><h2>${t('Paused','Пауза')}</h2>${stock(q)}</header>
+ <div class="sheet"><h3>${missionTitle(q.mission)}</h3><p>${missionPrompt(q)}</p>
+ <p>${DRONES[S.drones[0].id].name} · ${missionTitle(S.role)} · ${q.mods.length}/7</p>
+ ${renderQualityControls()}${orientationPickerHTML()}${mobileScalePauseHTML()}
+ <p>${t('Leaving forfeits this mission’s cargo.','При выходе добыча этой миссии потеряется.')}</p>
+ <div class="tool-row"><button id="resumeBtn" class="launch">${t('Resume','Продолжить')}</button>
+ <button id="quitBtn">${t('Abort mission','Прервать миссию')}</button></div></div></section>`;
+ $('resumeBtn').onclick=resume;$('quitBtn').onclick=()=>finish(false,true);
+ bindOrientationPicker();bindMobileScaleSettings();
+}
 let lastRuntimeError='',lastRuntimeErrorAt=0;
 function loop(now){
  requestAnimationFrame(loop); // Schedule next frame *before* updating; an exception must not silently freeze the browser game.

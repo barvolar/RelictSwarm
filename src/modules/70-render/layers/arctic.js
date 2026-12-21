@@ -256,7 +256,7 @@ function iceGround(x,y,w,h){
  rect(x-1,y-1,w+2,h+2,'#09254442');
  if(iceReady('base')){
   // The perimeter is outside the playable space. Interior props are flat decals only.
-  icePerimeter(x,y,w,h);
+  if(!S?.sortie)icePerimeter(x,y,w,h);
   cx.save();cx.globalAlpha=.38;
   for(let i=Math.floor((x-100)/540);i*540<x+w+100;i++)for(let j=Math.floor((y-100)/440);j*440<y+h+100;j++){
    let n=seed(i+4,j+18),u=i*540+80+320*n,v=j*440+100+230*seed(j+14,i+7);

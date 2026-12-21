@@ -426,7 +426,7 @@ test('hangar validates old saves and excludes fusion weapons from the starting s
  const g=game();
  const original=g.run('hangarSelection()');
  assert.equal(original.mission.id,'arctic');
- assert.equal(original.mission.duration,900);
+ assert.equal(original.mission.rx,original.mission.ry);
  assert.equal(original.role.id,'allround');
  assert.equal(original.weapon,'pulse');
  assert.equal(g.run("hangarSelection({weapon:'fusion_thermal'}).weapon"),'pulse');
@@ -444,4 +444,57 @@ test('class damage uses player distance at the hit and respects the two boundari
   g.ctx.hurtEnemy(e,100,{silentHit:true});
   assert.equal(500-e.hp,expected);
  }
+});
+
+test('salvage is banked once, first craft is protected, and equipping unlocks the relay',()=>{
+ const g=game();
+ const c=g.run('readCampaign()');g.ctx.c=c;
+ g.run('S.sortie={mission:HANGAR_MISSIONS[0],scrap:10,cell:5};bankSortie(S,c,true);bankSortie(S,c,true)');
+ assert.equal(c.scrap,10);assert.equal(c.cell,5);
+ assert.equal(g.run('missionOpen(c,1)'),false);
+ assert.equal(g.run("craftModule(c,'shield')"),false);
+ assert.equal(g.run("craftModule(c,'power')"),true);
+ assert.equal(g.run("craftModule(c,'power')"),false);
+ assert.equal(c.scrap+c.cell,0);
+ assert.equal(g.run("toggleModule(c,'pulse','power')"),true);
+ assert.ok(g.run('missionOpen(c,1)'));
+ assert.equal(g.run('missionOpen(c,2)'),false);
+ g.ctx.raw=JSON.parse(JSON.stringify(c));
+ g.run("S.playerDmg=1;configureSortie(S,HANGAR_MISSIONS[1],'pulse',readCampaign(raw))");
+ assert.equal(g.S.playerDmg,1.5);
+ assert.equal(g.run("toggleModule(c,'pulse','power')"),true);
+ assert.equal(c.fitted.pulse.length,0);
+ assert.ok(g.run('missionOpen(c,1)'));
+});
+test('all mission perimeters constrain diagonal movement and drops to the same ellipse',()=>{
+ const g=game();
+ for(const mission of g.run('HANGAR_MISSIONS')){
+  for(let i=0;i<32;i++){
+   const p={x:1700*Math.cos(i),y:1700*Math.sin(i)};
+   g.ctx.p=p;g.ctx.m=mission;
+   g.run('containInSector(p,m,34)');
+   assert.ok(Math.abs(Math.hypot(p.x/(mission.rx-34),p.y/(mission.ry-34))-1)<1e-8);
+  }
+ }
+});
+
+test('campaign validates inventory, preserves mod choices and excludes unowned modules',()=>{
+ const g=game();
+ const raw={scrap:-1,cell:99,cleared:27,owned:['power','power','other'],fitted:{pulse:['power','power','shield']}};
+ g.ctx.raw=raw;
+ const c=g.run('readCampaign(raw)');
+ assert.equal(c.cleared,3);
+ assert.equal(c.scrap,0);
+ assert.equal(c.cell,99);
+ assert.deepEqual([...c.owned],['power']);
+ assert.deepEqual([...c.fitted.pulse],['power']);
+ assert.equal(c.fitted.rocket.length,0);
+});
+
+test('failed evacuations lose field cargo only, not previously saved stock',()=>{
+ const g=game();
+ const c=g.run('readCampaign({scrap:10,cell:5,cleared:1})');
+ g.ctx.c=c;
+ g.run('S.sortie={mission:HANGAR_MISSIONS[1],scrap:19,cell:7};bankSortie(S,c,false)');
+ assert.equal(c.scrap,10);assert.equal(c.cell,5);assert.equal(c.cleared,1);
 });

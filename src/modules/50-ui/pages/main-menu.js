@@ -56,13 +56,48 @@ function skinSvg(id){
  }
  return png?'<img class="skin-art skin-canvas-preview" src="'+png+'" width="160" height="180" alt="'+skin.name+'">':skinSvgFallback(key);
 }
-function menu(){
+function menu(){commandBase()}
+function commandBase(){
  setMode('menu');
- const skin=equippedSkin();
- $('modalContent').innerHTML=`<div class="main-home"><div class="home-unit">${skinSvg(save.skin)}<div><span class="label">АКТИВНАЯ ОБОЛОЧКА</span><strong>${skin.name}</strong><small>✧ ${save.shards} кристаллов · лучший счёт ${save.best.toLocaleString('ru')}</small></div></div><div class="home-actions"><button id="mainPlay" class="btn primary home-btn">▶ АНГАР</button><button id="mainUpgrade" class="btn home-btn">⬡ ПРОКАЧКА</button><button id="mainSettings" class="btn home-btn">⚙ НАСТРОЙКИ</button>${isAppleTouchDevice?'':`<button id="mainFullscreen" type="button" class="btn ghost home-btn home-fullscreen">${fullscreenButtonText()}</button>`}</div>${orientationPickerHTML()}</div>`;
- $('mainPlay').onclick=showPlayMenu;
- $('mainUpgrade').onclick=()=>showProgression('upgrades');
+ const c=campaign(),pick=hangarSelection(save.loadout);
+ const [action,go]=nextAction(c),w=DRONES[pick.weapon];
+ const stage=lesson(c),index=Math.min(c.cleared,2);
+ const task=stage==='craft'?'Используй добычу в мастерской.':stage==='fit'?'Установи новый модуль в арсенале.':missionTitle(HANGAR_MISSIONS[index]);
+ $('modalContent').innerHTML=`<section class="command">
+  <header><span class="brand">RELICT <em>SWARM</em></span>${stock(c)}<button id="mainSettings" aria-label="Настройки">⚙ &nbsp;Настройки</button></header>
+  <div class="cmd-grid"><div class="cmd-scene home-unit">
+   <canvas width="760" height="520" aria-hidden="true"></canvas>
+   <div class="hg-craft">${skinSvg(save.skin)}</div>
+   <div id="hgEquipped">${iceIcon(pick.weapon,w.glyph)}</div>
+   <span class="sector-tag">● &nbsp; ПОЛЯРНАЯ БАЗА &nbsp; / &nbsp; 01</span>
+   <div class="cmd-caption"><small>${missionTitle(pick.role)}</small><b>${w.name}</b></div>
+  </div>
+  <div class="cmd-nav">
+   <small>${c.cleared===3?'СЕКТОР ЗАЧИЩЕН':'КАМПАНИЯ'} &nbsp; / &nbsp; 0${c.cleared} — 03</small>
+   <h1>${task}</h1>
+   <button id="mainPlay" class="launch">${action} <span>→</span></button>
+   ${stage==='fit'||stage==='craft'?`<button id="toMissions">◈ &nbsp; Миссии</button>`:''}
+   <button id="workshop">⚒ &nbsp; Мастерская</button>
+   <button id="arsenal">⬡ &nbsp; Арсенал <span>${c.fitted[pick.weapon].length} / 7</span></button>
+   <button id="shells">◇ &nbsp; Облики <span>✧ ${save.shards}</span></button>
+  </div></div>
+  <footer><button id="guideBtn">? &nbsp;Инструкция</button>
+  ${stage?'<button id="skipGuide">'+'Пропустить подсказки'+'</button>':''}
+  ${isAppleTouchDevice?'':'<button id="mainFullscreen">'+fullscreenButtonText()+'</button>'}</footer>${orientationPickerHTML()}
+ </section>`;
+ $('modalContent').scrollTop=0;
+ paintHangar($('modalContent').querySelector('canvas'));
+ $('mainPlay').onclick=go;
+ if($('toMissions'))$('toMissions').onclick=showPlayMenu;
+ $('workshop').onclick=()=>showBench(false);
+ $('arsenal').onclick=()=>showBench(true);
+ $('shells').onclick=()=>{
+  basePage('Облики',`<div class="sheet"><b id="wallet">${save.shards}</b> ✧<div id="skinsGrid" class="skins-grid"></div></div>`);
+  renderSkins();
+ };
  $('mainSettings').onclick=showSettings;
- const fullscreenMenu=$('mainFullscreen');if(fullscreenMenu)fullscreenMenu.onclick=toggleFullscreen;
  bindOrientationPicker();
+ $('guideBtn').onclick=fieldGuide;
+ if($('skipGuide'))$('skipGuide').onclick=()=>{c.skipped=true;persist();menu()};
+ if($('mainFullscreen'))$('mainFullscreen').onclick=toggleFullscreen;
 }

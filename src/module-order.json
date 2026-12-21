@@ -83,6 +83,7 @@
   "src/modules/60-analytics/performance/tracker.js",
   "src/modules/60-analytics/performance/reports.js",
   "src/modules/60-analytics/performance/settings.js",
+  "src/modules/50-ui/pages/campaign.js",
   "src/modules/90-bootstrap/game-loop.js",
   "src/modules/90-bootstrap/test-bridge.js",
   "src/modules/90-bootstrap/start.js"

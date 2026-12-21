@@ -47,7 +47,7 @@ test('actual hostile projectiles remain stationary, friendly projectiles still t
 });
 
 test('freeze preserves enemy AI, hazards, boss scheduling and spawns but not player movement',()=>{
- const S={t:1,spawn:1,timeStopTimer:2,
+ const S={t:1,spawn:1,timeStopTimer:2,enemy:[],pickups:[],sortie:{mission:{id:"arctic",rx:760,ry:760}},
   rageTimer:0,invulnTimer:0,magnetTimer:0,powerupClock:90,
   player:{x:0,y:0,inv:0,hit:0,dashCd:0,dashTime:0,dx:0,dy:-1,speed:100,regen:0},
   cam:{x:0,y:0},threat:1,bosses:[],raidFlags:[],bossFlags:[],synthFlags:[],clock:50};
@@ -63,6 +63,7 @@ test('freeze preserves enemy AI, hazards, boss scheduling and spawns but not pla
   updateProjectiles(){count.projectiles++},
   updateEnemies(){count.enemies++},updateHazards(){count.hazards++},
   updateDrops(){count.drops++},balTick(){},updateHUD(){}});
+ vm.runInContext(read('src/modules/10-data/world/progression.js'),ctx);
  vm.runInContext(read('src/modules/40-game/update/simulation.js'),ctx);
  ctx.update(.2);
  assert.equal(S.timeStopTimer,1.8);

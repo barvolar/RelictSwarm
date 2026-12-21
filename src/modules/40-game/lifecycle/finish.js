@@ -1,21 +1,6 @@
 function finish(won=false,giveup=false){
  if(!S||S.dead)return;S.dead=true;S.wins=won;if(!S.qaModified)balFinalize(won,giveup);
- const modifier=THREAT_MODES[(S.threat||1)-1],rankedScore=Math.round(S.score*modifier.score*(1+metaBonus('score'))),earned=Math.round((S.shards+Math.floor(S.score/260)+(won?95:0))*modifier.reward*(1+metaBonus('shards')));
- if(!S.qaModified){save.shards+=earned;save.runs++;}if(won&&!S.qaModified){save.wins++;save.threatUnlocked=Math.min(5,Math.max(save.threatUnlocked,(S.threat||1)+1));}
- if(!S.qaModified)save.best=Math.max(save.best,rankedScore);
- const record={score:rankedScore,baseScore:S.score,seconds:Math.round(S.t),kills:S.kills,level:S.lvl,threat:S.threat||1,win:!!won,fusions:S.hybrids.map(h=>h.id),weapons:S.drones.map(d=>d.id),timestamp:Date.now()};
- if(!S.qaModified){save.records=[...(save.records||[]),record].sort((a,b)=>b.score-a.score||b.seconds-a.seconds).slice(0,20);persist();}
- $('bossWrap').classList.add('hidden');
- const results=`<div class="label">${won?'ПРОТОКОЛ ВЫПОЛНЕН':'СИГНАЛ ПОТЕРЯН'}</div><div class="panel-title" style="margin-top:8px">${won?'Омега уничтожена':'Корпус выведен из строя'}</div><div class="result-badge">${won?'✦ ПОБЕДА':'✕ '+(giveup?'ЗАБЕГ ПРЕРВАН':'ПОРАЖЕНИЕ')}</div><p class="panel-desc">${won?'Угроза отражена. Открыт следующий протокол сложности.':'Запись сохранена в локальной истории. Усиль билд и попробуй снова.'}</p><div class="stats-three"><div class="statbox"><b>${formatTime(S.t)}</b><span>ВЫЖИВАНИЕ</span></div><div class="statbox"><b>${S.kills}</b><span>УБИЙСТВА</span></div><div class="statbox"><b>${rankedScore.toLocaleString('ru')}</b><span>СЧЁТ ×${modifier.score}</span></div></div><div class="stats-three"><div class="statbox"><b>${S.lvl}</b><span>УРОВЕНЬ</span></div><div class="statbox"><b>${S.drones.length} / ${S.hybrids.length}</b><span>ОРУЖИЕ / СИНТЕЗ</span></div><div class="statbox"><b>✧ ${earned}</b><span>КРИСТАЛЛЫ ×${modifier.reward}</span></div></div><p class="tiny">Угроза: ${modifier.name} · Результат сохранён.</p><div class="button-row"><button id="againBtn" class="btn primary">↻ ЕЩЁ ОДИН ЗАБЕГ</button><button id="hangarBtn" class="btn ghost">◈ АНГАР</button></div>`;
- function reveal(){
-  setMode('end');
-  $('modalContent').innerHTML=results;
-  $('againBtn').onclick=start;$('hangarBtn').onclick=typeof showPlayMenu==='function'?showPlayMenu:menu;sfx(won?'win':'lose');window.RelicPlatform?.showInterstitial?.();
- }
- if(won||giveup){reveal();return}
- for(const id of ['toast','wavebanner'])$(id).classList.add('hidden');
- S.defeatScene={time:0,reveal,exploded:false};
- setMode('dying');
+ finishSortie(won,giveup);
 }
 function advanceDefeat(dt){
  const scene=S?.defeatScene;
@@ -32,3 +17,30 @@ function advanceDefeat(dt){
  }
 }
 function formatTime(t){let s=Math.max(0,Math.ceil(t)),m=Math.floor(s/60);return `${String(m).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`}
+
+function finishSortie(won,giveup){
+ const t=trBase,c=campaign(),q=S.sortie;
+ bankSortie(S,c,won);
+ const reward=won&&!S.qaModified?10+5*HANGAR_MISSIONS.indexOf(q.mission):0;
+ if(!S.qaModified){
+  save.shards+=reward;save.runs++;if(won)save.wins++;
+  if(won&&save.loadout)save.loadout.mission=HANGAR_MISSIONS[Math.min(2,c.cleared)].id;
+  persist();
+ }
+ for(const id of ['bossWrap','toast','wavebanner'])$(id).classList.add('hidden');
+ function reveal(){
+  setMode('end');
+  const [action,go]=nextAction(c);
+  const title=won?t('Evacuation complete','Эвакуация завершена'):giveup?t('Mission aborted','Миссия прервана'):t('Hull destroyed','Корабль уничтожен');
+  $('modalContent').innerHTML=`<section class="ops result"><header><h2>${missionTitle(q.mission)}</h2><span>${formatTime(S.t)}</span></header>
+   <div class="sheet"><small>${S.kills} × ${t('ENEMIES DESTROYED','ВРАГОВ УНИЧТОЖЕНО')}</small><h1>${title}</h1>
+   <p>${won?t('Cargo secured','Добыча доставлена'):t('Cargo lost. Your equipped modules are safe.','Добыча потеряна. Установленные модули сохранены.')}</p>
+   <div class="cargo">${stock(q)} ${reward?' · ✧ +'+reward:''}</div>
+   <div class="tool-row"><button id="againBtn" class="launch">${won?action:t('Retry','Повторить')} →</button>
+   <button id="hangarBtn">${t('Base','База')}</button></div></div></section>`;
+  $('againBtn').onclick=won?go:start;$('hangarBtn').onclick=menu;sfx(won?'win':'lose');
+  window.RelicPlatform?.showInterstitial?.();
+ }
+ if(giveup||won){reveal();return}
+ S.defeatScene={time:0,reveal,exploded:false};setMode('dying');
+}

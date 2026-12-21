@@ -32,7 +32,8 @@ test('English is mandatory, even with saved Russian locale, mobile system RU and
  }
  assert.ok(drone.includes('S.rageTimer>0?1.45:1'));
  assert.ok(pickup.includes("'timeStop'"));
- assert.ok(progression.includes("'PROTOCOL I'"));
+ assert.ok(!progression.includes('PROTOCOL I'));
+ assert.ok(progression.includes("en:'Cold start'"));
 });
 test('mobile browser translation is disabled for this English-only game',()=>{
  assert.match(template,/<html lang="en" translate="no" class="notranslate">/);

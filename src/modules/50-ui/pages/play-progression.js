@@ -5,10 +5,11 @@ function hangarBonus(role){
 }
 function showPlayMenu(){
  setMode('menu');
- const pick=hangarSelection(save.loadout);
+ const pick=hangarSelection(save.loadout),c=campaign();
+ if(!missionOpen(c,HANGAR_MISSIONS.indexOf(pick.mission)))pick.mission=HANGAR_MISSIONS[0];
  const name=item=>tacticLanguage(item.en,item.ru);
  const root=$('modalContent');
- const options=(items,selected)=>items.map(item=>`<option value="${item.id}" ${item===selected?'selected':''}>${name(item)}</option>`).join('');
+ const options=(items,selected)=>items.map((item,i)=>`<option value="${item.id}" ${missionOpen(c,i)?"":"disabled"} ${item===selected?'selected':''}>0${i+1} · ${name(item)} ${missionOpen(c,i)?"":"🔒"}</option>`).join('');
  root.innerHTML=`<section class="hangar">
   <header><button class="hg-back" id="backHome">‹ &nbsp;МЕНЮ</button>
    <h1>Ангар</h1><span class="hg-money">✧ ${save.shards.toLocaleString('ru')}</span>
@@ -23,12 +24,10 @@ function showPlayMenu(){
      <b>${equippedSkin().name}</b>
     </div>
     <div class="hg-contract">
-     <div class="hg-line"><label for="hgMission">МИССИЯ</label><span>◷ &nbsp;${formatTime(pick.mission.duration)}</span></div>
+     <div class="hg-line"><label for="hgMission">МИССИЯ</label><span id="missionIndex"></span></div>
      <select id="hgMission">${options(HANGAR_MISSIONS,pick.mission)}</select>
-     <p>Переживи атаки роя и победи финального босса.</p>
-     <div class="hg-line"><label for="threatMode">УГРОЗА</label>
-     <select id="threatMode">${THREAT_MODES.map((x,i)=>`<option value="${i+1}" ${i+1>save.threatUnlocked?'disabled':''} ${i+1===selectedThreat?'selected':''}>${x.name}${i+1>save.threatUnlocked?' 🔒':''}</option>`).join('')}</select></div>
-     <small id="threatHint"></small>
+     <p id="missionBrief"></p>
+     <button id="fitWeapon"></button>
     </div>
    </div>
    <div class="hg-right">
@@ -43,7 +42,32 @@ function showPlayMenu(){
   </div>
  </section>`;
  root.scrollTop=0;
- const stage=root.querySelector('.hg-bay canvas');
+ paintHangar(root.querySelector('.hg-bay canvas'));
+ function update(){
+  const gun=DRONES[pick.weapon];
+  for(const b of root.querySelectorAll('[data-role]'))b.setAttribute('aria-pressed',b.dataset.role===pick.role.id);
+  for(const b of root.querySelectorAll('[data-gun]'))b.setAttribute('aria-pressed',b.dataset.gun===pick.weapon);
+  $('hgBonus').textContent=hangarBonus(pick.role);
+  $('hgGun').textContent=gun.name;$('hgGun').style.color=gun.color;
+  $('hgDesc').textContent=gun.desc;
+  $('hgEquipped').innerHTML=iceIcon(pick.weapon,gun.glyph);
+  $('missionBrief').textContent=tacticLanguage(pick.mission.brief,pick.mission.info);
+  $('missionIndex').textContent='0'+(HANGAR_MISSIONS.indexOf(pick.mission)+1)+' / 03';
+  $('fitWeapon').textContent=tacticLanguage('Arsenal','Арсенал')+' · '+c.fitted[pick.weapon].length+'/7 →';
+ }
+ function remember(){
+  save.loadout={role:pick.role.id,weapon:pick.weapon,mission:pick.mission.id};
+  persist();
+ }
+ for(const b of root.querySelectorAll('[data-role]'))b.onclick=()=>{pick.role=HANGAR_CLASSES.find(c=>c.id===b.dataset.role);update();remember()};
+ for(const b of root.querySelectorAll('[data-gun]'))b.onclick=()=>{pick.weapon=b.dataset.gun;update();remember()};
+ $('hgMission').onchange=()=>{pick.mission=HANGAR_MISSIONS.find(m=>m.id===$('hgMission').value);update();remember()};
+ $('fitWeapon').onclick=()=>{remember();showBench(true,pick.weapon)};
+ $('startBtn').onclick=()=>{remember();start()};
+ $('backHome').onclick=menu;
+ update();
+}
+function paintHangar(stage){
  function paintDeck(){
   if(!stage.isConnected)return;
   const g=stage.getContext('2d');
@@ -80,35 +104,4 @@ function showPlayMenu(){
  }
  paintDeck();
  for(const img of [arcticArt.base,arcticArt.ice])if(img&&!img.complete)img.addEventListener('load',paintDeck,{once:true});
- function update(){
-  const gun=DRONES[pick.weapon];
-  for(const b of root.querySelectorAll('[data-role]'))b.setAttribute('aria-pressed',b.dataset.role===pick.role.id);
-  for(const b of root.querySelectorAll('[data-gun]'))b.setAttribute('aria-pressed',b.dataset.gun===pick.weapon);
-  $('hgBonus').textContent=hangarBonus(pick.role);
-  $('hgGun').textContent=gun.name;$('hgGun').style.color=gun.color;
-  $('hgDesc').textContent=gun.desc;
-  $('hgEquipped').innerHTML=iceIcon(pick.weapon,gun.glyph);
-  const threat=THREAT_MODES[selectedThreat-1];
-  $('threatHint').textContent=threat.hint+' · Награда ×'+threat.reward;
- }
- function remember(){
-  save.loadout={role:pick.role.id,weapon:pick.weapon,mission:pick.mission.id};
-  persist();
- }
- for(const b of root.querySelectorAll('[data-role]'))b.onclick=()=>{pick.role=HANGAR_CLASSES.find(c=>c.id===b.dataset.role);update();remember()};
- for(const b of root.querySelectorAll('[data-gun]'))b.onclick=()=>{pick.weapon=b.dataset.gun;update();remember()};
- $('hgMission').onchange=()=>{pick.mission=HANGAR_MISSIONS.find(m=>m.id===$('hgMission').value);update();remember()};
- $('threatMode').onchange=()=>{selectedThreat=Number($('threatMode').value);update()};
- $('startBtn').onclick=()=>{remember();start()};
- $('backHome').onclick=menu;
- update();
-}
-function showProgression(tab='upgrades'){
- setMode('menu');
- const upgrade=tab!=='skins';
- $('modalContent').innerHTML=`<div class="section-top"><div><div class="label">[ АНГАР ]</div><div class="panel-title">Прокачка</div></div><button id="backHome" class="btn ghost small-back">◂ НАЗАД</button></div><div class="shop-head"><span class="tiny">Постоянные улучшения и облики</span><div class="wallet">✧ <span id="wallet">${save.shards.toLocaleString("ru")}</span></div></div><div class="garage-tabs"><button id="tabUpgrades" class="btn ${upgrade?'primary':'ghost'}" aria-pressed="${upgrade}">МОДУЛИ</button><button id="tabSkins" class="btn ${!upgrade?'primary':'ghost'}" aria-pressed="${!upgrade}">СКИНЫ</button></div>${upgrade?`<div id="shop"></div><div class="line"></div><div class="label">ИССЛЕДОВАННЫЕ СИНТЕЗЫ</div><p class="tiny">Новые типы вооружения открываются в забегах.</p><div id="lab" class="lab-grid"></div>`:`<p class="tiny skin-info">Скины изменяют только внешний вид робота. Урон, здоровье и скорость не меняются. Выбранный облик сохраняется на устройстве.</p><div id="skinsGrid" class="skins-grid"></div>`}`;
- $('backHome').onclick=menu;
- $('tabUpgrades').onclick=()=>showProgression('upgrades');
- $('tabSkins').onclick=()=>showProgression('skins');
- if(upgrade){renderShop();renderLab();}else renderSkins();
 }

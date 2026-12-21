@@ -99,3 +99,115 @@
  .hg-detail strong,.hg-detail p{font-size:11px;margin:1px 0}
  .hangar #startBtn{min-height:33px;padding:7px;font-size:12px}
 }
+/* Polar station */
+#modal .menu-head,#modal .footer-note{display:none}
+#modal{padding:10px;justify-content:center;background:radial-gradient(ellipse at 30% 42%,#12526845,#03111eea 85%);backdrop-filter:blur(4px)}
+#modalContent:has(.command,.ops){max-height:calc(100dvh - 20px);padding:0!important;width:min(940px,100%);background:linear-gradient(125deg,#132d43,#081524 70%);border-color:#47718c;touch-action:pan-y}
+#modalContent:has(.ops){width:min(810px,100%)}
+#modalContent:has(.result){width:min(540px,100%)}
+.command,.ops{text-align:left;color:#e4f6ff;--a:#72f9e3}
+:is(.command,.ops) header,.command footer,.tool-row{display:flex;align-items:center;gap:12px}
+:is(.command,.ops) header{padding:17px 24px;border-bottom:1px solid #33526a;background:#061727bb;justify-content:space-between}
+:is(.command,.ops) h2{margin:0;font-size:19px;text-transform:uppercase;letter-spacing:1px}
+.brand{font-size:clamp(20px,3vw,32px);font-weight:1000;letter-spacing:3px;line-height:1;text-shadow:0 3px #01101c;margin-right:auto}
+.brand em{color:#ffbf68;font-style:normal}
+.stock{display:inline-flex;align-items:center;gap:12px;font-size:14px;white-space:nowrap;letter-spacing:.5px}
+.stock b{color:#ffc873}.stock i{font-weight:bold;font-style:normal;color:#72f5ff}
+.command button,.ops button:not(.btn),.hangar #fitWeapon,.ops select{color:#e2f5ff;background:linear-gradient(120deg,#19374b,#0d2134);border:1px solid #385970;border-radius:4px;padding:10px 14px;font:inherit;font-weight:700;font-size:13px;letter-spacing:.4px}
+.ops option{background:#10263b}
+:is(.command,.ops) button:hover:not(:disabled),.hangar #fitWeapon:hover{border-color:var(--a);color:var(--a)}
+:is(.command,.ops) button:focus-visible{outline:2px solid #ffbd63}
+.cmd-grid{display:grid;grid-template-columns:52% 1fr}
+.command .cmd-scene{position:relative;display:block;min-height:380px;overflow:hidden;border:0;border-right:1px solid #37627b;border-radius:0;background:#0a2133;padding:0}
+.cmd-scene canvas{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.cmd-scene:after{content:'';position:absolute;inset:0;background:linear-gradient(#04152495,transparent 23%,transparent 69%,#041424ed);pointer-events:none}
+.cmd-scene .hg-craft .skin-art{width:244px;height:275px;object-fit:contain;max-width:none}
+.cmd-scene #hgEquipped{left:calc(50% + 99px);width:60px;height:60px}
+.command .sector-tag,.cmd-caption{position:absolute;left:22px;z-index:1}
+.command .sector-tag{top:22px;color:#90ffec;background:#061628d9;font-size:11px;letter-spacing:2px;padding:6px 10px}
+.command .cmd-caption{bottom:19px}.cmd-caption b{display:block;color:white;font-size:20px;letter-spacing:1.5px}
+.cmd-nav{padding:32px;display:grid;gap:10px;align-content:center}
+.command small,.result small,.plan small{display:block;font-weight:800;font-size:11px;color:var(--a);letter-spacing:1.7px;text-transform:uppercase}
+.cmd-nav h1,.result h1{font-size:clamp(23px,3vw,34px);line-height:1.15;margin:0 0 11px}
+.cmd-nav button{text-align:left;padding:14px 18px;font-size:15px}
+.cmd-nav button span{float:right;color:#9ac1d7}
+#modalContent .launch{background:linear-gradient(110deg,#5deee4,#a0f8c3);border:1px solid #aefff4;color:#042737;font-weight:900;box-shadow:0 4px 20px #36dfbe22}
+#modalContent .launch:hover{filter:brightness(1.09)}
+.launch span{color:#052631!important}
+.command footer{border-top:1px solid #31516b;padding:10px 18px;justify-content:space-between;flex-wrap:wrap}
+.command footer button{background:none;border-color:transparent;font-size:12px;color:#a6c1d5;padding:6px}
+.sheet{padding:20px 24px}
+.sheet h3{margin:0 0 6px;color:#ffca7e}
+.sheet p{color:#b4cfdf;font-size:14px;line-height:1.45;margin:5px 0 18px}
+.tool-row{flex-wrap:wrap;gap:8px}
+.tool-row>*{flex:1}
+.tool-row select{min-width:145px;max-width:100%}
+.sheet p.tip{margin:14px 0;color:#91ffe8}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.plan{display:grid;grid-template-columns:32px 1fr auto;align-items:center;gap:8px;background:#0a1a2a;border:1px solid #2c4d64;padding:12px 10px;border-radius:6px}
+.plan-icon{font-size:24px;color:#ffbe72;text-align:center}
+.plan b{font-size:14px}
+.plan small{font-size:9px;margin-bottom:4px}
+.plan p{font-size:12px;margin:3px 0 0}
+.plan .stock{font-size:11px;gap:5px;justify-content:center;display:flex;margin-bottom:5px}
+.ops .plan button{width:100%;font-size:11px;padding:9px}
+.ops button:disabled{opacity:.55;cursor:default}
+.plan.fitted{border-color:#53d9c2;background:#10313c}
+.plan.suggest{border-color:#ffc568;box-shadow:inset 0 0 23px #ffae4327}
+.ops .suggest button{color:#ffcf80;border-color:#ffc568}
+.sheet .cargo{margin-bottom:20px;color:#ffbd63}
+.result small{margin-bottom:12px}
+#missionGoal{position:absolute;top:82px;left:50%;transform:translateX(-50%);background:#051726e6;border:1px solid #40889a;border-radius:5px;text-align:center;color:#a5fff0;font-size:14px;font-weight:800;padding:8px 14px;width:max-content;max-width:80%;pointer-events:none}
+#missionGoal:empty{display:none}
+#hud:has(.boss-wrap:not(.hidden)) #missionGoal{top:auto;bottom:80px}
+#mobileModules:has(.module-chip){grid-template-columns:auto}
+@media(max-width:700px){
+ .cmd-grid,.plans{grid-template-columns:1fr}
+ .command .cmd-scene{min-height:clamp(166px,28vh,245px)}
+ .cmd-scene .hg-craft .skin-art{width:145px;height:165px}
+ .cmd-scene #hgEquipped{left:calc(50% + 59px);width:38px;height:38px}
+ .command .sector-tag,.cmd-caption{left:10px}.command .sector-tag{top:8px;font-size:9px}.command .cmd-caption{bottom:7px}.cmd-caption b{font-size:14px}
+ :is(.command,.ops) header,.sheet,.cmd-nav{padding:13px;gap:8px}
+ .cmd-nav button{padding:11px 14px;font-size:14px}
+ .cmd-nav h1{margin-bottom:3px}
+ .command footer{padding:7px;gap:3px}
+ .command footer button{font-size:10px}
+ .command header button,.ops header button{font-size:11px;padding:7px}
+ .brand{font-size:17px;letter-spacing:1px;max-width:85px}
+ .stock{font-size:11px;gap:6px}
+ .ops h2{font-size:14px}
+ .ops .tool-row>*{font-size:11px;padding:8px}
+ #missionGoal{font-size:11px;top:68px;padding:6px 8px;max-width:90%}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .cmd-grid{grid-template-columns:46% 1fr}
+ .command .cmd-scene{min-height:200px}
+ .cmd-scene .hg-craft .skin-art{width:128px;height:145px}
+ .cmd-scene #hgEquipped{left:calc(50% + 53px);width:37px;height:37px}
+ .cmd-nav{padding:12px;gap:5px}
+ .cmd-nav h1{font-size:18px;margin:0}
+ .cmd-nav button{padding:7px;font-size:12px}
+ .command header,.command footer{padding:5px 12px}
+ .command header button{padding:5px}
+ #missionGoal{font-size:11px;top:54px;padding:5px 8px}
+}
+
+.command .cmd-caption{background:#041524dd;border-left:2px solid #65f8df;padding:7px 12px}
+#modal:has(.command) .cmd-caption small{color:#8df9ed}
+#modalContent .hg-contract #fitWeapon{padding:9px 13px;width:100%;margin-top:5px}
+@media(max-width:700px){.command .cmd-caption{padding:4px 7px}.command .cmd-caption small{font-size:9px}.cmd-caption b{font-size:12px}}
+
+@media(max-width:700px), (pointer:coarse) and (orientation:landscape) and (max-height:700px){
+ #hud:has(#missionGoal:not(:empty)) .hud-loadout{
+  grid-template-rows:30px;grid-template-columns:1fr;padding:2px 6px 4px;
+  height:auto;min-height:0;
+ }
+ #hud .hud-loadout #mobileModules .module-chip{width:max-content;margin:auto;max-width:100%;height:28px}
+ #hud #missionGoal{top:calc(86px + env(safe-area-inset-top,0px));max-width:94%;line-height:1.3}
+ #hud:has(.boss-wrap:not(.hidden)) #missionGoal{top:auto;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:48%}
+}
+@media(orientation:landscape) and (max-height:500px){
+ .command .cmd-caption{bottom:8px;left:8px}
+ .command .cmd-caption b{font-size:13px}
+ .command .cmd-caption small{font-size:9px}
+}

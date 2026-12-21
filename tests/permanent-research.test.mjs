@@ -94,25 +94,9 @@ test('critical research affects ordinary hits but not silent damage-over-time ti
  vm.runInContext('hurtEnemy(enemy,100,{})',ctx);
  assert.equal(ctx.enemy.hp,720);
 });
-test('all 16 effects connect to gameplay and purchases do not change existing levels',()=>{
+test('campaign starts from fitted modules without applying legacy research',()=>{
  const start=read('src/modules/40-game/lifecycle/start.js');
- const finish=read('src/modules/40-game/lifecycle/finish.js');
- const shop=read('src/modules/50-ui/pages/shop-and-lab.js');
- const xp=read('src/modules/40-game/entities/player-progression.js');
- const effects=read('src/modules/40-game/entities/fx-pickups.js');
- const movement=read('src/modules/40-game/lifecycle/movement.js');
- const choices=read('src/modules/40-game/upgrades/choices.js');
- const dmg=read('src/modules/40-game/entities/damage-status.js');
- for(const id of ['hull','regen','armor','repair','power','haste','critChance','critDamage','speed','dash','magnet','duration','xp']){
-  assert.ok(start.includes(`metaBonus('${id}')`),`missing run bonus: ${id}`);
- }
- for(const id of ['score','shards'])assert.ok(finish.includes(`metaBonus('${id}')`));
- assert.ok(choices.includes("metaBonus('rarity')"));
- assert.ok(xp.includes('S.xpBonus'));
- assert.ok(effects.includes('S.buffDuration'));
- assert.ok(dmg.includes('S.critChance'));
- assert.ok(movement.includes('S.dashCooldown'));
- assert.ok(shop.includes('metaCost(m,n)'));
- assert.ok(shop.includes('save.meta[m.id]=n+1'));
- assert.ok(shop.includes('activeMetaTab'));
+ assert.ok(start.includes('configureSortie(S,mission,weapon,campaign())'));
+ assert.ok(!start.includes('metaBonus('));
+ assert.ok(!read('src/modules/50-ui/pages/main-menu.js').includes('showProgression('));
 });

@@ -1,5 +1,6 @@
 function updateHUD(){
  if(!S)return;const p=S.player;
+ if(S.sortie){updateSortieHUD();return}
  $('hpfill').style.width=Math.max(0,p.hp/p.maxHp*100)+'%';$('hptext').textContent=Math.ceil(p.hp)+'/'+Math.ceil(p.maxHp);
  $('xpfill').style.width=Math.max(0,S.xp/S.xpNeed*100)+'%';$('leveltext').textContent='УР. '+S.lvl;
  if(trainingMode){$('timer').textContent='ПОЛИГОН';$('kills').textContent=Math.round(trainingRecord.damage).toLocaleString('ru')+' УРОНА';$('shards').textContent='DPS '+Math.round(trainingRecord.lastDps);}else{$('timer').textContent=S.t>RUN_DURATION?'БОСС':formatTime(RUN_DURATION-S.t);$('kills').textContent=S.kills+(W<=700?' УБ.':' УНИЧТОЖЕНО');$('shards').textContent='✧ '+S.shards;}

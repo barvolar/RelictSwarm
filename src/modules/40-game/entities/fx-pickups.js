@@ -3,11 +3,13 @@ function floatNum(x,y,val,col){if(S.floaters.length>70)S.floaters.shift();S.floa
 function heal(n){let p=S.player;p.hp=Math.min(p.maxHp,p.hp+n*(1+(S.healBonus||0)))}
 function spawnPowerup(x=null,y=null,type=null){if(!S)return;const types=['magnet','rage','invuln','heal','timeStop'],choice=type||types[Math.floor(Math.random()*types.length)];
  const a=rand(0,TAU),r=rand(125,240),px=x??S.player.x+Math.cos(a)*r,py=y??S.player.y+Math.sin(a)*r;
- S.pickups.push({x:clamp(px,-1750,1750),y:clamp(py,-1750,1750),xp:38,r:14,life:28,type:choice});}
+ const drop={x:clamp(px,-1750,1750),y:clamp(py,-1750,1750),xp:38,r:14,life:28,type:choice};
+ if(S.sortie)containInSector(drop,S.sortie.mission,42);
+ S.pickups.push(drop);}
 function applyPowerup(o){
  switch(o.type){
  case 'core':S.fusionCores++;banner('◈ ЯДРО СИНТЕЗА ПОДОБРАНО!',4);break;
- case 'magnet':S.magnetTimer=4.5*(S.buffDuration||1);toast('◎ МАГНИТ: ВЕСЬ ОПЫТ НА КАРТЕ!',3);break;
+ case 'magnet':S.magnetTimer=4.5*(S.buffDuration||1);toast(tacticLanguage('Magnet · collecting supplies','Магнит · сбор материалов'),3);break;
  case 'rage':S.rageTimer=13*(S.buffDuration||1);toast('ϟ ЯРОСТЬ: УРОН ×2.1 И +45% СКОРОСТИ АТАК НА 13 СЕКУНД',3);break;
  case 'timeStop':S.timeStopTimer=4.5*(S.buffDuration||1);toast('❄ ОСТАНОВКА ВРЕМЕНИ: ВРАГИ И ИХ СНАРЯДЫ ЗАМЕРЛИ',3.3);break;
  case 'invuln':S.invulnTimer=8*(S.buffDuration||1);S.player.inv=Math.max(S.player.inv,S.invulnTimer);toast('⬡ НЕУЯЗВИМОСТЬ: 8 СЕКУНД',3);break;

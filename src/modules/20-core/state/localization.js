@@ -929,8 +929,8 @@ const I18N_PAIRS=[
   "Electric saws distort space with chain lightning."
  ],
  [
-  "Точные лазерные импульсы. На высоком ранге пробивают противников.",
-  "Precise laser pulses pierce targets at high ranks."
+  "Точные лазерные импульсы по одной цели.",
+  "Precise laser pulses against a single target."
  ],
  [
   "Цепная молния перескакивает между врагами.",
@@ -2869,6 +2869,7 @@ NATIVE_EN_TO_RU.push(
 );
 I18N_PAIRS.push(['ЯЗЫК','LANGUAGE']);
 I18N_PAIRS.push(
+ ["Арсенал","Arsenal"],
  ["+10% к скорости движения", "+10% movement speed"],
  ["+20% к урону с дистанции от 240 ед.", "+20% damage at 240 units or farther"],
  ["+20% к урону в радиусе 140 ед.", "+20% damage within 140 units"],
@@ -2882,6 +2883,16 @@ I18N_PAIRS.push(
  ["НАЧАТЬ МИССИЮ", "START MISSION"],
  ["АНГАР", "HANGAR"]
 );
+I18N_PAIRS.push(["Используй добычу в мастерской.", "Use recovered supplies in the workshop."]);
+I18N_PAIRS.push(["Установи новый модуль в арсенале.", "Equip your new core in the arsenal."]);
+I18N_PAIRS.push(["ПОЛЯРНАЯ БАЗА", "ARCTIC BASE"]);
+I18N_PAIRS.push(["СЕКТОР ЗАЧИЩЕН", "SECTOR SECURED"]);
+I18N_PAIRS.push(["КАМПАНИЯ", "CAMPAIGN"]);
+I18N_PAIRS.push(["Миссии", "Missions"]);
+I18N_PAIRS.push(["Мастерская", "Workshop"]);
+I18N_PAIRS.push(["Облики", "Skins"]);
+I18N_PAIRS.push(["Инструкция", "Field guide"]);
+I18N_PAIRS.push(["Пропустить подсказки", "Skip hints"]);
 I18N_PAIRS.sort((a,b)=>b[0].length-a[0].length);
 // Existing web, CrazyGames and Yandex releases remain English-only.
 // Playgama starts in English; the player can explicitly switch to Russian.
