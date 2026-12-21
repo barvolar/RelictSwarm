@@ -35,6 +35,7 @@ function bossReinforcements(e,id,count,limit=9){
 }
 function bossAttack(e,dt,dx,dy,d){
  if(!e.elite)return;
+ e.kick=Math.max(0,(e.kick||0)-dt);
  e.castTime=Math.max(0,(e.castTime||0)-dt);
  e.biteTime=Math.max(0,(e.biteTime||0)-dt);
  e.special-=dt;
@@ -162,22 +163,20 @@ function bossAttack(e,dt,dx,dy,d){
     bossBullet(e,angle,250+phase*32,23+phase*8,'#fa9acf',7,4.4);
    }
    bossHazard({type:'sweep',owner:e,x:e.x,y:e.y,
-    ang:aim-1.0,turnSpeed:1.05+phase*.3,len:560,r:27,
+    ang:aim,lockTime:.42,len:560,r:27,
     delay:1.25,col:'#fa9acf',dmg:31+phase*9});
    banner('РЕАКТОР: ПЛАЗМЕННЫЙ ЗАЛП!',1.6);
   }
   if(phase&&turn%2===0)bossReinforcements(e,'phantom',2,5);
   e.special=phase?3.5:4.85;
  }else if(e.id==='omega'){
-  // Omega: rotate dangerous corridors and alternate a safe-centered pressure ring.
+  // Omega tracks, locks and fires. In phase two it reacquires after the first shot.
   if(turn%2===1){
-   e.bossDashWind=1.55;
-   bossHazard({type:'sweep',owner:e,x:e.x,y:e.y,
-    ang:aim-1.2,turnSpeed:1.18+phase*.22,len:640,
-    r:33+phase*8,delay:1.55,col:'#ffc06f',dmg:34+phase*9});
-   if(phase)bossHazard({type:'sweep',owner:e,x:e.x,y:e.y,
-    ang:aim+1.2,turnSpeed:-1.18,len:640,r:24,
-    delay:1.55,col:'#ffd699',dmg:26});
+   for(let i=0;i<=phase;i++){
+    bossHazard({type:'sweep',owner:e,x:e.x,y:e.y,ang:aim,
+     lockTime:.48,startAfter:i*1.55,len:640,r:i?24:33+phase*8,
+     delay:1.55+i*.92,col:i?'#ffd699':'#ffc06f',dmg:i?26:34+phase*9});
+   }
    banner('ОМЕГА: СОЛНЕЧНЫЙ ЗАЛП!',1.6);
   }else{
    bossHazard({type:'annulus',owner:e,x:e.x,y:e.y,inner:105,r:265,

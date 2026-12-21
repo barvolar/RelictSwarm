@@ -224,3 +224,33 @@ test('stepping out of the warned lane after launch avoids the shot',()=>{
  ctx.updateHazards(1.08);S.player.y=65;ctx.updateHazards(.8);
  assert.equal(seen.hits,0);
 });
+
+test('Omega opening shot hits a stationary player in both phases and follows until lock',()=>{
+ for(const phase of [0,1])for(const offset of [0,140]){
+  const {ctx,S,seen}=mock(),e=boss('omega',phase);
+  ctx.bossAttack(e,.016,-240,0,240);
+  ctx.updateHazards(.7);
+  S.player.y=offset;
+  ctx.updateHazards(.4);
+  const h=S.hazards[0];
+  assert.equal(h.ang,Math.atan2(offset,-240));
+  ctx.updateHazards(.5);
+  assert.equal(seen.hits,0);
+  ctx.updateHazards(.31);
+  assert.equal(seen.hits,1);
+ }
+});
+
+test('Omega allows a dodge after lock, then phase two reacquires the new position',()=>{
+ const {ctx,S,seen}=mock(),e=boss('omega',1);
+ ctx.bossAttack(e,.016,-240,0,240);
+ ctx.updateHazards(1.12);
+ S.player.y=155;
+ ctx.updateHazards(.83);
+ assert.equal(seen.hits,0);
+ assert.equal(S.hazards[0].ang,Math.PI);
+ ctx.updateHazards(.14);
+ assert.equal(S.hazards[1].ang,Math.atan2(155,-240));
+ ctx.updateHazards(.8);
+ assert.equal(seen.hits,1);
+});

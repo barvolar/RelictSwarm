@@ -6,7 +6,7 @@ if(typeof Image!=='undefined'){
  for(const [name,url] of Object.entries(arcticUrls)){
   const image=new Image();
   arcticArt[name]=image;
-  if(name==='hero')image.onload=()=>{
+  if(name==='hero'&&typeof SKIN_PREVIEW_CACHE!=='undefined')image.onload=()=>{
    SKIN_PREVIEW_CACHE.clear();
    const preview=document.querySelector('.home-unit .skin-canvas-preview');
    if(preview)preview.outerHTML=skinSvg(save.skin);
@@ -37,15 +37,43 @@ const iceJoints={
  sentry:[[31,44,.21,[0,28,37,33,33,48,20,58,0,60]],[24,63,.25,[0,60,20,58,33,48,30,73,20,75,0,94]],[31,79,.21,[0,94,20,75,30,73,39,76,37,100,0,100]]],
  hive:[[24,48,.25,[0,23,30,40,22,59,0,59]],[21,64,.13,[0,59,22,55,34,76,0,85]],[32,78,.21,[0,85,32,71,42,100,0,100]]],
  phantom:[[43,40,.28,[0,19,44,37,39,63,31,92,0,92]]],
- boss1:[[28,34,.16,[0,13,32,29,25,46,0,60]],[24,56,.19,[0,60,25,42,29,59,0,80]],[32,66,.22,[0,80,30,56,41,69,32,100,0,100]]],
- boss2:[[24,36,.16,[0,0,36,0,34,28,21,49,0,76]],[28,62,.19,[0,83,26,43,34,55,32,100,0,100]]],
- boss3:[[22,55,.15,[0,45,28,49,28,67,0,88]],[32,65,.2,[0,88,30,55,40,68,34,100,0,100]]],
- synth1:[[24,46,.13,[0,30,28,36,24,55,0,70]],[29,64,.23,[0,70,26,51,37,60,31,100,0,100]]],
- synth2:[[20,49,.16,[0,29,28,43,22,58,0,77]],[32,64,.21,[0,77,26,53,39,61,31,100,0,100]]],
- synth3:[[22,43,.2,[0,29,28,36,25,49,0,57]],[27,64,.23,[0,57,24,48,38,66,39,100,0,100]]],
- omega:[[26,63,.18,[0,62,20,47,38,64,34,100,0,100]]]
+ // Cut through the transparent valleys up to the knuckle, including the curled tips.
+ boss1:[[27,31,.13,[0,9,21,14,30,26,26,39,20,40,12,43,0,56]],[27,50,.14,[0,56,12,43,20,40,26,39,33,51,28,58,18,68,16,85,0,86]],[33,63,.18,[16,100,16,85,18,68,28,58,32,54,39,60,41,71,35,100]]],
+ boss2:[[27,32,.14,[0,0,39,0,29,12,30,22,35,29,33,38,25,38,16,38,8,51,6,69,0,70]],[27,51,.14,[8,100,9,59,19,51,29,45,33,50,30,61,24,76,23,100]]],
+ boss3:[[25,50,.12,[0,51,9,39,26,38,31,45,26,51,17,60,16,84,0,84]],[32,57,.16,[16,100,16,84,17,60,26,51,32,46,39,50,39,63,29,83,29,100]]],
+ synth1:[[26,46,.13,[0,47,10,37,20,36,32,47,29,55,17,60,10,78,0,78]],[31,63,.16,[10,100,10,78,17,60,29,55,34,58,39,67,35,100]]],
+ synth2:[[28,56,.14,[0,65,9,48,15,45,25,47,33,54,28,59,22,65,21,86,0,86]],[32,64,.15,[21,100,21,86,22,65,28,59,34,55,40,63,36,100]]],
+ synth3:[[26,66,.19,[0,67,13,60,20,60,25,65,32,61,38,68,32,77,41,100,0,100]]],
+ omega:[[26,65,.16,[0,100,0,73,9,71,14,59,23,53,32,58,36,68,41,100]]]
+
 };
 const jointCache=new Map();
+// A curved blade can graze a neighbouring cut. Keep only the connected piece
+// of each boss layer when constructing the rig, never during frame rendering.
+function trimJointLayer(canvas){
+ const g=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ const pixels=g.getImageData?.(0,0,w,h);
+ if(!pixels)return;
+ const rgba=pixels.data;
+ const labels=new Uint32Array(w*h),queue=new Uint32Array(w*h);
+ let largest=0,size=0;
+ for(let i=0;i<labels.length;i++){
+  if(labels[i]||rgba[i*4+3]<64)continue;
+  const tag=i+1;
+  let end=1;queue[0]=i;labels[i]=tag;
+  for(let j=0;j<end;j++){
+   const k=queue[j],x=k%w;
+   for(let y=k-w;y<=k+w;y+=w){
+    for(let n=y-(x>0);n<=y+(x<w-1);n++){
+     if(!labels[n]&&rgba[n*4+3]>=64){labels[n]=tag;queue[end++]=n}
+    }
+   }
+  }
+  if(end>size){size=end;largest=tag}
+ }
+ for(let i=0;i<labels.length;i++)if(labels[i]!==largest)rgba[i*4+3]=0;
+ g.putImageData(pixels,0,0);
+}
 function enemyRig(id,art){
  if(jointCache.has(id))return jointCache.get(id);
  const img=arcticArt[art[0]],s=img.width/1254;
@@ -67,13 +95,17 @@ function enemyRig(id,art){
     for(let i=0;i<points.length;i+=2)ctx.lineTo((side<0?points[i]:100-points[i])*w/100,points[i+1]*h/100);
     ctx.closePath();
    }
-   l.translate(-left,-y0);outline(l);l.clip();l.drawImage(img,x,y,w,h,0,0,w,h);
-   g.save();outline(g);g.clip();
+   l.save();l.translate(-left,-y0);outline(l);l.clip();l.drawImage(img,x,y,w,h,0,0,w,h);
+   l.restore();g.save();outline(g);g.clip();
    // Keep the shell over the attachment point.
-   const join=Math.min(px,w-px);
+   const join=/^(boss|synth|omega)/.test(id)?w/2:Math.min(px,w-px);
    g.clearRect(side<0?0:w-join,0,join,h);g.restore();
    parts.push({limb,left,y0,px,py,side,j,amplitude});
   }
+ }
+ if(/^(boss|synth|omega)/.test(id)){
+  trimJointLayer(body);
+  for(const p of parts)trimJointLayer(p.limb);
  }
  const rig={body,parts,w,h};jointCache.set(id,rig);
  return rig;
@@ -89,8 +121,14 @@ function drawIceRig(e,art,width,beat){
   const step=Math.sin(phase+p.j*(wing?.7:Math.PI));
   const swing=braced?0:wind?-.8*p.side:step*(wing||e.elite&&p.j===0?p.side:1);
   cx.save();cx.translate(p.px,p.py);const jaw=e.id==='boss1'&&p.j===2;
-  const gape=jaw?(e.leap>0?.66*Math.sin(Math.PI*e.leap):e.biteTime>0?-.36*e.biteTime/.32:0):0;
-  cx.rotate(swing*p.amplitude*.78-p.side*gape);
+  const gape=jaw?(e.leap>0?.44*Math.sin(Math.PI*e.leap):e.biteTime>0?-.29*e.biteTime/.32:0):0;
+  if(e.elite){
+   // A socket underneath both layers keeps the hinge covered at full extension.
+   circ(0,0,w*.061,'#151326','#07091b',w*.009);
+   circ(0,0,w*.042,'#413858');
+  }
+  const brace=e.elite&&!jaw&&e.castTime>0?Math.min(1,e.castTime*3)*(.09+.055*Math.sin(e.t*9+p.j)):0;
+  cx.rotate(swing*p.amplitude*.78-p.side*(gape+brace-(e.kick||0)*.86));
   if(wing&&!braced)cx.scale(.86+.14*Math.cos(phase+p.j*.65),1);
   cx.drawImage(p.limb,p.left-p.px,p.y0-p.py);cx.restore();
  }
@@ -102,6 +140,8 @@ function iceEnemy(e){
  if(!art||!iceReady(art[0]))return false;
  const r=e.r,beat=e.stun>0||e.frost>0?0:Math.sin(e.t*(e.elite?5:15)+e.seed);
  cx.save();
+ if(e.lockAim!=null&&e.castTime>0)cx.rotate(e.lockAim-Math.atan2(S.player.y-e.y,S.player.x-e.x));
+ if(e.kick>0)cx.translate(0,r*.18*(e.kick/.22)**2);
  if(e.leap>0||e.biteTime>0){
   const height=Math.sin(Math.PI*(e.leap||0)),scale=1+height*.31;
   cx.rotate(e.leapAim-Math.atan2(S.player.y-e.y,S.player.x-e.x));

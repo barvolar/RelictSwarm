@@ -22,12 +22,15 @@ function bossImpact(h,x,y){
 }
 function advanceBossShot(h){
  const before=h.travel||0;
+ if(!before&&h.owner){
+  h.owner.kick=.22;h.owner.lockAim=null;
+ }
  h.travel=Math.min(1,-h.delay/h.flight);
  const dx=Math.cos(h.ang)*h.len,dy=Math.sin(h.ang)*h.len;
  const x=h.x+dx*h.travel,y=h.y+dy*h.travel;
  // Sweep the distance travelled this frame so a fast blade cannot skip the player.
  if(!h.struck&&pointSegmentDist(S.player.x,S.player.y,h.x+dx*before,h.y+dy*before,x,y)<h.r+S.player.rad){
-  h.struck=true;hitPlayer(h.dmg,x,y);burst(x,y,h.col,9,90);
+  h.struck=true;bossImpact(h,x,y);hitPlayer(h.dmg,x,y);burst(x,y,h.col,9,90);
  }
  h.life=h.flight+h.delay;
  if(h.travel>=1){h.hit=true;burst(x,y,h.col,7,85)}
@@ -36,7 +39,11 @@ function updateHazards(dt){
  for(const h of S.hazards){
   h.delay-=dt;h.life-=dt;
   if(h.owner&&h.owner.hp<=0){h.hit=true;h.life=-1;continue;}
-  // The telegraphed sweep visibly rotates before the actual strike.
+  // Follow the player only during acquisition. Never steer a locked or airborne shot.
+  if(h.lockTime&&h.delay+dt>h.lockTime){
+   h.ang=Math.atan2(S.player.y-h.y,S.player.x-h.x);
+   if(h.delay<=h.lockTime)h.owner.lockAim=h.ang;
+  }
   if(h.type==='sweep'&&h.delay+dt>0)h.ang+=(h.turnSpeed||0)*Math.min(dt,h.delay+dt);
   if(h.type==='dash'&&!h.hit){advanceLeap(h);continue}
   if(h.type==='forgeScorch'){
@@ -73,7 +80,7 @@ function updateHazards(dt){
 }
 function drawHazards(){
  for(const h of S.hazards){
-  if(h.hit)continue;
+  if(h.hit||h.warning-h.delay<(h.startAfter||0))continue;
   // Red/amber indicates incoming enemy damage. Cyan in annuli marks safe centers.
   const k=clamp(1-h.delay/1.7,0,1),imminent=h.delay<.32;
   cx.save();cx.globalAlpha=.58+.35*k;
@@ -82,31 +89,15 @@ function drawHazards(){
   }else if(h.type==='dash'||h.type==='slash'||h.type==='sweep'){
    if(h.travel!=null)drawBossShot(h);
    else drawBossWarning(h,imminent?'#ffe4be':'#ff6475');
-  }else if(h.type==='annulus'){
-   cx.fillStyle=imminent?'#ff495436':'#ff364324';
-   cx.strokeStyle=imminent?'#ffe1b1':'#ff6779';cx.lineWidth=imminent?5:3.5;
-   cx.beginPath();cx.arc(h.x,h.y,h.r,0,TAU);
-   cx.moveTo(h.x+h.inner,h.y);cx.arc(h.x,h.y,h.inner,0,TAU,true);cx.fill('evenodd');cx.stroke();
-   ring(h.x,h.y,h.inner,'#76e2d1',3.2);
-   ring(h.x,h.y,h.r,'#ff8598',imminent?4:2.5);
-   cx.strokeStyle=imminent?'#fff5d9':'#ffccd0';cx.lineWidth=2.8;
-   cx.beginPath();cx.arc(h.x,h.y,Math.max(h.inner+2,h.r*(1-k)),0,TAU);cx.stroke();
   }else{
-   cx.fillStyle=h.type==='forgeMeteor'?(imminent?'#ff9a523f':'#ff94402e'):(imminent?'#ff495436':'#ff364324');
-   cx.strokeStyle=imminent?'#ffe1b1':'#ff6779';
-   cx.lineWidth=imminent?5:3.5;
-   cx.beginPath();cx.arc(h.x,h.y,h.r,0,TAU);cx.fill();cx.stroke();
-   cx.setLineDash([8,8]);
-   cx.strokeStyle='#ff9a9c';cx.lineWidth=1.5;
-   cx.beginPath();cx.arc(h.x,h.y,h.r+6,0,TAU);cx.stroke();
-   cx.setLineDash([]);
-   cx.strokeStyle=imminent?'#fff5d9':'#ffccd0';cx.lineWidth=2.8;
-   cx.beginPath();cx.arc(h.x,h.y,Math.max(2,h.r*(1-k)),0,TAU);cx.stroke();
-   cx.fillStyle=imminent?'#fff5d9':'#ffb2b8';
-   cx.beginPath();cx.moveTo(h.x-6,h.y-6);cx.lineTo(h.x+6,h.y+6);
-   cx.moveTo(h.x+6,h.y-6);cx.lineTo(h.x-6,h.y+6);cx.lineWidth=2;cx.strokeStyle=cx.fillStyle;cx.stroke();
+   cx.fillStyle=imminent?'#ff49274d':'#ff343726';
+   cx.strokeStyle=imminent?'#ffe9b9':'#ff6779';cx.lineWidth=imminent?3:2;
+   cx.setLineDash([10,5]);cx.beginPath();cx.arc(h.x,h.y,h.r,0,TAU);
+   if(h.inner){cx.moveTo(h.x+h.inner,h.y);cx.arc(h.x,h.y,h.inner,0,TAU,true)}
+   cx.fill('evenodd');cx.stroke();cx.setLineDash([]);
+   if(h.inner)ring(h.x,h.y,h.inner,'#76e2d1',2);
+   drawBossPayload(h);
   }
-  if(h.type==='circle'||h.type==='forgeMeteor'||h.type==='annulus')drawBossPayload(h);
   cx.restore();
  }
 }
