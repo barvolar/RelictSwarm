@@ -68,3 +68,19 @@ test('flamethrower uses one live visual jet and preserves its existing damage co
  assert.ok(source.includes('burn:4,burnPower:igniteDps'));
  assert.ok(read('src/modules/70-render/layers/projectile-effects.js').includes('const emitter=jet||fx;'));
 });
+
+test('cryo follows nozzle translation, recoil and a reversal without moving the damage origin',()=>{
+ const drone={id:'cryo',lvl:1,flash:.18,aimUntil:2,aimX:200,aimY:70};
+ const pos={x:100,y:70},fx={type:'cryo',owner:drone,x:115,y:70,ang:0};
+ const ctx=vm.createContext({drone,pos,fx,ambient:0,TAU:Math.PI*2,S:{t:1,drones:[drone]},
+  DRONES:{cryo:{color:'#a2f0ff'}},getDronePos:()=>pos,chooseCombatTarget:()=>null,
+  cx:{save(){},restore(){},translate(){},rotate(){},scale(){}},ring(){},glow(){},iceGun:()=>true});
+ for(const name of ['drones','projectile-effects'])vm.runInContext(read('src/modules/70-render/layers/'+name+'.js'),ctx);
+ const pose=()=>vm.runInContext('drawDrone(pos,drone,0);flameJetPose(fx)',ctx);
+ assert.equal(pose().x,122);
+ Object.assign(pos,{x:330,y:180});Object.assign(drone,{aimX:100,aimY:180,flash:0});
+ const jet=pose();
+ assert.equal(jet.x,306);assert.ok(Math.abs(jet.y-180)<1e-6);
+ assert.equal(fx.x,115);assert.equal(fx.y,70);
+ ctx.S.drones=[];assert.equal(pose(),null);
+});

@@ -6894,7 +6894,9 @@ function droneUpdate(dt){
      applyChill(e,chillPower);
     }
    }
-   S.fx.push({type:'cryo',x:origin.x,y:origin.y,ang:Math.atan2(a.dy,a.dx),length,half,life:.44,max:.44,seed:rand(0,500)});
+   const wave={type:'cryo',owner:d,x:origin.x,y:origin.y,ang:Math.atan2(a.dy,a.dx),length,half,life:.44,max:.44,seed:rand(0,500)};
+   const live=S.fx.find(f=>f.type==='cryo'&&f.owner===d);
+   if(live)Object.assign(live,wave);else S.fx.push(wave);
    burst(origin.x+a.dx*Math.min(length*.65,180),origin.y+a.dy*Math.min(length*.65,180),'#b1f7ff',8,82);continue;
   }
   if(d.id==='mine'||d.id==='fusion_singularity'){
@@ -7794,42 +7796,54 @@ function toolsFor(c,t,metal, dark){
  }
  return {at,path,line,dot,halo,panel,box,led,around,spark}
 }
- function frostWave(c,fx,t,lite){
-  const {at,path,line,halo,around}=toolsFor(c,t)
-  const b='#b7fcff',white='#effcff'
-  c.save();c.translate(fx.x,fx.y);c.rotate(fx.ang)
-  const u=1-clamp(fx.life/fx.max,0,1)
-
-  const reach=fx.length,front=reach*Math.min(1,u*2.15),fade=Math.min(1,(1-u)*3),angle=fx.half
-  at(0,0,0,()=>{
-   c.globalAlpha=fade
-   const mist=c.createRadialGradient(0,0,0,0,0,front+1)
-   mist.addColorStop(0,'#eaffffcf');mist.addColorStop(.21,'#61edff92');mist.addColorStop(.72,'#238bff40');mist.addColorStop(.96,'#abfbff80');mist.addColorStop(1,'#93ecff00')
-   c.beginPath();c.moveTo(0,0);c.arc(0,0,front,-angle,angle);c.closePath();c.fillStyle=mist;c.fill()
-   for(let j=0;j<4;j++){
-    const r=front-j*9
-    if(r<=0)continue
-    c.beginPath()
-    for(let i=0;i<=42;i++){
-     const a=angle*(i/21-1),d=r*(1+.015*sin(i*7.7+j+t*17)+.008*sin(i*1.3))
-     c.lineTo(d*cos(a),d*sin(a))
-    }
-    c.globalAlpha=fade*(1-j*.21);c.strokeStyle=j?'#97eaff':'#f1ffff';c.lineWidth=j?.68:1.55;c.stroke()
-   }
-   for(let i=0;i<(lite?25:76);i++){
-    const f=(i*.618034+u*1.96)%1,d=reach*f
-    if(d>front)continue
-    const a=sin(i*57.43)*angle*.96
-    c.globalAlpha=fade*(.54+.42*sin(i*34))
-    at(d*cos(a),d*sin(a),a,()=>{
-     if(!lite&&i%6===0)around(6,t+i,()=>{line(0,0,3.2,0,white,.6);line(1.6,0,2.4,.85,b,.45)})
-     else path([0,-.8,3,0,0,.8,-Math.min(d,6+f*10),0],i%2?white:b,null)
-    })
-   }
-   halo(0,0,14,b)
-  })
+// Mist and ice are simulated in nozzle space, never left at the shot origin.
+function frostWave(c,fx,t,lite,jet){
+ const age=1-clamp(fx.life/fx.max,0,1),seed=fx.seed||0
+ const reach=fx.length-(fx.owner?9:0),front=Math.min(1,.08+age*3.4)
+ const fade=Math.min(1,(1-age)*3.3),spread=fx.half
+ const {path,line}=toolsFor(c,t)
+ c.save();c.translate(jet.x,jet.y);c.rotate(jet.ang)
+ function mist(x,y,r,alpha,bright){
+  const g=c.createRadialGradient(x,y,0,x,y,r)
+  g.addColorStop(0,bright?'#ecffff':'#91e7ff')
+  g.addColorStop(.48,bright?'#9dfbff99':'#50cfff77')
+  g.addColorStop(1,'#52b9ff00')
+  c.globalAlpha=fade*alpha;c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
+ }
+ const clouds=lite?15:38
+ for(let i=0;i<clouds;i++){
+  const u=(i*.618034+age*.88)%1
+  if(u>front)continue
+  const a=spread*(.64*sin(i*7.75+seed)+.12*sin(14*u-12*age+i))
+  const r=reach*u,x=r*cos(a),y=r*sin(a)
+  mist(x,y,10+r*(.12+.065*sin(i*23+age*9)),(.66-.32*u)*Math.min(1,(1-u)*7),i%4===0)
+ }
+ // Narrow turbulent streams break up into shards as they expand.
+ for(let i=0;i<(lite?4:9);i++){
+  const a=spread*.83*sin(i*8+seed),end=reach*Math.min(front,.49+.42*cos(i*4.3+age*3))
+  const x=end*cos(a),y=end*sin(a),curl=sin(i*13+age*11)*end*.095
+  const g=c.createLinearGradient(0,0,x,y)
+  g.addColorStop(0,'#ffffff');g.addColorStop(.34,'#97f8ffc0');g.addColorStop(1,'#4abaff00')
+  c.globalAlpha=.6*fade;c.strokeStyle=g;c.lineWidth=1.5+i%3
+  c.beginPath();c.moveTo(0,(i%3-1)*3);c.bezierCurveTo(x*.34,y*.1,x*.58,y*.72+curl,x,y);c.stroke()
+ }
+ for(let i=0;i<(lite?24:86);i++){
+  const u=(i*.75488+age*(1.15+.34*sin(i*41)))%1
+  if(u>front)continue
+  const a=spread*.97*sin(i*16.4+seed+.16*sin(age*12+i)),r=reach*u
+  c.save();c.translate(r*cos(a),r*sin(a));c.rotate(a)
+  c.globalAlpha=fade*(.6+.38*sin(i*7+age*17))*Math.min(1,(1-u)*10)
+  if(i%5===0){
+   c.rotate(sin(i+age*6)*.65)
+   const l=2+u*5
+   path([-l,0,0,-2,l,0,0,2],'#85e8ff',null)
+   path([-l,0,0,-2,l,0],'#fff',null)
+  }else line(-2-u*9,0,1,0,i%3?'#acfbff':'#fff',.65+i%3*.45)
   c.restore()
  }
+ mist(4,0,17,.95,true);mist(15,0,16,.68,true)
+ c.restore()
+}
 function lightning(c,fx,t){
  const {a,b}=fx,fade=clamp(fx.life/fx.max,0,1)
  const {spark,halo,dot}=toolsFor(c,t)
@@ -8093,8 +8107,8 @@ function drawDrone(pos,d,i){const color=DRONES[d.id].color;cx.save();cx.translat
   const lockedAim=d.aimUntil>=S.t&&Number.isFinite(d.aimX)&&Number.isFinite(d.aimY);
   let a=lockedAim?Math.atan2(d.aimY-pos.y,d.aimX-pos.x)+Math.PI/2:
     e?Math.atan2(e.y-pos.y,e.x-pos.x)+Math.PI/2:ambient+i*1.5;
-  // A live flamethrower jet uses the same facing as the rendered nozzle.
-  if(d.id==='flame')d.visualAimAngle=a-Math.PI/2;
+  // Jets follow the actual gun orientation, including its target lock.
+  if(d.id==='flame'||d.id==='cryo')d.visualAimAngle=a-Math.PI/2;
   cx.rotate(a);let rank=d.lvl,linked=d.id.startsWith('fusion_');if(linked)cx.scale(1.24,1.24);glow(0,0,35+Math.min(12,rank)*3+(linked?15:0),color,linked?.55:.24);if(linked){ring(0,0,31+Math.sin(ambient*7)*2,color,2.4);for(let j=0;j<4;j++){let an=j*TAU/4+ambient*1.7;circ(Math.cos(an)*29,Math.sin(an)*29,2.5,color)}}cx.save();cx.scale(1,.48);ring(0,10,16,color+'66',2);cx.restore();if(linked){ring(0,0,33+3*Math.sin(ambient*5),color,3);glow(0,0,55,color,.37);for(let z=0;z<6;z++){let a=z*TAU/6+ambient;poly([[Math.cos(a)*22,Math.sin(a)*22],[Math.cos(a-.14)*38,Math.sin(a-.14)*38],[Math.cos(a+.14)*38,Math.sin(a+.14)*38]],'#29485b',color,1.8)}glow(0,0,30,color,.6);}
  if(typeof iceGun==='function'&&iceGun(d,linked,color)){cx.restore();return}
  if(['saw','fusion_thermal','fusion_tesla','fusion_frostblade','fusion_magnetblade'].includes(d.id)){const thermal=d.id==='fusion_thermal',frost=d.id==='fusion_frostblade',magnet=d.id==='fusion_magnetblade';if(thermal){glow(0,0,58,'#ff681c',.58);ring(0,0,29,'#ffb54a',4);}cx.rotate(ambient*(7+Math.log1p(wm(d,'spin'))*3));for(let k=0;k<8;k++){let a=k*TAU/8;poly([[Math.cos(a)*14,Math.sin(a)*14],[Math.cos(a+.19)*27,Math.sin(a+.19)*27],[Math.cos(a+.4)*15,Math.sin(a+.4)*15]],thermal?'#ec6626':frost?'#5dbaee':magnet?'#9972c9':'#b7ad97',thermal?'#fff1a6':frost?'#ecffff':magnet?'#ebd2ff':'#ffdaa6',1.4)}circ(0,0,15,thermal?'#6f281c':'#304957',color,3);circ(0,0,7,color);if(rank>=8){ring(0,0,36,color,3.4);for(let j=0;j<5;j++){let a=j*TAU/5-ambient*5;circ(Math.cos(a)*35,Math.sin(a)*35,3.2,'#fff1b1')}}cx.restore();return}
@@ -8174,7 +8188,9 @@ function flameJetPose(fx){
  if(i<0)return null;
  const pos=getDronePos(fx.owner,i);
  const ang=Number.isFinite(fx.owner.visualAimAngle)?fx.owner.visualAimAngle:fx.ang;
- return {x:pos.x+Math.cos(ang)*20,y:pos.y+Math.sin(ang)*20,ang};
+ // Match the vent's local position after recoil in frostUnit().
+ const offset=fx.type==='cryo'?24-2*Math.min(1,(fx.owner.flash||0)/.18):20;
+ return {x:pos.x+Math.cos(ang)*offset,y:pos.y+Math.sin(ang)*offset,ang};
 }
 function drawFireJet(fx,jet,lite){
  const emitter=jet||fx;
@@ -8262,10 +8278,13 @@ function drawBullets(){
   cx.restore();
  }else if(b.type==='gravitySeed'){glow(0,0,28,'#b79aff',.4);ring(0,0,9,'#a88cff',2);circ(0,0,5,'#080514','#dbc7ff',2)}else if(b.type==='boomer'){cx.rotate(ambient*12);for(let k=0;k<5;k++){const a=k*TAU/5;poly([[Math.cos(a)*8,Math.sin(a)*8],[Math.cos(a-.19)*17,Math.sin(a-.19)*17],[Math.cos(a+.19)*17,Math.sin(a+.19)*17]],b.fireDisc?'#7b3f32':'#426f58',b.fireDisc?'#ffb46d':'#8affb2',1)}circ(0,0,7,b.fireDisc?'#fff0be':'#e8fff0',b.col,2)}else if(b.type==='rocket'){poly([[0,-11],[7,-2],[5,9],[-5,9],[-7,-2]],'#bcb3ac','#ffad92',2);glow(0,11,19,AMBER,.4);poly([[0,6],[5,14],[0,18],[-5,14]],AMBER)}else{if(!lite){line(0,20,0,-10,'#06ffef66',7);line(0,16,0,-12,'#72fff8',3)}line(0,8,0,-13,'#edffff',2.4);circ(0,-4,3,b.col)}cx.restore()}
  for(const b of S.enemyBullets){if(!visible(b.x,b.y,24))continue;if(!lite)glow(b.x,b.y,19,RED,.25);circ(b.x,b.y,b.r+1,'#ff453d','#541434',1.75);circ(b.x,b.y,b.r*.74,b.col||'#fff1c0');circ(b.x,b.y,b.r*.34,'#fff')}
- for(const fx of S.fx){const jet=fx.type==='flame'?flameJetPose(fx):null;if(fx.type==='flame'&&!jet)continue;const pt=jet||fx.a||fx;if(!visible(pt.x,pt.y,Math.max(fx.length||0,fx.r||60,90))&&!(fx.b&&visible(fx.b.x,fx.b.y,80)))continue;cx.save();cx.globalAlpha=clamp(fx.life/fx.max,0,1);if(fx.type==='pulseFlash'||fx.type==='pulseImpact'){drawPulseEffect(fx)}else if(fx.type==='rail'){cx.lineCap='round';line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#8b5e2b',fx.width*3);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffe39b',fx.width);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffffff',Math.max(2,fx.width*.3));glow(fx.a.x,fx.a.y,55,'#ffdb86',.6)}else if(jet){
+ for(const fx of S.fx){const stream=fx.type==='flame'||fx.type==='cryo';
+  const jet=stream?flameJetPose(fx):null;
+  if(stream&&!jet)continue;
+  const pt=jet||fx.a||fx;if(!visible(pt.x,pt.y,Math.max(fx.length||0,fx.r||60,90))&&!(fx.b&&visible(fx.b.x,fx.b.y,80)))continue;cx.save();cx.globalAlpha=clamp(fx.life/fx.max,0,1);if(fx.type==='pulseFlash'||fx.type==='pulseImpact'){drawPulseEffect(fx)}else if(fx.type==='rail'){cx.lineCap='round';line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#8b5e2b',fx.width*3);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffe39b',fx.width);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffffff',Math.max(2,fx.width*.3));glow(fx.a.x,fx.a.y,55,'#ffdb86',.6)}else if(fx.type==='flame'){
    drawFireJet(fx,jet,lite);
   }else if(fx.type==='cryo'){
-   arcticArsenal.frostWave(cx,fx,ambient,lite);
+   arcticArsenal.frostWave(cx,fx,ambient,lite,jet);
   }else if(fx.type==='ring'){ring(fx.x,fx.y,fx.r*(1.65-fx.life/fx.max*.65),fx.col,2.8)}else if(fx.type==='lightning'){drawLightning(fx)}else if(fx.type==='beam'){line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,fx.col,fx.width*3.5);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#f2ffff',Math.max(.5,fx.width*.55));glow(fx.b.x,fx.b.y,24,fx.col,.23)}cx.restore()}
  if(lite){
   cx.save();

@@ -251,42 +251,54 @@ function toolsFor(c,t,metal, dark){
  }
  return {at,path,line,dot,halo,panel,box,led,around,spark}
 }
- function frostWave(c,fx,t,lite){
-  const {at,path,line,halo,around}=toolsFor(c,t)
-  const b='#b7fcff',white='#effcff'
-  c.save();c.translate(fx.x,fx.y);c.rotate(fx.ang)
-  const u=1-clamp(fx.life/fx.max,0,1)
-
-  const reach=fx.length,front=reach*Math.min(1,u*2.15),fade=Math.min(1,(1-u)*3),angle=fx.half
-  at(0,0,0,()=>{
-   c.globalAlpha=fade
-   const mist=c.createRadialGradient(0,0,0,0,0,front+1)
-   mist.addColorStop(0,'#eaffffcf');mist.addColorStop(.21,'#61edff92');mist.addColorStop(.72,'#238bff40');mist.addColorStop(.96,'#abfbff80');mist.addColorStop(1,'#93ecff00')
-   c.beginPath();c.moveTo(0,0);c.arc(0,0,front,-angle,angle);c.closePath();c.fillStyle=mist;c.fill()
-   for(let j=0;j<4;j++){
-    const r=front-j*9
-    if(r<=0)continue
-    c.beginPath()
-    for(let i=0;i<=42;i++){
-     const a=angle*(i/21-1),d=r*(1+.015*sin(i*7.7+j+t*17)+.008*sin(i*1.3))
-     c.lineTo(d*cos(a),d*sin(a))
-    }
-    c.globalAlpha=fade*(1-j*.21);c.strokeStyle=j?'#97eaff':'#f1ffff';c.lineWidth=j?.68:1.55;c.stroke()
-   }
-   for(let i=0;i<(lite?25:76);i++){
-    const f=(i*.618034+u*1.96)%1,d=reach*f
-    if(d>front)continue
-    const a=sin(i*57.43)*angle*.96
-    c.globalAlpha=fade*(.54+.42*sin(i*34))
-    at(d*cos(a),d*sin(a),a,()=>{
-     if(!lite&&i%6===0)around(6,t+i,()=>{line(0,0,3.2,0,white,.6);line(1.6,0,2.4,.85,b,.45)})
-     else path([0,-.8,3,0,0,.8,-Math.min(d,6+f*10),0],i%2?white:b,null)
-    })
-   }
-   halo(0,0,14,b)
-  })
+// Mist and ice are simulated in nozzle space, never left at the shot origin.
+function frostWave(c,fx,t,lite,jet){
+ const age=1-clamp(fx.life/fx.max,0,1),seed=fx.seed||0
+ const reach=fx.length-(fx.owner?9:0),front=Math.min(1,.08+age*3.4)
+ const fade=Math.min(1,(1-age)*3.3),spread=fx.half
+ const {path,line}=toolsFor(c,t)
+ c.save();c.translate(jet.x,jet.y);c.rotate(jet.ang)
+ function mist(x,y,r,alpha,bright){
+  const g=c.createRadialGradient(x,y,0,x,y,r)
+  g.addColorStop(0,bright?'#ecffff':'#91e7ff')
+  g.addColorStop(.48,bright?'#9dfbff99':'#50cfff77')
+  g.addColorStop(1,'#52b9ff00')
+  c.globalAlpha=fade*alpha;c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)
+ }
+ const clouds=lite?15:38
+ for(let i=0;i<clouds;i++){
+  const u=(i*.618034+age*.88)%1
+  if(u>front)continue
+  const a=spread*(.64*sin(i*7.75+seed)+.12*sin(14*u-12*age+i))
+  const r=reach*u,x=r*cos(a),y=r*sin(a)
+  mist(x,y,10+r*(.12+.065*sin(i*23+age*9)),(.66-.32*u)*Math.min(1,(1-u)*7),i%4===0)
+ }
+ // Narrow turbulent streams break up into shards as they expand.
+ for(let i=0;i<(lite?4:9);i++){
+  const a=spread*.83*sin(i*8+seed),end=reach*Math.min(front,.49+.42*cos(i*4.3+age*3))
+  const x=end*cos(a),y=end*sin(a),curl=sin(i*13+age*11)*end*.095
+  const g=c.createLinearGradient(0,0,x,y)
+  g.addColorStop(0,'#ffffff');g.addColorStop(.34,'#97f8ffc0');g.addColorStop(1,'#4abaff00')
+  c.globalAlpha=.6*fade;c.strokeStyle=g;c.lineWidth=1.5+i%3
+  c.beginPath();c.moveTo(0,(i%3-1)*3);c.bezierCurveTo(x*.34,y*.1,x*.58,y*.72+curl,x,y);c.stroke()
+ }
+ for(let i=0;i<(lite?24:86);i++){
+  const u=(i*.75488+age*(1.15+.34*sin(i*41)))%1
+  if(u>front)continue
+  const a=spread*.97*sin(i*16.4+seed+.16*sin(age*12+i)),r=reach*u
+  c.save();c.translate(r*cos(a),r*sin(a));c.rotate(a)
+  c.globalAlpha=fade*(.6+.38*sin(i*7+age*17))*Math.min(1,(1-u)*10)
+  if(i%5===0){
+   c.rotate(sin(i+age*6)*.65)
+   const l=2+u*5
+   path([-l,0,0,-2,l,0,0,2],'#85e8ff',null)
+   path([-l,0,0,-2,l,0],'#fff',null)
+  }else line(-2-u*9,0,1,0,i%3?'#acfbff':'#fff',.65+i%3*.45)
   c.restore()
  }
+ mist(4,0,17,.95,true);mist(15,0,16,.68,true)
+ c.restore()
+}
 function lightning(c,fx,t){
  const {a,b}=fx,fade=clamp(fx.life/fx.max,0,1)
  const {spark,halo,dot}=toolsFor(c,t)

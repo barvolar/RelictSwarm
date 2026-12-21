@@ -140,7 +140,9 @@ function droneUpdate(dt){
      applyChill(e,chillPower);
     }
    }
-   S.fx.push({type:'cryo',x:origin.x,y:origin.y,ang:Math.atan2(a.dy,a.dx),length,half,life:.44,max:.44,seed:rand(0,500)});
+   const wave={type:'cryo',owner:d,x:origin.x,y:origin.y,ang:Math.atan2(a.dy,a.dx),length,half,life:.44,max:.44,seed:rand(0,500)};
+   const live=S.fx.find(f=>f.type==='cryo'&&f.owner===d);
+   if(live)Object.assign(live,wave);else S.fx.push(wave);
    burst(origin.x+a.dx*Math.min(length*.65,180),origin.y+a.dy*Math.min(length*.65,180),'#b1f7ff',8,82);continue;
   }
   if(d.id==='mine'||d.id==='fusion_singularity'){
