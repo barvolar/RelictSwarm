@@ -169,11 +169,13 @@ function draw(c,key,t,k=0){
  }else{
   const num=n+(v===1&&blade?-2:v===2&&disc?2:0),radius=blade||disc?26:21
   dot(0,0,16,dark,ink,2);dot(0,0,14,null,metal,2);dot(0,0,12,null,h,1)
-  around(num,blade||disc?spin*3.1:well?spin*.7:0,j=>{
+  around(num,disc?spin*3.1:well?spin*.7:0,j=>{
    const col=j%2&&fusion?b:h
    if(blade||disc){
     const shapes=[[-7,-11,-6,-22,5,-27,2,-19,8,-14,3,-10],[-5,-10,-11,-18,-9,-28,0,-19,7,-17,4,-10],[-6,-10,-9,-18,-4,-25,4,-25,7,-16,4,-10]]
-    panel(shapes[v]);line(-4,-15,v===1?-8:-3,-21,col,2)
+    panel(shapes[v],blade&&j===0?h:metal);line(-4,-15,v===1?-8:-3,-21,col,2)
+    // A single marked tooth makes rotation readable even at reduced frame rates.
+    if(blade&&j===0){line(-4,-15,v===1?-8:-3,-21,h,4);led(-3,-17,2.1,h)}
     if(f==='ice')crystal(-3,-22,6,b)
     if(f==='stud'||v===2)led(0,-17,2,col)
     if(f==='fire')halo(1,-23,8,h)
@@ -196,7 +198,7 @@ function draw(c,key,t,k=0){
   })
  }
  dot(0,0,10,ink);dot(0,0,8.6,steel,metal,1.3);dot(0,0,7,ink)
- around(v===0?4:v===1?3:6,spin*.8,()=>line(-1.6,-8,1.6,-8,b,1.4))
+ around(v===0?4:v===1?3:6,blade?0:spin*.8,()=>line(-1.6,-8,1.6,-8,b,1.4))
  if(f==='void'||id==='frostwell'){dot(0,0,5,ink,h,2);halo(-3,-3,4,b)}
  else if(v===1||f==='prism')crystal(0,0,7,h)
  else if(v===2){for(const x of [-2.5,2.5])led(x,0,2.2,x<0?h:b)}

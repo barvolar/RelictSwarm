@@ -1,15 +1,24 @@
 const DRONE_ART_SCALE=.75;
 function drawHybridLinks(){}
-function drawDrone(pos,d,i){const color=DRONES[d.id].color;cx.save();cx.translate(pos.x,pos.y);let e=typeof weaponTarget==='function'?weaponTarget(pos,d):chooseCombatTarget(pos.x,pos.y,550,d.id);
-  const lockedAim=d.aimUntil>=S.t&&Number.isFinite(d.aimX)&&Number.isFinite(d.aimY);
-  let a=lockedAim?Math.atan2(d.aimY-pos.y,d.aimX-pos.x)+Math.PI/2:
-    e?Math.atan2(e.y-pos.y,e.x-pos.x)+Math.PI/2:ambient+i*1.5;
+const rotorWeapons=new Set(['saw','fusion_thermal','fusion_tesla','fusion_frostblade','fusion_magnetblade']);
+function drawDrone(pos,d,i){
+  const color=DRONES[d.id].color,rotor=rotorWeapons.has(d.id);
+  cx.save();cx.translate(pos.x,pos.y);
+  // A contact blade has no aim direction. Its axle turns independently of the orbit.
+  let a;
+  if(rotor){
+   a=S.t*8.4;
+  }else{
+   const locked=d.aimUntil>=S.t&&Number.isFinite(d.aimX)&&Number.isFinite(d.aimY);
+   const target=locked?{x:d.aimX,y:d.aimY}:typeof weaponTarget==='function'?weaponTarget(pos,d):chooseCombatTarget(pos.x,pos.y,550,d.id);
+   a=target?Math.atan2(target.y-pos.y,target.x-pos.x)+Math.PI/2:ambient+i*1.5;
+  }
   // Jets follow the actual gun orientation, including its target lock.
   if(d.id==='flame'||d.id==='cryo')d.visualAimAngle=a-Math.PI/2;
   d.displayAngle=a;
   cx.rotate(a);cx.scale(DRONE_ART_SCALE,DRONE_ART_SCALE);let rank=d.lvl,linked=d.id.startsWith('fusion_');if(linked)cx.scale(1.24,1.24);glow(0,0,35+Math.min(12,rank)*3+(linked?15:0),color,linked?.55:.24);if(linked){ring(0,0,31+Math.sin(ambient*7)*2,color,2.4);for(let j=0;j<4;j++){let an=j*TAU/4+ambient*1.7;circ(Math.cos(an)*29,Math.sin(an)*29,2.5,color)}}cx.save();cx.scale(1,.48);ring(0,10,16,color+'66',2);cx.restore();if(linked){ring(0,0,33+3*Math.sin(ambient*5),color,3);glow(0,0,55,color,.37);for(let z=0;z<6;z++){let a=z*TAU/6+ambient;poly([[Math.cos(a)*22,Math.sin(a)*22],[Math.cos(a-.14)*38,Math.sin(a-.14)*38],[Math.cos(a+.14)*38,Math.sin(a+.14)*38]],'#29485b',color,1.8)}glow(0,0,30,color,.6);}
  if(typeof iceGun==='function'&&iceGun(d,linked,color)){cx.restore();return}
- if(['saw','fusion_thermal','fusion_tesla','fusion_frostblade','fusion_magnetblade'].includes(d.id)){const thermal=d.id==='fusion_thermal',frost=d.id==='fusion_frostblade',magnet=d.id==='fusion_magnetblade';if(thermal){glow(0,0,58,'#ff681c',.58);ring(0,0,29,'#ffb54a',4);}cx.rotate(ambient*(7+Math.log1p(wm(d,'spin'))*3));for(let k=0;k<8;k++){let a=k*TAU/8;poly([[Math.cos(a)*14,Math.sin(a)*14],[Math.cos(a+.19)*27,Math.sin(a+.19)*27],[Math.cos(a+.4)*15,Math.sin(a+.4)*15]],thermal?'#ec6626':frost?'#5dbaee':magnet?'#9972c9':'#b7ad97',thermal?'#fff1a6':frost?'#ecffff':magnet?'#ebd2ff':'#ffdaa6',1.4)}circ(0,0,15,thermal?'#6f281c':'#304957',color,3);circ(0,0,7,color);if(rank>=8){ring(0,0,36,color,3.4);for(let j=0;j<5;j++){let a=j*TAU/5-ambient*5;circ(Math.cos(a)*35,Math.sin(a)*35,3.2,'#fff1b1')}}cx.restore();return}
+ if(rotor){const thermal=d.id==='fusion_thermal',frost=d.id==='fusion_frostblade',magnet=d.id==='fusion_magnetblade';if(thermal){glow(0,0,58,'#ff681c',.58);ring(0,0,29,'#ffb54a',4);}for(let k=0;k<8;k++){let a=k*TAU/8;poly([[Math.cos(a)*14,Math.sin(a)*14],[Math.cos(a+.19)*27,Math.sin(a+.19)*27],[Math.cos(a+.4)*15,Math.sin(a+.4)*15]],thermal?'#ec6626':frost?'#5dbaee':magnet?'#9972c9':'#b7ad97',thermal?'#fff1a6':frost?'#ecffff':magnet?'#ebd2ff':'#ffdaa6',1.4)}circ(0,0,15,thermal?'#6f281c':'#304957',color,3);circ(0,0,7,color);if(rank>=8){ring(0,0,36,color,3.4);for(let j=0;j<5;j++){let a=j*TAU/5-ambient*5;circ(Math.cos(a)*35,Math.sin(a)*35,3.2,'#fff1b1')}}cx.restore();return}
  if(d.id==='rocket'||d.id==='fusion_starfall'){for(let s of [-1,1]){poly([[s*9,-12],[s*17,-17],[s*20,8],[s*10,14]],'#354758',color,1);rect(s*14-3,-12,6,9,'#b8a1a4')}poly([[-11,-8],[0,-20],[11,-8],[9,13],[-9,13]],'#314558','#bfccd1',1.5);poly([[0,-15],[5,-6],[0,6],[-5,-6]],'#ff918a');glow(0,13,15,RED,.24)}
  else if(d.id==='arc'){for(let s of [-1,1]){poly([[s*9,-11],[s*21,-13],[s*20,8],[s*9,5]],'#354a5d',color,1);circ(s*17,-12,3,color)}poly([[-11,-11],[0,-20],[11,-11],[12,10],[0,17],[-12,10]],'#324257',color,1.6);poly([[0,-14],[5,-2],[-1,0],[3,10],[-6,-1],[0,-3]],color)}
  else if(d.id==='rail'||d.id==='fusion_glacier'){poly([[-16,-9],[-10,-19],[10,-19],[16,-9],[13,17],[-13,17]],'#67533e','#ffe8a6',2);rect(-5,-32,10,34,'#e0d19d');rect(-2,-38,4,17,'#ffffff');for(let k=0;k<3;k++){line(-15,-9+k*10,-8,-9+k*10,'#ffe39c',2);line(8,-9+k*10,15,-9+k*10,'#ffe39c',2)}glow(0,-23,22,'#ffe49c',.4)}

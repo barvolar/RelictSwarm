@@ -59,7 +59,16 @@ test('MK2 art stays independent from all five aiming directions and every weapon
   const angle=i%5*2*Math.PI/5,before=fills;
   rotations=[];
   drawDrone({x:0,y:0},{id,lvl:2,flash:.1,aimUntil:4,aimX:Math.cos(angle),aimY:Math.sin(angle)},i++);
-  assert.ok(Math.abs(Math.cos(rotations[0]-angle-Math.PI/2)-1)<1e-6,id);
+  if(['saw','fusion_thermal','fusion_tesla','fusion_frostblade','fusion_magnetblade'].includes(id)){
+   const start=rotations[0];
+   context.S.t+=.05;
+   rotations=[];
+   context.weaponTarget=()=>{throw Error('rotor should not acquire a target')};
+   drawDrone({x:4,y:3},{id,lvl:2,flash:0},i);
+   assert.ok(Math.abs(rotations[0]-start-.42)<1e-6,id);
+   delete context.weaponTarget;
+   context.S.t=3;
+  }else assert.ok(Math.abs(Math.cos(rotations[0]-angle-Math.PI/2)-1)<1e-6,id);
   assert.ok(fills>before,id);assert.equal(depth,0,id);
  }
 });
