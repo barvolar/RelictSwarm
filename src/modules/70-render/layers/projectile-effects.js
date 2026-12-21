@@ -120,14 +120,20 @@ function drawRocket(b,lite){
  if(napalm)rect(-3,-3,6,6,'#ff7820');
  circ(0,-1,1.9,paint,ink,1);cx.restore();
 }
+// Keep the collision segment and its far endpoint independent of the model scale.
+function visualBarrelStart(fx,origin,barrel){
+ const dx=fx.b.x-fx.a.x,dy=fx.b.y-fx.a.y;
+ const shift=(barrel*DRONE_ART_SCALE-origin)/(Math.hypot(dx,dy)||1);
+ return {x:fx.a.x+dx*shift,y:fx.a.y+dy*shift};
+}
 function drawPulseEffect(fx){
  const life=clamp(fx.life/fx.max,0,1);
  cx.save();cx.globalAlpha=life;
  if(fx.type==='pulseFlash'){
-  const dx=fx.b.x-fx.a.x,dy=fx.b.y-fx.a.y;
-  line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#42eee4',4*life);
-  line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#eaffff',1.8*life);
-  glow(fx.a.x,fx.a.y,12,'#50fff0',.7*life);
+  const start=visualBarrelStart(fx,24,17);
+  line(start.x,start.y,fx.b.x,fx.b.y,'#42eee4',4*life);
+  line(start.x,start.y,fx.b.x,fx.b.y,'#eaffff',1.8*life);
+  glow(start.x,start.y,12,'#50fff0',.7*life);
  }else{
   cx.translate(fx.x,fx.y);cx.rotate(fx.ang);
   const r=3+12*(1-life);
@@ -207,7 +213,7 @@ function drawBullets(){
  for(const fx of S.fx){const stream=fx.type==='flame'||fx.type==='cryo';
   const jet=stream?flameJetPose(fx):null;
   if(stream&&!jet)continue;
-  const pt=jet||fx.a||fx;if(!visible(pt.x,pt.y,Math.max(fx.length||0,fx.r||60,90))&&!(fx.b&&visible(fx.b.x,fx.b.y,80)))continue;cx.save();cx.globalAlpha=clamp(fx.life/fx.max,0,1);if(fx.type==='bossImpact'){drawBossImpact(fx)}else if(fx.type==='pulseFlash'||fx.type==='pulseImpact'){drawPulseEffect(fx)}else if(fx.type==='rail'){cx.lineCap='round';line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#8b5e2b',fx.width*3);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffe39b',fx.width);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffffff',Math.max(2,fx.width*.3));glow(fx.a.x,fx.a.y,55,'#ffdb86',.6)}else if(fx.type==='flame'){
+  const pt=jet||fx.a||fx;if(!visible(pt.x,pt.y,Math.max(fx.length||0,fx.r||60,90))&&!(fx.b&&visible(fx.b.x,fx.b.y,80)))continue;cx.save();cx.globalAlpha=clamp(fx.life/fx.max,0,1);if(fx.type==='bossImpact'){drawBossImpact(fx)}else if(fx.type==='pulseFlash'||fx.type==='pulseImpact'){drawPulseEffect(fx)}else if(fx.type==='rail'){const start=visualBarrelStart(fx,27,fx.isIce?30*1.24:32);cx.lineCap='round';line(start.x,start.y,fx.b.x,fx.b.y,'#8b5e2b',fx.width*3);line(start.x,start.y,fx.b.x,fx.b.y,'#ffe39b',fx.width);line(start.x,start.y,fx.b.x,fx.b.y,'#ffffff',Math.max(2,fx.width*.3));glow(start.x,start.y,55,'#ffdb86',.6)}else if(fx.type==='flame'){
    drawFireJet(fx,jet,lite);
   }else if(fx.type==='cryo'){
    arcticArsenal.frostWave(cx,fx,ambient,lite,jet);

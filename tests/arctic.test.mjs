@@ -46,6 +46,14 @@ test('MK2 art stays independent from all five aiming directions and every weapon
   drawEnemy({id,x:0,y:0,t:1,seed:1,r:meta.rad,elite:meta.rad>50,hp:3,maxHp:10,hit:1});
   assert.ok(stamps>before,id);
  }
+ context.renderSimplifyEnemies=()=>true;
+ for(const id of ['scarab','hunter','brute','sentry','hive','phantom']){
+  const before=stamps;
+  drawEnemy({id,x:0,y:0,t:1,seed:1,r:ENEMY[id].rad,hp:3,maxHp:10,hit:1});
+  assert.equal(stamps-before,1,id+' must use one Arctic sprite on low settings');
+  assert.equal(depth,0);
+ }
+ context.renderSimplifyEnemies=()=>false;
  let i=0;
  for(const id of Object.keys(DRONES)){
   const angle=i%5*2*Math.PI/5,before=fills;

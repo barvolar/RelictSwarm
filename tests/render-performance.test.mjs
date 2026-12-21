@@ -72,12 +72,13 @@ test('simplified enemy renderer does not change enemy gameplay state',()=>{
  q.ctx.ENEMY={scarab:{col:'#65dbbc'}};
  q.ctx.TAU=Math.PI*2;
  q.ctx.clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
- const enemy={x:50,y:70,id:'scarab',r:18,hit:0,shock:0,frost:0,burn:0,chill:0,hp:100,maxHp:100};
+ const enemy={x:50,y:70,t:1,seed:1,id:'scarab',r:18,hit:0,shock:0,frost:0,burn:0,chill:0,hp:100,maxHp:100};
  q.ctx.entity=enemy;
  const snapshot=JSON.stringify(enemy);
+ vm.runInContext(read('src/modules/70-render/layers/arctic.js')+'\narcticArt.bugs={width:768,naturalWidth:768};',q.ctx);
  vm.runInContext(read('src/modules/70-render/layers/enemies.js')+'\ndrawEnemy(entity);',q.ctx);
  assert.equal(JSON.stringify(enemy),snapshot);
- assert.ok(calls.some(c=>c[0]==='fill'));
+ assert.equal(calls.filter(c=>c[0]==='drawImage').length,1);
  assert.ok(calls.length<35,'the simplified enemy should use a small constant number of canvas operations');
 });
 test('rendering changes are isolated from spawn and balance mechanics',()=>{

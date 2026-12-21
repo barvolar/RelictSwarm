@@ -6948,7 +6948,7 @@ function droneUpdate(dt){
    const end={x:origin.x+a.dx*length,y:origin.y+a.dy*length};
    let hits=0;
    for(const e of S.enemy){if(e.hp>0&&pointSegmentDist(e.x,e.y,origin.x,origin.y,end.x,end.y)<e.r+width/2){if(isIce&&e.frost>0)shatterFrozen(e,20*baseDmg,60);if(e.hp<=0)continue;hurtEnemy(e,((isIce?155:100)*baseDmg+rank*7)*attackOverflow,{knock:isIce?8:20,stun:isIce?.9+wm(d,'freeze')*.13:.07,slow:isIce?2.2:0});if(isIce&&e.hp>0){e.frost=1.9;applyChill(e,21+wm(d,'freeze')*6);}hits++;}}
-   S.fx.push({type:'rail',a:origin,b:end,life:.44,max:.44,col:isIce?'#a6edff':'#ffd886',width});
+   S.fx.push({type:'rail',isIce,a:origin,b:end,life:.44,max:.44,col:isIce?'#a6edff':'#ffd886',width});
    burst(origin.x,origin.y,isIce?'#b6f4ff':'#ffecb9',21,120);if(hits)shake=Math.max(shake,4);continue;
   }
   if(d.id==='cryo'){
@@ -8369,7 +8369,7 @@ function drawRobot(p,menu=false){const skin=skinVisualOverride||equippedSkin();c
  for(let s of [-1,1]){cx.save();cx.translate(s*23,-6);poly([[-6,-14],[6,-12],[9,7],[0,15],[-8,9]],skin.back,'#1f263a',2);poly([[-3,-9],[4,-7],[6,4],[-1,9]],s===1?skin.plate:skin.plate);rect(-3,0,5,3,skin.core);cx.restore()}
  poly([[0,-27],[17,-19],[24,0],[18,22],[0,28],[-18,22],[-24,0],[-17,-19]],skin.body,skin.edge,2.6);poly([[0,-24],[12,-17],[16,-5],[0,-11],[-16,-5],[-12,-17]],skin.plate);poly([[0,25],[15,16],[10,9],[-10,9],[-15,16]],skin.plate,'#29475b',1);poly([[-21,-2],[-11,-16],[0,-8],[11,-16],[21,-2],[12,10],[0,15],[-12,10]],skin.shell,skin.edge,1.6);
  for(let s of [-1,1]){poly([[s*18,0],[s*13,4],[s*13,15],[s*20,9]],skin.trim);line(s*17,-11,s*17,0,skin.trim,2)}glow(0,1,34,skin.core,.33);poly([[0,-13],[13,-2],[8,12],[-8,12],[-13,-2]],skin.coreDark,skin.light,2);poly([[0,-9],[9,-1],[6,8],[-6,8],[-9,-1]],skin.core);circ(0,-1,3,'#ffffff');poly([[-15,-16],[0,-21],[15,-16],[8,-9],[-8,-9]],skin.plate,skin.edge,1);rect(-10,-17,20,3,skin.core);drawSkinDecor(skin,1);cx.restore()}
-const DRONE_ART_SCALE=.88;
+const DRONE_ART_SCALE=.75;
 function drawHybridLinks(){}
 function drawDrone(pos,d,i){const color=DRONES[d.id].color;cx.save();cx.translate(pos.x,pos.y);let e=typeof weaponTarget==='function'?weaponTarget(pos,d):chooseCombatTarget(pos.x,pos.y,550,d.id);
   const lockedAim=d.aimUntil>=S.t&&Number.isFinite(d.aimX)&&Number.isFinite(d.aimY);
@@ -8395,24 +8395,35 @@ function drawDrone(pos,d,i){const color=DRONES[d.id].color;cx.save();cx.translat
  if(linked && !['fusion_ion','fusion_thermal','fusion_tesla','fusion_starfall','fusion_predator','fusion_glacier','fusion_singularity','fusion_inferno'].includes(d.id)){cx.save();circ(0,0,11,'#132a3a',color,2);cx.textAlign='center';cx.textBaseline='middle';cx.font='bold 19px sans-serif';cx.fillStyle=color;cx.fillText(DRONES[d.id].glyph,0,0);cx.restore();}
  if(d.flash>0){const k=d.flash/.18;glow(0,-25,23,color,.38*k);circ(0,-25,3+4*k,'#dffffb');}
  cx.restore()}
-// Single-pass silhouette for high-pressure rendering. Gameplay state is never modified.
+// Single-pass sprite for high-pressure rendering. Gameplay state is never modified.
 function drawLiteEnemy(e){
  const info=ENEMY[e.id],r=e.r,col=info.col;
  cx.save();cx.translate(e.x,e.y);
  cx.rotate(Math.atan2(S.player.y-e.y,S.player.x-e.x)+Math.PI/2);
- const spikes=e.id==='hive'?8:e.id==='sentry'?4:e.id==='brute'?5:6;
- cx.beginPath();
- for(let j=0;j<spikes;j++){
-  const a=-Math.PI/2+j*TAU/spikes;
-  const radius=j%2===0?r:r*.84;
-  const x=Math.cos(a)*radius,y=Math.sin(a)*radius;
-  if(!j)cx.moveTo(x,y);else cx.lineTo(x,y);
+ const art=iceUnits[e.id];
+ if(art&&iceReady(art[0])){
+  // One atlas draw instead of a separate transform and draw for each limb.
+  const beat=e.stun>0||e.frost>0?0:Math.sin(e.t*15+e.seed);
+  const width=r*2.48;
+  cx.save();
+  if(art[2])cx.rotate(Math.PI);
+  cx.rotate(beat*.045);
+  stamp(art[0],art[1],0,beat*width*.015,width);
+  cx.restore();
+ }else{
+  circ(0,0,r,'#203746',col,2);
  }
- cx.closePath();cx.fillStyle=e.hit>0?'#a64b56':'#203746';cx.fill();cx.strokeStyle=col;cx.lineWidth=2;cx.stroke();
- cx.beginPath();cx.arc(0,0,Math.max(3,r*.23),0,TAU);cx.fillStyle=e.shock>0?'#d6faff':e.frost>0?'#a5eeff':col;cx.fill();
- if(e.burn>0||e.chill>25){cx.strokeStyle=e.burn>0?'#ffae68':'#9adfff';cx.lineWidth=2;cx.strokeRect(-r-4,-r-4,r*2+8,r*2+8);}
- if(!e.retreating&&e.hp<e.maxHp*.55){cx.fillStyle='#09141d';cx.fillRect(-r,-r-9,r*2,3);cx.fillStyle=col;cx.fillRect(-r,-r-9,r*2*clamp(e.hp/e.maxHp,0,1),3)}
+ if(e.hunterWind>0||e.bruteWind>0)ring(0,0,r+10+Math.sin(e.t*15)*3,'#ffb480',3);
+ if(e.boosted>0)ring(0,0,r+5,'#b5a3ff',2);
+ if(e.marked>0)ring(0,0,r+11,AMBER,2);
+ if(e.shock>0||e.frost>0||e.chill>25)ring(0,0,r+2,'#9adfff',2);
+ if(e.burn>0)ring(0,0,r+4,'#ffae68',2);
+ if(e.hit>0)circ(0,0,r*.64,'#ff605990');
  cx.restore();
+ if(!e.retreating&&e.hp<e.maxHp*.55){
+  rect(e.x-r,e.y-r-9,r*2,3,'#09141d');
+  rect(e.x-r,e.y-r-9,r*2*clamp(e.hp/e.maxHp,0,1),3,col);
+ }
 }
 function drawEnemy(e){if(renderSimplifyEnemies()&&!e.elite&&!e.champion&&!e.trainingDummy){drawLiteEnemy(e);return;}if(e.trainingDummy){cx.save();cx.translate(e.x,e.y);glow(0,0,63,'#60e2df',.23);ring(0,0,e.r+8,'#499aab',3);circ(0,0,e.r,'#132b38','#65dfd9',3);ring(0,0,e.r*.58,'#8df6f1',2);ring(0,0,e.r*.25,'#e6c67d',2);line(-e.r*1.4,0,e.r*1.4,0,'#b5f8f2',1.2);line(0,-e.r*1.4,0,e.r*1.4,'#b5f8f2',1.2);cx.font='bold 10px Trebuchet MS';cx.textAlign='center';cx.fillStyle='#b5f8f2';cx.fillText('TARGET',0,e.r+24);cx.restore();return;}const info=ENEMY[e.id],big=e.elite,motion=Math.sin(e.t*9+e.seed)*2;cx.save();cx.translate(e.x,e.y);cx.rotate(Math.atan2(S.player.y-e.y,S.player.x-e.x)+Math.PI/2);cx.scale(big?1.15:1, big?1.15:1);if(e.hunterWind>0||e.bruteWind>0){ring(0,0,e.r+10+Math.sin(e.t*15)*3,'#ffb480',3)}if(e.boosted>0){ring(0,0,e.r+5,'#b5a3ff',2)}if(e.champion){glow(0,0,e.r*2.6,'#ffb257',.25);ring(0,0,e.r+7,'#ffc16d',2.2)}if(e.hit>0)glow(0,0,e.r*2,RED,.43);if(e.shock>0){glow(0,0,e.r*2.4,'#b8faff',.45);ring(0,0,e.r+6,'#a8ebff',1.8)}
  if(e.burn>0){glow(0,0,e.r*1.9,'#ff792e',.32);for(let f=0;f<3;f++){let aa=ambient*3+f*TAU/3;circ(Math.cos(aa)*e.r*.6,Math.sin(aa)*e.r*.7,3+Math.sin(ambient*9+f)*1.7,f%2?'#ffb84f':'#f45a32')}}
@@ -8712,14 +8723,20 @@ function drawRocket(b,lite){
  if(napalm)rect(-3,-3,6,6,'#ff7820');
  circ(0,-1,1.9,paint,ink,1);cx.restore();
 }
+// Keep the collision segment and its far endpoint independent of the model scale.
+function visualBarrelStart(fx,origin,barrel){
+ const dx=fx.b.x-fx.a.x,dy=fx.b.y-fx.a.y;
+ const shift=(barrel*DRONE_ART_SCALE-origin)/(Math.hypot(dx,dy)||1);
+ return {x:fx.a.x+dx*shift,y:fx.a.y+dy*shift};
+}
 function drawPulseEffect(fx){
  const life=clamp(fx.life/fx.max,0,1);
  cx.save();cx.globalAlpha=life;
  if(fx.type==='pulseFlash'){
-  const dx=fx.b.x-fx.a.x,dy=fx.b.y-fx.a.y;
-  line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#42eee4',4*life);
-  line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#eaffff',1.8*life);
-  glow(fx.a.x,fx.a.y,12,'#50fff0',.7*life);
+  const start=visualBarrelStart(fx,24,17);
+  line(start.x,start.y,fx.b.x,fx.b.y,'#42eee4',4*life);
+  line(start.x,start.y,fx.b.x,fx.b.y,'#eaffff',1.8*life);
+  glow(start.x,start.y,12,'#50fff0',.7*life);
  }else{
   cx.translate(fx.x,fx.y);cx.rotate(fx.ang);
   const r=3+12*(1-life);
@@ -8799,7 +8816,7 @@ function drawBullets(){
  for(const fx of S.fx){const stream=fx.type==='flame'||fx.type==='cryo';
   const jet=stream?flameJetPose(fx):null;
   if(stream&&!jet)continue;
-  const pt=jet||fx.a||fx;if(!visible(pt.x,pt.y,Math.max(fx.length||0,fx.r||60,90))&&!(fx.b&&visible(fx.b.x,fx.b.y,80)))continue;cx.save();cx.globalAlpha=clamp(fx.life/fx.max,0,1);if(fx.type==='bossImpact'){drawBossImpact(fx)}else if(fx.type==='pulseFlash'||fx.type==='pulseImpact'){drawPulseEffect(fx)}else if(fx.type==='rail'){cx.lineCap='round';line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#8b5e2b',fx.width*3);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffe39b',fx.width);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffffff',Math.max(2,fx.width*.3));glow(fx.a.x,fx.a.y,55,'#ffdb86',.6)}else if(fx.type==='flame'){
+  const pt=jet||fx.a||fx;if(!visible(pt.x,pt.y,Math.max(fx.length||0,fx.r||60,90))&&!(fx.b&&visible(fx.b.x,fx.b.y,80)))continue;cx.save();cx.globalAlpha=clamp(fx.life/fx.max,0,1);if(fx.type==='bossImpact'){drawBossImpact(fx)}else if(fx.type==='pulseFlash'||fx.type==='pulseImpact'){drawPulseEffect(fx)}else if(fx.type==='rail'){const start=visualBarrelStart(fx,27,fx.isIce?30*1.24:32);cx.lineCap='round';line(start.x,start.y,fx.b.x,fx.b.y,'#8b5e2b',fx.width*3);line(start.x,start.y,fx.b.x,fx.b.y,'#ffe39b',fx.width);line(start.x,start.y,fx.b.x,fx.b.y,'#ffffff',Math.max(2,fx.width*.3));glow(start.x,start.y,55,'#ffdb86',.6)}else if(fx.type==='flame'){
    drawFireJet(fx,jet,lite);
   }else if(fx.type==='cryo'){
    arcticArsenal.frostWave(cx,fx,ambient,lite,jet);

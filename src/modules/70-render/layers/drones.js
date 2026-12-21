@@ -1,4 +1,4 @@
-const DRONE_ART_SCALE=.88;
+const DRONE_ART_SCALE=.75;
 function drawHybridLinks(){}
 function drawDrone(pos,d,i){const color=DRONES[d.id].color;cx.save();cx.translate(pos.x,pos.y);let e=typeof weaponTarget==='function'?weaponTarget(pos,d):chooseCombatTarget(pos.x,pos.y,550,d.id);
   const lockedAim=d.aimUntil>=S.t&&Number.isFinite(d.aimX)&&Number.isFinite(d.aimY);

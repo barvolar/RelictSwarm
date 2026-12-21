@@ -1,21 +1,32 @@
-// Single-pass silhouette for high-pressure rendering. Gameplay state is never modified.
+// Single-pass sprite for high-pressure rendering. Gameplay state is never modified.
 function drawLiteEnemy(e){
  const info=ENEMY[e.id],r=e.r,col=info.col;
  cx.save();cx.translate(e.x,e.y);
  cx.rotate(Math.atan2(S.player.y-e.y,S.player.x-e.x)+Math.PI/2);
- const spikes=e.id==='hive'?8:e.id==='sentry'?4:e.id==='brute'?5:6;
- cx.beginPath();
- for(let j=0;j<spikes;j++){
-  const a=-Math.PI/2+j*TAU/spikes;
-  const radius=j%2===0?r:r*.84;
-  const x=Math.cos(a)*radius,y=Math.sin(a)*radius;
-  if(!j)cx.moveTo(x,y);else cx.lineTo(x,y);
+ const art=iceUnits[e.id];
+ if(art&&iceReady(art[0])){
+  // One atlas draw instead of a separate transform and draw for each limb.
+  const beat=e.stun>0||e.frost>0?0:Math.sin(e.t*15+e.seed);
+  const width=r*2.48;
+  cx.save();
+  if(art[2])cx.rotate(Math.PI);
+  cx.rotate(beat*.045);
+  stamp(art[0],art[1],0,beat*width*.015,width);
+  cx.restore();
+ }else{
+  circ(0,0,r,'#203746',col,2);
  }
- cx.closePath();cx.fillStyle=e.hit>0?'#a64b56':'#203746';cx.fill();cx.strokeStyle=col;cx.lineWidth=2;cx.stroke();
- cx.beginPath();cx.arc(0,0,Math.max(3,r*.23),0,TAU);cx.fillStyle=e.shock>0?'#d6faff':e.frost>0?'#a5eeff':col;cx.fill();
- if(e.burn>0||e.chill>25){cx.strokeStyle=e.burn>0?'#ffae68':'#9adfff';cx.lineWidth=2;cx.strokeRect(-r-4,-r-4,r*2+8,r*2+8);}
- if(!e.retreating&&e.hp<e.maxHp*.55){cx.fillStyle='#09141d';cx.fillRect(-r,-r-9,r*2,3);cx.fillStyle=col;cx.fillRect(-r,-r-9,r*2*clamp(e.hp/e.maxHp,0,1),3)}
+ if(e.hunterWind>0||e.bruteWind>0)ring(0,0,r+10+Math.sin(e.t*15)*3,'#ffb480',3);
+ if(e.boosted>0)ring(0,0,r+5,'#b5a3ff',2);
+ if(e.marked>0)ring(0,0,r+11,AMBER,2);
+ if(e.shock>0||e.frost>0||e.chill>25)ring(0,0,r+2,'#9adfff',2);
+ if(e.burn>0)ring(0,0,r+4,'#ffae68',2);
+ if(e.hit>0)circ(0,0,r*.64,'#ff605990');
  cx.restore();
+ if(!e.retreating&&e.hp<e.maxHp*.55){
+  rect(e.x-r,e.y-r-9,r*2,3,'#09141d');
+  rect(e.x-r,e.y-r-9,r*2*clamp(e.hp/e.maxHp,0,1),3,col);
+ }
 }
 function drawEnemy(e){if(renderSimplifyEnemies()&&!e.elite&&!e.champion&&!e.trainingDummy){drawLiteEnemy(e);return;}if(e.trainingDummy){cx.save();cx.translate(e.x,e.y);glow(0,0,63,'#60e2df',.23);ring(0,0,e.r+8,'#499aab',3);circ(0,0,e.r,'#132b38','#65dfd9',3);ring(0,0,e.r*.58,'#8df6f1',2);ring(0,0,e.r*.25,'#e6c67d',2);line(-e.r*1.4,0,e.r*1.4,0,'#b5f8f2',1.2);line(0,-e.r*1.4,0,e.r*1.4,'#b5f8f2',1.2);cx.font='bold 10px Trebuchet MS';cx.textAlign='center';cx.fillStyle='#b5f8f2';cx.fillText('TARGET',0,e.r+24);cx.restore();return;}const info=ENEMY[e.id],big=e.elite,motion=Math.sin(e.t*9+e.seed)*2;cx.save();cx.translate(e.x,e.y);cx.rotate(Math.atan2(S.player.y-e.y,S.player.x-e.x)+Math.PI/2);cx.scale(big?1.15:1, big?1.15:1);if(e.hunterWind>0||e.bruteWind>0){ring(0,0,e.r+10+Math.sin(e.t*15)*3,'#ffb480',3)}if(e.boosted>0){ring(0,0,e.r+5,'#b5a3ff',2)}if(e.champion){glow(0,0,e.r*2.6,'#ffb257',.25);ring(0,0,e.r+7,'#ffc16d',2.2)}if(e.hit>0)glow(0,0,e.r*2,RED,.43);if(e.shock>0){glow(0,0,e.r*2.4,'#b8faff',.45);ring(0,0,e.r+6,'#a8ebff',1.8)}
  if(e.burn>0){glow(0,0,e.r*1.9,'#ff792e',.32);for(let f=0;f<3;f++){let aa=ambient*3+f*TAU/3;circ(Math.cos(aa)*e.r*.6,Math.sin(aa)*e.r*.7,3+Math.sin(ambient*9+f)*1.7,f%2?'#ffb84f':'#f45a32')}}
