@@ -72,6 +72,24 @@ function drawFireJet(fx,jet,lite){
   line(x,y,x-5-u*6,y-6*a,i%3?'#ffe777':'#ff6116',1+i%3);
  }
 }
+function drawPulseEffect(fx){
+ const life=clamp(fx.life/fx.max,0,1);
+ cx.save();cx.globalAlpha=life;
+ if(fx.type==='pulseFlash'){
+  const dx=fx.b.x-fx.a.x,dy=fx.b.y-fx.a.y;
+  line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#42eee4',4*life);
+  line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#eaffff',1.8*life);
+  glow(fx.a.x,fx.a.y,12,'#50fff0',.7*life);
+ }else{
+  cx.translate(fx.x,fx.y);cx.rotate(fx.ang);
+  const r=3+12*(1-life);
+  cx.beginPath();cx.ellipse(0,0,r*.42,r,0,0,TAU);
+  cx.strokeStyle='#84fff1';cx.lineWidth=2*life;cx.stroke();
+  glow(0,0,r*1.6,'#64fff0',.5*life);
+  for(const d of [-1,1])line(-2, d*r*.6,-r*.8,d*r*1.15,'#c9ffff',1.5*life);
+ }
+ cx.restore();
+}
 function drawBullets(){
  const lite=renderIsLite(),zoom=arenaZoom(),halfW=W/(2*zoom),halfH=H/(2*zoom),camX=S.cam.x,camY=S.cam.y;
  const visible=(x,y,pad=65)=>Math.abs(x-camX)<=halfW+pad&&Math.abs(y-camY)<=halfH+pad;
@@ -81,9 +99,17 @@ function drawBullets(){
   cx.restore()}
  for(const m of S.mines){if(!visible(m.x,m.y,m.gravRadius||50))continue;cx.save();cx.translate(m.x,m.y);glow(0,0,m.gravityMine?50:26,m.col,.35);if(m.gravityMine){ring(0,0,m.gravRadius*.38,m.col,1.8);for(let j=0;j<3;j++){let a=j*TAU/3-ambient*.8;circ(Math.cos(a)*25,Math.sin(a)*25,3,m.col)}}cx.rotate(ambient*.9);for(let k=0;k<8;k++){let a=k*TAU/8;poly([[Math.cos(a)*10,Math.sin(a)*10],[Math.cos(a-.2)*17,Math.sin(a-.2)*17],[Math.cos(a+.2)*17,Math.sin(a+.2)*17]],'#9a643b','#ffd29b',1)}circ(0,0,9,m.gravityMine?'#28213e':'#493b32',m.col,2);circ(0,0,3,m.arm>0?'#6b737a':m.col);cx.restore()}
  for(const e of S.effects){if(!visible(e.x,e.y,e.r))continue;const k=Math.max(0,e.life/3);if(!lite)glow(e.x,e.y,e.r*1.25,e.fire?'#ff853f':BLUE,e.fire?.10:.12+Math.sin(ambient*6)*.05);cx.save();cx.globalAlpha=clamp(e.life/2,0,e.fire?.22:.6);circ(e.x,e.y,e.r,e.fire?'#ef621538':'#2c80ad1c',e.fire?'#ffad52':BLUE,e.fire?3:2);if(e.fire){for(let f=0;f<5;f++){let q=ambient*1.8+f*TAU/5;circ(e.x+Math.cos(q)*e.r*.65,e.y+Math.sin(q)*e.r*.65,4+Math.sin(ambient*10+f)*2,'#ff9a37')}}for(let k=0;k<6;k++){let a=TAU*k/6+ambient*.5;let x=e.x+Math.cos(a)*e.r,y=e.y+Math.sin(a)*e.r;circ(x,y,3,e.fire?'#ffb453':BLUE)}cx.restore()}
- for(const b of S.bullets){if(!visible(b.x,b.y,40))continue;if(!lite)glow(b.x,b.y,b.type==='rocket'?26:17,b.col,.3);cx.save();cx.translate(b.x,b.y);cx.rotate(Math.atan2(b.vy,b.vx)+Math.PI/2);if(b.type==='gravitySeed'){glow(0,0,28,'#b79aff',.4);ring(0,0,9,'#a88cff',2);circ(0,0,5,'#080514','#dbc7ff',2)}else if(b.type==='boomer'){cx.rotate(ambient*12);for(let k=0;k<5;k++){const a=k*TAU/5;poly([[Math.cos(a)*8,Math.sin(a)*8],[Math.cos(a-.19)*17,Math.sin(a-.19)*17],[Math.cos(a+.19)*17,Math.sin(a+.19)*17]],b.fireDisc?'#7b3f32':'#426f58',b.fireDisc?'#ffb46d':'#8affb2',1)}circ(0,0,7,b.fireDisc?'#fff0be':'#e8fff0',b.col,2)}else if(b.type==='rocket'){poly([[0,-11],[7,-2],[5,9],[-5,9],[-7,-2]],'#bcb3ac','#ffad92',2);glow(0,11,19,AMBER,.4);poly([[0,6],[5,14],[0,18],[-5,14]],AMBER)}else{if(!lite){line(0,20,0,-10,'#06ffef66',7);line(0,16,0,-12,'#72fff8',3)}line(0,8,0,-13,'#edffff',2.4);circ(0,-4,3,b.col)}cx.restore()}
+ for(const b of S.bullets){if(!visible(b.x,b.y,40))continue;if(!lite)glow(b.x,b.y,b.type==='rocket'?26:17,b.col,.3);cx.save();cx.translate(b.x,b.y);cx.rotate(Math.atan2(b.vy,b.vx)+Math.PI/2);if(b.type==='pulse'){
+  // A compact luminous packet with two thin rails and a fading tail.
+  cx.save();
+  cx.globalAlpha=.52;line(0,15,0,-5,'#38e9dc',5);
+  cx.globalAlpha=1;line(0,7,0,-8,'#92fff2',2.8);
+  line(0,4,0,-8,'#edffff',1.5);
+  line(-4,3,-4,-3,'#61e9e1',1);line(4,3,4,-3,'#61e9e1',1);
+  cx.restore();
+ }else if(b.type==='gravitySeed'){glow(0,0,28,'#b79aff',.4);ring(0,0,9,'#a88cff',2);circ(0,0,5,'#080514','#dbc7ff',2)}else if(b.type==='boomer'){cx.rotate(ambient*12);for(let k=0;k<5;k++){const a=k*TAU/5;poly([[Math.cos(a)*8,Math.sin(a)*8],[Math.cos(a-.19)*17,Math.sin(a-.19)*17],[Math.cos(a+.19)*17,Math.sin(a+.19)*17]],b.fireDisc?'#7b3f32':'#426f58',b.fireDisc?'#ffb46d':'#8affb2',1)}circ(0,0,7,b.fireDisc?'#fff0be':'#e8fff0',b.col,2)}else if(b.type==='rocket'){poly([[0,-11],[7,-2],[5,9],[-5,9],[-7,-2]],'#bcb3ac','#ffad92',2);glow(0,11,19,AMBER,.4);poly([[0,6],[5,14],[0,18],[-5,14]],AMBER)}else{if(!lite){line(0,20,0,-10,'#06ffef66',7);line(0,16,0,-12,'#72fff8',3)}line(0,8,0,-13,'#edffff',2.4);circ(0,-4,3,b.col)}cx.restore()}
  for(const b of S.enemyBullets){if(!visible(b.x,b.y,24))continue;if(!lite)glow(b.x,b.y,19,RED,.25);circ(b.x,b.y,b.r+1,'#ff453d','#541434',1.75);circ(b.x,b.y,b.r*.74,b.col||'#fff1c0');circ(b.x,b.y,b.r*.34,'#fff')}
- for(const fx of S.fx){const jet=fx.type==='flame'?flameJetPose(fx):null;if(fx.type==='flame'&&!jet)continue;const pt=jet||fx.a||fx;if(!visible(pt.x,pt.y,Math.max(fx.length||0,fx.r||60,90))&&!(fx.b&&visible(fx.b.x,fx.b.y,80)))continue;cx.save();cx.globalAlpha=clamp(fx.life/fx.max,0,1);if(fx.type==='rail'){cx.lineCap='round';line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#8b5e2b',fx.width*3);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffe39b',fx.width);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffffff',Math.max(2,fx.width*.3));glow(fx.a.x,fx.a.y,55,'#ffdb86',.6)}else if(jet){
+ for(const fx of S.fx){const jet=fx.type==='flame'?flameJetPose(fx):null;if(fx.type==='flame'&&!jet)continue;const pt=jet||fx.a||fx;if(!visible(pt.x,pt.y,Math.max(fx.length||0,fx.r||60,90))&&!(fx.b&&visible(fx.b.x,fx.b.y,80)))continue;cx.save();cx.globalAlpha=clamp(fx.life/fx.max,0,1);if(fx.type==='pulseFlash'||fx.type==='pulseImpact'){drawPulseEffect(fx)}else if(fx.type==='rail'){cx.lineCap='round';line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#8b5e2b',fx.width*3);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffe39b',fx.width);line(fx.a.x,fx.a.y,fx.b.x,fx.b.y,'#ffffff',Math.max(2,fx.width*.3));glow(fx.a.x,fx.a.y,55,'#ffdb86',.6)}else if(jet){
    drawFireJet(fx,jet,lite);
   }else if(fx.type==='cryo'){
    const life=clamp(fx.life/fx.max,0,1),v=Math.max(6,Math.round(27*renderEffectDensity()));

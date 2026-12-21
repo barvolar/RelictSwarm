@@ -113,7 +113,7 @@ function droneUpdate(dt){
    for(let j=0;j<total;j++){
     const offset=(j-(total-1)/2)*13,source=weaponMuzzle(pos,target,offset,24);
     launchBullet(source.x,source.y,target,(17+Math.sqrt(rank)*8)*baseDmg*(1+.14*Math.max(0,wm(d,'beams')-6))/(1+.18*(total-1)),'pulse',pierce);
-    const muzzleDir=aimGeometry(source,target);S.fx.push({type:'beam',a:source,b:{x:source.x+muzzleDir.dx*27,y:source.y+muzzleDir.dy*27},life:.10,max:.10,col:TEAL,width:rank>=8?3.3:1.8});
+    const muzzleDir=aimGeometry(source,target);S.fx.push({type:'pulseFlash',a:source,b:{x:source.x+muzzleDir.dx*12,y:source.y+muzzleDir.dy*12},life:.10,max:.10,col:TEAL,width:rank>=8?3.3:1.8});
    }
   }
   if(d.id==='arc'){
