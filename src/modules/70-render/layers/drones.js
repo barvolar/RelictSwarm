@@ -1,5 +1,5 @@
 function drawHybridLinks(){}
-function drawDrone(pos,d,i){const color=DRONES[d.id].color;cx.save();cx.translate(pos.x,pos.y);let e=chooseCombatTarget(pos.x,pos.y,550,d.id);
+function drawDrone(pos,d,i){const color=DRONES[d.id].color;cx.save();cx.translate(pos.x,pos.y);let e=typeof weaponTarget==='function'?weaponTarget(pos,d):chooseCombatTarget(pos.x,pos.y,550,d.id);
   const lockedAim=d.aimUntil>=S.t&&Number.isFinite(d.aimX)&&Number.isFinite(d.aimY);
   let a=lockedAim?Math.atan2(d.aimY-pos.y,d.aimX-pos.x)+Math.PI/2:
     e?Math.atan2(e.y-pos.y,e.x-pos.x)+Math.PI/2:ambient+i*1.5;

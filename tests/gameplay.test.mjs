@@ -326,3 +326,46 @@ test('production HTML remains standalone with inline domain rules', () => {
  }
  assert.ok(html.includes('telemetry-client.js'));
 });
+
+test('short-range weapons wait for contact with their effective range including mods and enemy radius',()=>{
+ const g=game(),e={x:0,y:0,hp:100,r:12};
+ g.S.enemy=[e];g.ctx.tacticLv=()=>0;
+ for(const [id,end,extra] of [
+  ['cryo',245,44],['flame',225,48],['boomer',294,140],['fusion_inferno',294,140],
+  ['fusion_arcdisc',295,140],['fusion_trapdisc',295,140],
+  ['fusion_thermoshock',340,100],['fusion_plasmamelt',340,92]
+ ]){
+  g.ctx.d={id,mods:{range:0}};
+  const pick=()=>g.run('weaponTarget({x:0,y:0},d)');
+  e.x=end+e.r+.1;assert.equal(pick(),null,id);
+  e.x-=.2;assert.equal(pick(),e,id);
+  g.ctx.d.mods.range=4;
+  e.x=end+extra+e.r-.1;assert.equal(pick(),e,id);
+  e.x+=.2;assert.equal(pick(),null,id);
+ }
+});
+
+test('out-of-range boss cannot steal cryo aim or spend a shot before a reachable enemy arrives',()=>{
+ const boss={x:460,y:0,hp:250,r:60,elite:true},near={x:200,y:0,hp:40,r:12};
+ const d={id:'cryo',mods:{},lvl:1,cd:0,hitCd:0};
+ const g=game({enemy:[boss],bosses:[boss],drones:[d],playerDmg:1,tacticBossLockUntil:30});
+ let shots=0,procs=0,hits=0;
+ Object.assign(g.ctx,{getDronePos:()=>({x:0,y:0}),tacticLv:()=>1,
+  sfxWeapon:()=>shots++,tacticWeaponFired:()=>procs++,applyChill(){},
+  hurtEnemy:e=>{assert.equal(e,near);hits++;}});
+ g.run('droneUpdate(.016)');
+ assert.ok(d.cd<=0);assert.equal(d.flash,0);assert.equal(g.S.fx.length,0);
+ assert.equal(shots,0);assert.equal(procs,0);
+ g.S.enemy.push(near);g.run('droneUpdate(.016)');
+ assert.equal(shots,1);assert.equal(procs,1);assert.equal(hits,1);
+ assert.equal(d.aimX,near.x);assert.ok(d.cd>0);
+});
+
+test('mine seeder measures from actual drop points, including additional mines',()=>{
+ const e={x:70,y:0,hp:100,r:10},g=game({enemy:[e]});
+ g.ctx.tacticLv=()=>0;g.ctx.d={id:'mine',mods:{}};
+ const pick=()=>g.run('weaponTarget({x:70,y:0},d)');
+ assert.equal(pick(),null);
+ e.x=27;assert.equal(pick(),e);
+ e.x=-70;g.ctx.d.mods.count=1;assert.equal(pick(),e);
+});

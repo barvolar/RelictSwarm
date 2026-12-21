@@ -1,3 +1,42 @@
+function jetLength(d){
+ const upgrade=Math.sqrt(wm(d,'range'));
+ return d.id==='cryo'?230+22*upgrade:205+24*upgrade;
+}
+function mineDrop(center,j,n,gravity){
+ const angle=S.t*1.7+j*TAU/n,offset=j===0?0:48+Math.min(j*22,64);
+ const radius=gravity?Math.min(offset,20):offset;
+ return {x:center.x+Math.cos(angle)*radius,y:center.y+Math.sin(angle)*radius};
+}
+// Filter before boss priority, charge, cooldown, sounds and on-fire bonuses.
+// Distances use the same origin and upgrades as the actual attack.
+function weaponTarget(pos,d){
+ let reachable=null;
+ switch(d.id){
+  case 'cryo':case 'flame':{
+   const muzzle=d.id==='cryo'?15:20,end=muzzle+jetLength(d);
+   reachable=(e,dist2)=>dist2>=muzzle*muzzle&&dist2<=(end+(e.r||0))**2;
+   break;
+  }
+  case 'fusion_thermoshock':case 'fusion_plasmamelt':{
+   const end=fusionConeLength(d);
+   reachable=(e,dist2)=>d.id==='fusion_plasmamelt'?dist2<(end+(e.r||0))**2:dist2<=(end+(e.r||0))**2;
+   break;
+  }
+  case 'boomer':case 'fusion_inferno':case 'fusion_arcdisc':case 'fusion_trapdisc':{
+   const special=d.id==='fusion_arcdisc'||d.id==='fusion_trapdisc';
+   const end=discTravel(d)+(special?20+15:21+13);
+   reachable=(e,dist2)=>dist2<(end+(e.r||0))**2;
+   break;
+  }
+  case 'mine':{
+   const n=Math.min(4,1+wm(d,'count')),points=[];
+   for(let j=0;j<n;j++)points.push(mineDrop(S.player,j,n,false));
+   reachable=e=>points.some(p=>(e.x-p.x)**2+(e.y-p.y)**2<MINE_TRIGGER**2);
+   break;
+  }
+ }
+ return chooseCombatTarget(pos.x,pos.y,550,d.id,reachable);
+}
 function droneUpdate(dt){
  const haste=(S.haste||1)*(S.rageTimer>0?1.45:1)*(S.tacticHasteUntil>S.t?1.25:1);
  for(let i=0;i<S.drones.length;i++){
@@ -55,13 +94,7 @@ function droneUpdate(dt){
    }
    continue;
   }
-  let target=chooseCombatTarget(pos.x,pos.y,d.id==='flame'?205+24*Math.sqrt(wm(d,'range'))+100:550,d.id);
-  // Flamethrowers are range-gated before animation, projectiles, cooldown, or sound.
-  // Nearest enemy may be outside the muzzle's effective flame envelope.
-  if(d.id==='flame'&&target){
-   const muzzle=weaponMuzzle(pos,target,0,20),reach=205+24*Math.sqrt(wm(d,'range'));
-   if(Math.hypot(target.x-muzzle.x,target.y-muzzle.y)>reach+target.r)target=null;
-  }
+  const target=weaponTarget(pos,d);
   if(!target){d.railCharging=false;continue;}
    if(d.id==='rail'||d.id==='fusion_glacier'){
      // Start charge only with a valid target, then fire when countdown reaches zero.
@@ -130,7 +163,7 @@ function droneUpdate(dt){
    burst(origin.x,origin.y,isIce?'#b6f4ff':'#ffecb9',21,120);if(hits)shake=Math.max(shake,4);continue;
   }
   if(d.id==='cryo'){
-   const a=aimGeometry(pos,target),length=230+22*Math.sqrt(wm(d,'range')),half=Math.PI/6; // Fixed 60-degree cone
+   const a=aimGeometry(pos,target),length=jetLength(d),half=Math.PI/6; // Fixed 60-degree cone
    const origin=weaponMuzzle(pos,target,0,15),chillPower=20*(1+Math.log1p(wm(d,'chill'))*.56);
    for(const e of S.enemy){if(e.hp<=0)continue;
     const dx=e.x-origin.x,dy=e.y-origin.y,rr=Math.hypot(dx,dy);if(rr>length+e.r)continue;
@@ -148,14 +181,15 @@ function droneUpdate(dt){
   if(d.id==='mine'||d.id==='fusion_singularity'){
    const gravityMine=d.id==='fusion_singularity',n=Math.min(4,(gravityMine?2:1)+wm(d,'count'));
    // Mines accumulate strategically but there is a hard cap for mobile performance.
-   for(let j=0;j<n;j++){const angle=S.t*1.7+j*TAU/n,offset=j===0?0:48+Math.min(j*22,64);
-    S.mines.push({source:d.id,x:(gravityMine?target.x:S.player.x)+Math.cos(angle)*(gravityMine?Math.min(offset,20):offset),y:(gravityMine?target.y:S.player.y)+Math.sin(angle)*(gravityMine?Math.min(offset,20):offset),r:12,blast:Math.min(200,(gravityMine?86:67)+wm(d,'blast')*17),damage:(gravityMine?140:54)*baseDmg*(1+.12*Math.max(0,wm(d,'count')-3)),life:gravityMine?18:15,arm:.45,col:gravityMine?'#c5a6ff':'#ffc36c',gravityMine,gravRadius:Math.min(280,155+wm(d,'blast')*15),force:Math.min(390,155*Math.pow(1.22,wm(d,'force')))});
+   for(let j=0;j<n;j++){
+    const point=mineDrop(gravityMine?target:S.player,j,n,gravityMine);
+    S.mines.push({source:d.id,x:point.x,y:point.y,r:12,blast:Math.min(200,(gravityMine?86:67)+wm(d,'blast')*17),damage:(gravityMine?140:54)*baseDmg*(1+.12*Math.max(0,wm(d,'count')-3)),life:gravityMine?18:15,arm:.45,col:gravityMine?'#c5a6ff':'#ffc36c',gravityMine,gravRadius:Math.min(280,155+wm(d,'blast')*15),force:Math.min(390,155*Math.pow(1.22,wm(d,'force')))});
    }
    if(S.mines.length>48)S.mines.splice(0,S.mines.length-48);
    burst(pos.x,pos.y,'#ffc36c',6,70);continue;
   }
   if(d.id==='boomer'||d.id==='fusion_inferno'){
-   const fireDisc=d.id==='fusion_inferno',n=Math.min(5,(fireDisc?2:1)+wm(d,'count')),a=aimGeometry(pos,target),range=Math.min(820,260+wm(d,'range')*35);
+   const fireDisc=d.id==='fusion_inferno',n=Math.min(5,(fireDisc?2:1)+wm(d,'count')),a=aimGeometry(pos,target),range=discTravel(d);
    for(let j=0;j<n;j++){const offset=(j-(n-1)/2)*.16,ang=Math.atan2(a.dy,a.dx)+offset,source=weaponMuzzle(pos,target,(j-(n-1)/2)*9,21);
     S.bullets.push({source:d.id,type:'boomer',x:source.x,y:source.y,vx:Math.cos(ang)*510,vy:Math.sin(ang)*510,spd:510,travel:0,range,returning:false,owner:d,damage:(fireDisc?44:32)*baseDmg*(1+.12*Math.max(0,wm(d,'count')-4)+.03*Math.max(0,wm(d,'range')-16))/(1+.12*(n-1)),life:3.5,col:fireDisc?'#ff9c5b':'#8affb2',r:13,hitIds:new Set(),pierce:999,fireDisc,trailClock:0});
    }continue;
@@ -171,7 +205,7 @@ function droneUpdate(dt){
    continue;
   }
   if(d.id==='flame'){
-   const a=aimGeometry(pos,target),origin=weaponMuzzle(pos,target,0,20),length=205+24*Math.sqrt(wm(d,'range')),half=Math.PI/9; // 40-degree stream
+   const a=aimGeometry(pos,target),origin=weaponMuzzle(pos,target,0,20),length=jetLength(d),half=Math.PI/9; // 40-degree stream
    const igniteDps=7*S.playerDmg*(1+.25*wm(d,'ignite'));
    for(const e of S.enemy){if(e.hp<=0)continue;
     const dx=e.x-origin.x,dy=e.y-origin.y,rr=Math.hypot(dx,dy);if(rr>length+e.r)continue;

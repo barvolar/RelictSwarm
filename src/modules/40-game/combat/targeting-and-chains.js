@@ -10,18 +10,18 @@ function mobileTargetVisible(e){
  return Math.abs(e.x-S.cam.x)<W/(2*zoom)-inset &&
         Math.abs(e.y-S.cam.y)<H/(2*zoom)-inset;
 }
-function chooseCombatTarget(x,y,max=550,weapon='pulse'){
+function chooseCombatTarget(x,y,max=550,weapon='pulse',reachable=null){
  const screenAware=typeof touching!=='undefined'&&touching&&S?.cam&&typeof W==='number'&&typeof H==='number'&&typeof arenaZoom==='function';
  let nearby,visibleBosses=S.bosses;
- if(screenAware){
+ if(screenAware||reachable){
   let best=max*max;
   nearby=null;
   for(const e of S.enemy){
-   if(e.hp<=0||!mobileTargetVisible(e))continue;
+   if(e.hp<=0||(screenAware&&!mobileTargetVisible(e)))continue;
    const d=(e.x-x)**2+(e.y-y)**2;
-   if(d<best){best=d;nearby=e;}
+   if(d<best&&(!reachable||reachable(e,d))){best=d;nearby=e;}
   }
-  visibleBosses=S.bosses.filter(mobileTargetVisible);
+  visibleBosses=S.bosses.filter(e=>(!screenAware||mobileTargetVisible(e))&&(!reachable||reachable(e,(e.x-x)**2+(e.y-y)**2)));
  }else nearby=closest(x,y,max);
  if(!trainingMode&&tacticLv('hunter')&&S.tacticBossLockUntil>S.t){
   const boss=visibleBosses.find(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<=max);

@@ -6552,18 +6552,18 @@ function mobileTargetVisible(e){
  return Math.abs(e.x-S.cam.x)<W/(2*zoom)-inset &&
         Math.abs(e.y-S.cam.y)<H/(2*zoom)-inset;
 }
-function chooseCombatTarget(x,y,max=550,weapon='pulse'){
+function chooseCombatTarget(x,y,max=550,weapon='pulse',reachable=null){
  const screenAware=typeof touching!=='undefined'&&touching&&S?.cam&&typeof W==='number'&&typeof H==='number'&&typeof arenaZoom==='function';
  let nearby,visibleBosses=S.bosses;
- if(screenAware){
+ if(screenAware||reachable){
   let best=max*max;
   nearby=null;
   for(const e of S.enemy){
-   if(e.hp<=0||!mobileTargetVisible(e))continue;
+   if(e.hp<=0||(screenAware&&!mobileTargetVisible(e)))continue;
    const d=(e.x-x)**2+(e.y-y)**2;
-   if(d<best){best=d;nearby=e;}
+   if(d<best&&(!reachable||reachable(e,d))){best=d;nearby=e;}
   }
-  visibleBosses=S.bosses.filter(mobileTargetVisible);
+  visibleBosses=S.bosses.filter(e=>(!screenAware||mobileTargetVisible(e))&&(!reachable||reachable(e,(e.x-x)**2+(e.y-y)**2)));
  }else nearby=closest(x,y,max);
  if(!trainingMode&&tacticLv('hunter')&&S.tacticBossLockUntil>S.t){
   const boss=visibleBosses.find(e=>e.hp>0&&Math.hypot(e.x-x,e.y-y)<=max);
@@ -6610,6 +6610,10 @@ function updateChains(dt){
 function updateHybridCombat(dt){} // v0.5.1.1: hybrids are now actual replacement weapons
 
 // Shared special-weapon physics. New recipes route through distinct patterns.
+function discTravel(d){
+ const special=d.id==='fusion_arcdisc'||d.id==='fusion_trapdisc';
+ return Math.min(special?800:820,260+wm(d,'range')*35);
+}
 function fusionLine(pos,target,width,damage,length,opts={}){
  const a=aimGeometry(pos,target),origin=weaponMuzzle(pos,target,opts.offset||0,25),end={x:origin.x+a.dx*length,y:origin.y+a.dy*length};
  let hits=[];
@@ -6632,7 +6636,7 @@ function fusionBoomer(pos,target,d,damage,col,n,variant){
  const a=aimGeometry(pos,target);
  for(let k=0;k<Math.min(6,n);k++){
   const angle=Math.atan2(a.dy,a.dx)+(k-(n-1)/2)*.15,source=weaponMuzzle(pos,target,(k-(n-1)/2)*8,20);
-  S.bullets.push({source:globalThis.activeDamageSource,type:'boomer',x:source.x,y:source.y,vx:Math.cos(angle)*505,vy:Math.sin(angle)*505,spd:505,travel:0,range:Math.min(800,260+wm(d,'range')*35),returning:false,owner:d,damage,life:3.7,col,r:15,hitIds:new Set(),pierce:999,fireDisc:variant==='fire',trailClock:0,specialDisc:variant,mineBlast:58+wm(d,'blast')*16});
+  S.bullets.push({source:globalThis.activeDamageSource,type:'boomer',x:source.x,y:source.y,vx:Math.cos(angle)*505,vy:Math.sin(angle)*505,spd:505,travel:0,range:discTravel(d),returning:false,owner:d,damage,life:3.7,col,r:15,hitIds:new Set(),pierce:999,fireDisc:variant==='fire',trailClock:0,specialDisc:variant,mineBlast:58+wm(d,'blast')*16});
  }
 }
 function fusionMine(x,y,damage,col,r,variant,freezeStrength=0){
@@ -6653,6 +6657,9 @@ function shatterFrozen(e,damage,r=62,source=globalThis.activeDamageSource){
  damageArea(e.x,e.y,r,damage,{color:'#b9edff',slow:.55,source,indirect:true});
  burst(e.x,e.y,'#cbf7ff',12,85);
  return true;
+}
+function fusionConeLength(d){
+ return Math.min(540,340+wm(d,'range')*(d.id==='fusion_thermoshock'?25:23));
 }
 function fireFusionSpecial(d,pos,target,base,rank){
  const type=d.id.slice(7),col=DRONES[d.id].color,damage=base*(32+Math.sqrt(rank)*7),rate=wm(d,'rate'),radius=wm(d,'radius');
@@ -6717,7 +6724,7 @@ function fireFusionSpecial(d,pos,target,base,rank){
   damageArea(target.x,target.y,r,damage*.7,{color:col,slow:2.5,stun:.4+wm(d,'freeze')*.13});for(const e of S.enemy)if(e.hp>0&&Math.hypot(e.x-target.x,e.y-target.y)<r)e.frost=2.5;return true;
  }
  if(type==='thermoshock'){
-  const a=aimGeometry(pos,target),length=Math.min(540,340+wm(d,'range')*25),half=(39+wm(d,'angle')*8)*Math.PI/360;
+  const a=aimGeometry(pos,target),length=fusionConeLength(d),half=(39+wm(d,'angle')*8)*Math.PI/360;
   const hot=(d.shockCycle=(d.shockCycle||0)+1)%2===0;let triggered=0;
   for(const e of S.enemy){if(e.hp<=0)continue;const dx=e.x-pos.x,dy=e.y-pos.y,r=Math.hypot(dx,dy);if(r>length+e.r||Math.atan2(Math.abs(a.dx*dy-a.dy*dx),a.dx*dx+a.dy*dy)>half)continue;
    if(triggered<3&&((hot&&e.frost>0)||(!hot&&e.burn>0))){triggered++;damageArea(e.x,e.y,45,damage*1.2,{color:col});}
@@ -6741,7 +6748,7 @@ function fireFusionSpecial(d,pos,target,base,rank){
   for(let k=0;k<Math.min(6,2+wm(d,'count'));k++){const a=S.t*1.7+k*TAU/Math.max(2,2+wm(d,'count'));fusionMine(target.x+Math.cos(a)*(8+(k%2)*10),target.y+Math.sin(a)*(8+(k%2)*10),damage*1.2,col,86+wm(d,'blast')*13,'ice',wm(d,'freeze'));}return true;
  }
  if(type==='plasmamelt'){
-  const a=aimGeometry(pos,target),length=Math.min(540,340+wm(d,'range')*23),half=(33+wm(d,'angle')*8)*Math.PI/360;
+  const a=aimGeometry(pos,target),length=fusionConeLength(d),half=(33+wm(d,'angle')*8)*Math.PI/360;
   for(const e of S.enemy){if(e.hp<=0)continue;const dx=e.x-pos.x,dy=e.y-pos.y,rr=Math.hypot(dx,dy);if(rr<length+e.r&&Math.atan2(Math.abs(a.dx*dy-a.dy*dx),a.dx*dx+a.dy*dy)<half){hurtEnemy(e,damage*1.68,{burn:4});}}
   for(let k=1;k<=3;k++)fusionField(pos.x+a.dx*length*k/4,pos.y+a.dy*length*k/4,52+wm(d,'angle')*3,damage*.30,2.3,'#ff99bb',{fire:true});S.fx.push({type:'flame',x:pos.x,y:pos.y,ang:Math.atan2(a.dy,a.dx),length,half,life:.39,max:.39});return true;
  }
@@ -6752,6 +6759,45 @@ function fireFusionSpecial(d,pos,target,base,rank){
  return false;
 }
 
+function jetLength(d){
+ const upgrade=Math.sqrt(wm(d,'range'));
+ return d.id==='cryo'?230+22*upgrade:205+24*upgrade;
+}
+function mineDrop(center,j,n,gravity){
+ const angle=S.t*1.7+j*TAU/n,offset=j===0?0:48+Math.min(j*22,64);
+ const radius=gravity?Math.min(offset,20):offset;
+ return {x:center.x+Math.cos(angle)*radius,y:center.y+Math.sin(angle)*radius};
+}
+// Filter before boss priority, charge, cooldown, sounds and on-fire bonuses.
+// Distances use the same origin and upgrades as the actual attack.
+function weaponTarget(pos,d){
+ let reachable=null;
+ switch(d.id){
+  case 'cryo':case 'flame':{
+   const muzzle=d.id==='cryo'?15:20,end=muzzle+jetLength(d);
+   reachable=(e,dist2)=>dist2>=muzzle*muzzle&&dist2<=(end+(e.r||0))**2;
+   break;
+  }
+  case 'fusion_thermoshock':case 'fusion_plasmamelt':{
+   const end=fusionConeLength(d);
+   reachable=(e,dist2)=>d.id==='fusion_plasmamelt'?dist2<(end+(e.r||0))**2:dist2<=(end+(e.r||0))**2;
+   break;
+  }
+  case 'boomer':case 'fusion_inferno':case 'fusion_arcdisc':case 'fusion_trapdisc':{
+   const special=d.id==='fusion_arcdisc'||d.id==='fusion_trapdisc';
+   const end=discTravel(d)+(special?20+15:21+13);
+   reachable=(e,dist2)=>dist2<(end+(e.r||0))**2;
+   break;
+  }
+  case 'mine':{
+   const n=Math.min(4,1+wm(d,'count')),points=[];
+   for(let j=0;j<n;j++)points.push(mineDrop(S.player,j,n,false));
+   reachable=e=>points.some(p=>(e.x-p.x)**2+(e.y-p.y)**2<MINE_TRIGGER**2);
+   break;
+  }
+ }
+ return chooseCombatTarget(pos.x,pos.y,550,d.id,reachable);
+}
 function droneUpdate(dt){
  const haste=(S.haste||1)*(S.rageTimer>0?1.45:1)*(S.tacticHasteUntil>S.t?1.25:1);
  for(let i=0;i<S.drones.length;i++){
@@ -6809,13 +6855,7 @@ function droneUpdate(dt){
    }
    continue;
   }
-  let target=chooseCombatTarget(pos.x,pos.y,d.id==='flame'?205+24*Math.sqrt(wm(d,'range'))+100:550,d.id);
-  // Flamethrowers are range-gated before animation, projectiles, cooldown, or sound.
-  // Nearest enemy may be outside the muzzle's effective flame envelope.
-  if(d.id==='flame'&&target){
-   const muzzle=weaponMuzzle(pos,target,0,20),reach=205+24*Math.sqrt(wm(d,'range'));
-   if(Math.hypot(target.x-muzzle.x,target.y-muzzle.y)>reach+target.r)target=null;
-  }
+  const target=weaponTarget(pos,d);
   if(!target){d.railCharging=false;continue;}
    if(d.id==='rail'||d.id==='fusion_glacier'){
      // Start charge only with a valid target, then fire when countdown reaches zero.
@@ -6884,7 +6924,7 @@ function droneUpdate(dt){
    burst(origin.x,origin.y,isIce?'#b6f4ff':'#ffecb9',21,120);if(hits)shake=Math.max(shake,4);continue;
   }
   if(d.id==='cryo'){
-   const a=aimGeometry(pos,target),length=230+22*Math.sqrt(wm(d,'range')),half=Math.PI/6; // Fixed 60-degree cone
+   const a=aimGeometry(pos,target),length=jetLength(d),half=Math.PI/6; // Fixed 60-degree cone
    const origin=weaponMuzzle(pos,target,0,15),chillPower=20*(1+Math.log1p(wm(d,'chill'))*.56);
    for(const e of S.enemy){if(e.hp<=0)continue;
     const dx=e.x-origin.x,dy=e.y-origin.y,rr=Math.hypot(dx,dy);if(rr>length+e.r)continue;
@@ -6902,14 +6942,15 @@ function droneUpdate(dt){
   if(d.id==='mine'||d.id==='fusion_singularity'){
    const gravityMine=d.id==='fusion_singularity',n=Math.min(4,(gravityMine?2:1)+wm(d,'count'));
    // Mines accumulate strategically but there is a hard cap for mobile performance.
-   for(let j=0;j<n;j++){const angle=S.t*1.7+j*TAU/n,offset=j===0?0:48+Math.min(j*22,64);
-    S.mines.push({source:d.id,x:(gravityMine?target.x:S.player.x)+Math.cos(angle)*(gravityMine?Math.min(offset,20):offset),y:(gravityMine?target.y:S.player.y)+Math.sin(angle)*(gravityMine?Math.min(offset,20):offset),r:12,blast:Math.min(200,(gravityMine?86:67)+wm(d,'blast')*17),damage:(gravityMine?140:54)*baseDmg*(1+.12*Math.max(0,wm(d,'count')-3)),life:gravityMine?18:15,arm:.45,col:gravityMine?'#c5a6ff':'#ffc36c',gravityMine,gravRadius:Math.min(280,155+wm(d,'blast')*15),force:Math.min(390,155*Math.pow(1.22,wm(d,'force')))});
+   for(let j=0;j<n;j++){
+    const point=mineDrop(gravityMine?target:S.player,j,n,gravityMine);
+    S.mines.push({source:d.id,x:point.x,y:point.y,r:12,blast:Math.min(200,(gravityMine?86:67)+wm(d,'blast')*17),damage:(gravityMine?140:54)*baseDmg*(1+.12*Math.max(0,wm(d,'count')-3)),life:gravityMine?18:15,arm:.45,col:gravityMine?'#c5a6ff':'#ffc36c',gravityMine,gravRadius:Math.min(280,155+wm(d,'blast')*15),force:Math.min(390,155*Math.pow(1.22,wm(d,'force')))});
    }
    if(S.mines.length>48)S.mines.splice(0,S.mines.length-48);
    burst(pos.x,pos.y,'#ffc36c',6,70);continue;
   }
   if(d.id==='boomer'||d.id==='fusion_inferno'){
-   const fireDisc=d.id==='fusion_inferno',n=Math.min(5,(fireDisc?2:1)+wm(d,'count')),a=aimGeometry(pos,target),range=Math.min(820,260+wm(d,'range')*35);
+   const fireDisc=d.id==='fusion_inferno',n=Math.min(5,(fireDisc?2:1)+wm(d,'count')),a=aimGeometry(pos,target),range=discTravel(d);
    for(let j=0;j<n;j++){const offset=(j-(n-1)/2)*.16,ang=Math.atan2(a.dy,a.dx)+offset,source=weaponMuzzle(pos,target,(j-(n-1)/2)*9,21);
     S.bullets.push({source:d.id,type:'boomer',x:source.x,y:source.y,vx:Math.cos(ang)*510,vy:Math.sin(ang)*510,spd:510,travel:0,range,returning:false,owner:d,damage:(fireDisc?44:32)*baseDmg*(1+.12*Math.max(0,wm(d,'count')-4)+.03*Math.max(0,wm(d,'range')-16))/(1+.12*(n-1)),life:3.5,col:fireDisc?'#ff9c5b':'#8affb2',r:13,hitIds:new Set(),pierce:999,fireDisc,trailClock:0});
    }continue;
@@ -6925,7 +6966,7 @@ function droneUpdate(dt){
    continue;
   }
   if(d.id==='flame'){
-   const a=aimGeometry(pos,target),origin=weaponMuzzle(pos,target,0,20),length=205+24*Math.sqrt(wm(d,'range')),half=Math.PI/9; // 40-degree stream
+   const a=aimGeometry(pos,target),origin=weaponMuzzle(pos,target,0,20),length=jetLength(d),half=Math.PI/9; // 40-degree stream
    const igniteDps=7*S.playerDmg*(1+.25*wm(d,'ignite'));
    for(const e of S.enemy){if(e.hp<=0)continue;
     const dx=e.x-origin.x,dy=e.y-origin.y,rr=Math.hypot(dx,dy);if(rr>length+e.r)continue;
@@ -6956,6 +6997,7 @@ function droneUpdate(dt){
  }
  globalThis.activeDamageSource=null;
 }
+const MINE_TRIGGER=28;
 // A prism well damages nearby enemies with clear, timed laser volleys.
 // Choose targets at pulse time: newly pulled enemies can be hit, dead targets
 // are ignored, bosses can be hit but are never dragged by the gravity effect.
@@ -6976,7 +7018,7 @@ function prismWellVolley(g){
 function updateAreaWeapons(dt){
  for(const mine of S.mines){mine.life-=dt;mine.arm-=dt;if(mine.arm>0)continue;
   if(mine.gravityMine&&!(S.timeStopTimer>0))for(const e of S.enemy){if(e.hp<=0||e.elite)continue;const dx=mine.x-e.x,dy=mine.y-e.y,dd=Math.hypot(dx,dy);if(dd<mine.gravRadius&&dd>5){e.x+=dx/dd*mine.force*dt;e.y+=dy/dd*mine.force*dt;}}
-  const e=closest(mine.x,mine.y,28);if(e){sfx('explosion',mine.gravityMine?1:.7);damageArea(mine.x,mine.y,mine.blast,mine.damage,{color:mine.col,knock:16,burn:mine.specialMine==='ice'?0:.5,slow:mine.specialMine==='ice'?3:0,stun:mine.specialMine==='ice'?.5+(mine.freezeStrength||0)*.13:0,source:mine.source});if(mine.specialMine==='ice')fusionField(mine.x,mine.y,mine.blast*.8,mine.damage*.10,2.5,'#a3ebff',{ice:true,chill:12+(mine.freezeStrength||0)*5,source:mine.source});mine.life=-1;S.fx.push({type:'ring',x:mine.x,y:mine.y,r:mine.blast,life:.5,max:.5,col:mine.col});shake=Math.max(shake,3)}
+  const e=closest(mine.x,mine.y,MINE_TRIGGER);if(e){sfx('explosion',mine.gravityMine?1:.7);damageArea(mine.x,mine.y,mine.blast,mine.damage,{color:mine.col,knock:16,burn:mine.specialMine==='ice'?0:.5,slow:mine.specialMine==='ice'?3:0,stun:mine.specialMine==='ice'?.5+(mine.freezeStrength||0)*.13:0,source:mine.source});if(mine.specialMine==='ice')fusionField(mine.x,mine.y,mine.blast*.8,mine.damage*.10,2.5,'#a3ebff',{ice:true,chill:12+(mine.freezeStrength||0)*5,source:mine.source});mine.life=-1;S.fx.push({type:'ring',x:mine.x,y:mine.y,r:mine.blast,life:.5,max:.5,col:mine.col});shake=Math.max(shake,3)}
  }S.mines=S.mines.filter(m=>m.life>0);
  for(const g of S.gravityWells){g.life-=dt;g.clock-=dt;if(g.life<=0&&!g.collapsed){g.collapsed=true;sfx('gravityCollapse',.65);if(g.coldCollapse){damageArea(g.x,g.y,g.r,g.coldCollapse,{color:'#a9edff',slow:2,stun:.35,source:g.source,indirect:true});for(const foe of [...S.enemy])if(foe.hp>0&&Math.hypot(foe.x-g.x,foe.y-g.y)<g.r){shatterFrozen(foe,g.coldCollapse*.55,56,g.source);if(foe.hp>0)applyChill(foe,45,g.source);}}}
   if(!(S.timeStopTimer>0))for(const e of S.enemy){if(e.hp<=0||e.elite)continue;const dx=g.x-e.x,dy=g.y-e.y,d=Math.hypot(dx,dy);if(d<g.r&&d>8){const force=g.force*(.45+.55*(1-d/g.r));e.x+=dx/d*force*dt;e.y+=dy/d*force*dt;e.slow=Math.max(e.slow,.12);}}
@@ -8103,7 +8145,7 @@ function drawRobot(p,menu=false){const skin=skinVisualOverride||equippedSkin();c
  poly([[0,-27],[17,-19],[24,0],[18,22],[0,28],[-18,22],[-24,0],[-17,-19]],skin.body,skin.edge,2.6);poly([[0,-24],[12,-17],[16,-5],[0,-11],[-16,-5],[-12,-17]],skin.plate);poly([[0,25],[15,16],[10,9],[-10,9],[-15,16]],skin.plate,'#29475b',1);poly([[-21,-2],[-11,-16],[0,-8],[11,-16],[21,-2],[12,10],[0,15],[-12,10]],skin.shell,skin.edge,1.6);
  for(let s of [-1,1]){poly([[s*18,0],[s*13,4],[s*13,15],[s*20,9]],skin.trim);line(s*17,-11,s*17,0,skin.trim,2)}glow(0,1,34,skin.core,.33);poly([[0,-13],[13,-2],[8,12],[-8,12],[-13,-2]],skin.coreDark,skin.light,2);poly([[0,-9],[9,-1],[6,8],[-6,8],[-9,-1]],skin.core);circ(0,-1,3,'#ffffff');poly([[-15,-16],[0,-21],[15,-16],[8,-9],[-8,-9]],skin.plate,skin.edge,1);rect(-10,-17,20,3,skin.core);drawSkinDecor(skin,1);cx.restore()}
 function drawHybridLinks(){}
-function drawDrone(pos,d,i){const color=DRONES[d.id].color;cx.save();cx.translate(pos.x,pos.y);let e=chooseCombatTarget(pos.x,pos.y,550,d.id);
+function drawDrone(pos,d,i){const color=DRONES[d.id].color;cx.save();cx.translate(pos.x,pos.y);let e=typeof weaponTarget==='function'?weaponTarget(pos,d):chooseCombatTarget(pos.x,pos.y,550,d.id);
   const lockedAim=d.aimUntil>=S.t&&Number.isFinite(d.aimX)&&Number.isFinite(d.aimY);
   let a=lockedAim?Math.atan2(d.aimY-pos.y,d.aimX-pos.x)+Math.PI/2:
     e?Math.atan2(e.y-pos.y,e.x-pos.x)+Math.PI/2:ambient+i*1.5;
