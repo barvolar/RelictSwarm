@@ -28,10 +28,77 @@ const iceUnits={
  synth2:['tech',[435,3,399,401],1],synth3:['tech',[854,3,374,400],1],
  omega:['tech',[0,408,454,411],1]
 };
+// Joint and cutline coordinates are percentages of each atlas frame.
+// Draw the mirrored appendages beneath the shell with an overlapping hinge.
+const iceJoints={
+ scarab:[[29,39,.32,[0,27,32,31,32,50,18,53,0,63]],[29,59,.28,[0,63,18,53,32,50,32,67,22,69,16,77,0,90]],[31,74,.28,[0,90,16,77,22,69,32,67,37,100,0,100]]],
+ hunter:[[26,33,.24,[0,12,34,26,22,51,13,72,0,72]],[32,70,.23,[0,83,34,54,39,100,0,100]]],
+ brute:[[21,40,.16,[0,26,27,38,16,51,0,59]],[33,61,.24,[0,59,16,51,31,49,39,66,34,100,0,100]]],
+ sentry:[[31,44,.21,[0,28,37,33,33,48,20,58,0,60]],[24,63,.25,[0,60,20,58,33,48,30,73,20,75,0,94]],[31,79,.21,[0,94,20,75,30,73,39,76,37,100,0,100]]],
+ hive:[[24,48,.25,[0,23,30,40,22,59,0,59]],[21,64,.13,[0,59,22,55,34,76,0,85]],[32,78,.21,[0,85,32,71,42,100,0,100]]],
+ phantom:[[43,40,.28,[0,19,44,37,39,63,31,92,0,92]]],
+ boss1:[[28,34,.16,[0,13,32,29,25,46,0,60]],[24,56,.19,[0,60,25,42,29,59,0,80]],[32,66,.22,[0,80,30,56,41,69,32,100,0,100]]],
+ boss2:[[24,36,.16,[0,0,36,0,34,28,21,49,0,76]],[28,62,.19,[0,83,26,43,34,55,32,100,0,100]]],
+ boss3:[[22,55,.15,[0,45,28,49,28,67,0,88]],[32,65,.2,[0,88,30,55,40,68,34,100,0,100]]],
+ synth1:[[24,46,.13,[0,30,28,36,24,55,0,70]],[29,64,.23,[0,70,26,51,37,60,31,100,0,100]]],
+ synth2:[[20,49,.16,[0,29,28,43,22,58,0,77]],[32,64,.21,[0,77,26,53,39,61,31,100,0,100]]],
+ synth3:[[22,43,.2,[0,29,28,36,25,49,0,57]],[27,64,.23,[0,57,24,48,38,66,39,100,0,100]]],
+ omega:[[26,63,.18,[0,62,20,47,38,64,34,100,0,100]]]
+};
+const jointCache=new Map();
+function enemyRig(id,art){
+ if(jointCache.has(id))return jointCache.get(id);
+ const img=arcticArt[art[0]],s=img.width/1254;
+ const [x,y,w,h]=art[1].map(n=>n*s),bands=iceJoints[id];
+ const body=document.createElement('canvas');
+ body.width=Math.ceil(w);body.height=Math.ceil(h);
+ const g=body.getContext('2d'),parts=[];
+ g.drawImage(img,x,y,w,h,0,0,w,h);
+ for(let j=0;j<bands.length;j++){
+  const [pivot,top,amplitude,points]=bands[j];
+  for(const side of [-1,1]){
+   const px=(side<0?pivot:100-pivot)*w/100,py=top*h/100;
+   const limb=document.createElement('canvas');
+   const left=side<0?0:Math.floor(w/2),y0=Math.floor(Math.min(...points.filter((_,i)=>i%2))*h/100);
+   limb.width=Math.ceil(w/2);limb.height=Math.ceil(h-y0);
+   const l=limb.getContext('2d');
+   function outline(ctx){
+    ctx.beginPath();
+    for(let i=0;i<points.length;i+=2)ctx.lineTo((side<0?points[i]:100-points[i])*w/100,points[i+1]*h/100);
+    ctx.closePath();
+   }
+   l.translate(-left,-y0);outline(l);l.clip();l.drawImage(img,x,y,w,h,0,0,w,h);
+   g.save();outline(g);g.clip();
+   // Keep the shell over the attachment point.
+   const join=Math.min(px,w-px);
+   g.clearRect(side<0?0:w-join,0,join,h);g.restore();
+   parts.push({limb,left,y0,px,py,side,j,amplitude});
+  }
+ }
+ const rig={body,parts,w,h};jointCache.set(id,rig);
+ return rig;
+}
+function drawIceRig(e,art,width,beat){
+ const {body,parts,w,h}=enemyRig(e.id,art);
+ const wing=e.id==='phantom',heavy=e.id==='brute'||e.id==='hive'||e.elite;
+ const phase=e.t*(wing?32:heavy?7:e.id==='hunter'?21:15)+e.seed;
+ const braced=e.stun>0||e.frost>0;
+ const wind=e.hunterWind>0||e.bruteWind>0||e.bossDashWind>0;
+ cx.save();cx.scale(width/w,width/w);cx.translate(-w/2,-h/2+beat*h*.015);
+ for(const p of parts){
+  const step=Math.sin(phase+p.j*(wing?.7:Math.PI));
+  const swing=braced?0:wind?-.8*p.side:step*(wing||e.elite&&p.j===0?p.side:1);
+  cx.save();cx.translate(p.px,p.py);cx.rotate(swing*p.amplitude*.78);
+  if(wing&&!braced)cx.scale(.86+.14*Math.cos(phase+p.j*.65),1);
+  cx.drawImage(p.limb,p.left-p.px,p.y0-p.py);cx.restore();
+ }
+ cx.drawImage(body,0,0);
+ cx.restore();
+}
 function iceEnemy(e){
  const art=iceUnits[e.id];
  if(!art||!iceReady(art[0]))return false;
- const r=e.r,beat=Math.sin(e.t*(e.elite?5:15)+e.seed);
+ const r=e.r,beat=e.stun>0||e.frost>0?0:Math.sin(e.t*(e.elite?5:15)+e.seed);
  cx.save();
  if(art[2])cx.rotate(Math.PI);
  cx.rotate(beat*(e.elite?.025:.065));
@@ -40,10 +107,16 @@ function iceEnemy(e){
   // Track the phase of a boss reactor independently of its collision circle.
   for(const side of [-1,1]){
    const y=r*(.54+.05*beat);
-   poly([[side*r*.55,y],[side*r*.72,y],[side*r*.65,y+r*(.7+.17*beat)]],ENEMY[e.id].col+'bd');
+   glow(side*r*.59,y,r*(.42+.08*beat),ENEMY[e.id].col,.78);
   }
  }
- stamp(art[0],art[1],0,beat*r*.04,width,width*art[1][3]/art[1][2]);
+ drawIceRig(e,art,width,beat);
+ if(e.id==='sentry'||e.id==='phantom'){
+  const thrust=e.charge>0?1.6:1,light=e.id==='sentry'?'#38c8ff':'#40ffbd';
+  for(const side of [-1,1])glow(side*r*.29,r*.76,r*.42*thrust,light,.53+.21*beat);
+ }
+ if(e.id==='sentry')glow(0,-r*1.14,r*.46,'#49eaff',e.fire<.35?.9:.16);
+ if(e.id==='hive')glow(0,0,r*.78,'#ff4bfb',.38+.19*beat);
  cx.restore();
  if(e.elite){
   glow(0,0,r*.63,ENEMY[e.id].col,.2+.12*beat);

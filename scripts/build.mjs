@@ -21,7 +21,7 @@ const embeddedRules=pureModules.map(([file,name])=>{
   if(source.split(signature).length!==2 || /^\s*import\s/m.test(source) || (source.match(/\bexport\b/g)||[]).length!==1) throw Error('Unsupported pure ES module: '+file);
   return source.replace(signature,'function '+name+'(');
 }).join('\n');
-const sprites=Object.fromEntries(['hero','bugs','base','ice','tech'].map(name=>[
+const sprites=Object.fromEntries(['hero','bugs','base','ice','tech','flame'].map(name=>[
   name,'data:image/webp;base64,'+fs.readFileSync(path.join(root,'assets/arctic',name+'.webp')).toString('base64')
 ]));
 const js=order.map((p,i)=>read(p)+(i===0?'\n'+embeddedRules+'\n':'')).join('').replace('/*ARCTIC_ASSETS*/{}',()=>JSON.stringify(sprites));

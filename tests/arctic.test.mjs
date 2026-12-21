@@ -8,7 +8,7 @@ test('offline and portal releases embed the complete Arctic atlas',()=>{
  for(const channel of ['','playgama/','crazygames/','yandex/']){
   const html=read('dist/'+channel+'index.html');
   const atlas=JSON.parse(html.match(/const arcticUrls = (.+);/)[1]);
-  for(const name of ['hero','tech','bugs','base','ice']){
+  for(const name of ['hero','tech','bugs','base','ice','flame']){
    const expected=fs.readFileSync(new URL('../assets/arctic/'+name+'.webp',import.meta.url));
    assert.equal(atlas[name]==='data:image/webp;base64,'+expected.toString('base64'),true,name);
   }
@@ -18,7 +18,7 @@ test('offline and portal releases embed the complete Arctic atlas',()=>{
 test('MK2 art stays independent from all five aiming directions and every weapon family',()=>{
  let depth=0,stamps=0,fills=0,rotations=[];
  const ctx=new Proxy({
-  drawImage(img,...args){assert.ok(img.naturalWidth);assert.ok(args.every(Number.isFinite));stamps++},
+  drawImage(img,...args){assert.ok(img.naturalWidth||img.width);assert.ok(args.every(Number.isFinite));stamps++},
   save(){depth++},restore(){depth--;assert.ok(depth>=0)},
   rotate(r){assert.ok(Number.isFinite(r));rotations.push(r)},
   fill(){fills++},createLinearGradient(){return {addColorStop(){}}},
@@ -54,4 +54,33 @@ test('MK2 art stays independent from all five aiming directions and every weapon
   assert.ok(Math.abs(Math.cos(rotations[0]-angle-Math.PI/2)-1)<1e-6,id);
   assert.ok(fills>before,id);assert.equal(depth,0,id);
  }
+});
+
+test('plasma, fire and all missile skins render without changing combat state',()=>{
+ let depth=0,frames=0;
+ const cx=new Proxy({
+  save(){depth++},restore(){depth--},
+  createRadialGradient(){return {addColorStop(){}}},
+  drawImage(img,x,y,w,h){assert.ok(x>=0&&x+w<=1152&&y>=0&&y+h<=720);frames++}
+ },{get:(o,k)=>o[k]??(()=>{})});
+ const ctx=vm.createContext({cx,ambient:1,TAU:Math.PI*2,arcticArt:{flame:{}},iceReady:()=>true,
+  clamp:(v,a,b)=>Math.max(a,Math.min(v,b)),renderGlowFactor:()=>1});
+ vm.runInContext(['primitives','projectile-effects'].map(f=>read('src/modules/70-render/layers/'+f+'.js')).join('\n'),ctx);
+ for(const lite of [false,true]){
+  const field=Object.freeze({x:1,y:2,r:67,life:1.75,source:'plasma',fire:true});
+  ctx.drawPlasmaField(field,lite);
+  for(const hybrid of [undefined,'starfall','predator','napalm']){
+   const b={x:50,y:10,life:2,hybrid,vy:1,vx:4};
+   for(let j=0;j<20;j++){
+    ctx.ambient+=.02;b.x+=3;
+    const before={...b};ctx.drawRocket(b,lite);assert.deepEqual(b,before);
+   }
+  }
+  for(let i=0;i<30;i++){
+   ctx.ambient+=1/36;
+   ctx.drawFireJet({x:0,y:0,ang:0,length:205,half:Math.PI/9,life:.2,max:.35},null,lite);
+  }
+  assert.equal(depth,0);
+ }
+ assert.equal(frames,60);
 });
