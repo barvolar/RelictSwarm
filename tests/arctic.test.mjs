@@ -84,3 +84,26 @@ test('plasma, fire and all missile skins render without changing combat state',(
  }
  assert.equal(frames,60);
 });
+
+test('Arctic perimeter has a single shared reactor and two connected pipes at every corner',()=>{
+ const stations=[],pipes=[],stack=[];
+ let x=0,y=0;
+ const ctx=vm.createContext({
+  ambient:1,glow(){},cx:{
+   save(){stack.push([x,y])},restore(){[x,y]=stack.pop()},translate(a,b){x+=a;y+=b},rotate(){}
+  },
+  station:kind=>stations.push({x,y,kind}),pipe:()=>pipes.push({x,y})
+ });
+ vm.runInContext(read('src/modules/70-render/layers/arctic.js')+
+  '\niceStation=station;stamp=pipe;icePerimeter(-2150,-2150,4300,4300)',ctx);
+ assert.equal(stations.length,48);assert.equal(pipes.length,48);
+ for(const dx of [-1,1])for(const dy of [-1,1]){
+  const X=1900*dx,Y=1900*dy;
+  assert.deepEqual(stations.filter(p=>p.x===X&&p.y===Y),[{x:X,y:Y,kind:0}]);
+  assert.equal(pipes.filter(p=>p.x===X&&Math.abs(Y-p.y)<165).length,1);
+  assert.equal(pipes.filter(p=>p.y===Y&&Math.abs(X-p.x)<165).length,1);
+ }
+ for(const p of pipes){
+  assert.equal(stations.filter(s=>Math.abs(Math.hypot(s.x-p.x,s.y-p.y)-1900/12)<.001).length,2);
+ }
+});

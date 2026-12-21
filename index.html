@@ -8062,7 +8062,7 @@ const stationFrames=[
 ];
 function iceStation(kind,phase){
  stamp('base',stationFrames[kind],0,0,218);
- stamp('base',stationFrames[3],167,0,145);
+
  const t=ambient,beat=.5+.5*Math.sin(t*3+phase);
  if(kind===1){
   // Rotate just the rotor inside the stationary grille and snowy frame.
@@ -8086,8 +8086,38 @@ function iceStation(kind,phase){
    glow(k*16,24,29,'#ffb426',.68*heat);
   }
  }
- const u=(t*.82+phase)%1;
- glow(119+96*u,0,20,'#ffb32a',.72*Math.sin(Math.PI*u));
+}
+// Twelve equal spans meet at a shared reactor in each corner.
+// Lay pipework first, so both ends disappear behind their housings.
+function icePerimeter(x,y,w,h){
+ const edge=1900,pitch=edge/6;
+ const visible=(u,v)=>u>=x-132&&u<=x+w+132&&v>=y-132&&v<=y+h+132;
+ for(const d of [-1,1])for(const axis of [0,1]){
+  for(let i=-6;i<6;i++){
+   const along=(i+.5)*pitch,u=axis?d*edge:along,v=axis?along:d*edge;
+   if(!visible(u,v))continue;
+   cx.save();cx.translate(u,v);if(axis)cx.rotate(Math.PI/2);
+   stamp('base',stationFrames[3],0,0,174,76);
+   const k=(ambient*.82+12-i*.18+axis+d)%1;
+   glow(96*(k-.5),0,20,'#ffb32a',.72*Math.sin(Math.PI*k));
+   cx.restore();
+  }
+ }
+ for(const d of [-1,1])for(const axis of [0,1]){
+  for(let i=-5;i<=5;i++){
+   const along=i*pitch,u=axis?d*edge:along,v=axis?along:d*edge;
+   if(!visible(u,v))continue;
+   cx.save();cx.translate(u,v);if(axis)cx.rotate(Math.PI/2);
+   iceStation((Math.abs(i)+2)%3,12-i*.18+axis+d);
+   cx.restore();
+  }
+ }
+ for(const dx of [-1,1])for(const dy of [-1,1]){
+  if(!visible(dx*edge,dy*edge))continue;
+  cx.save();cx.translate(dx*edge,dy*edge);
+  iceStation(0,5+dx+dy);
+  cx.restore();
+ }
 }
 function iceGround(x,y,w,h){
  if(!iceReady('ice'))return false;
@@ -8100,15 +8130,7 @@ function iceGround(x,y,w,h){
  rect(x-1,y-1,w+2,h+2,'#09254442');
  if(iceReady('base')){
   // The perimeter is outside the playable space. Interior props are flat decals only.
-  for(let i=-5;i<=5;i++)for(const d of [-1,1]){
-   for(const axis of [0,1]){
-    let u=axis?d*1900:i*337,v=axis?i*337:d*1900;
-    if(u<x-200||u>x+w+200||v<y-200||v>y+h+200)continue;
-    cx.save();cx.translate(u,v);if(axis)cx.rotate(Math.PI/2);
-    iceStation((i+5+axis)%3,12-i*.18+axis+d);
-    cx.restore();
-   }
-  }
+  icePerimeter(x,y,w,h);
   cx.save();cx.globalAlpha=.38;
   for(let i=Math.floor((x-100)/540);i*540<x+w+100;i++)for(let j=Math.floor((y-100)/440);j*440<y+h+100;j++){
    let n=seed(i+4,j+18),u=i*540+80+320*n,v=j*440+100+230*seed(j+14,i+7);
